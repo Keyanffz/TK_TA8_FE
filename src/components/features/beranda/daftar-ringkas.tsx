@@ -20,7 +20,7 @@ export function PengumumanRingkas({ pengumuman, beranda }: { pengumuman: Pengumu
     <ul className="divide-y divide-border">
       {pengumuman.map((item) => (
         <li key={item.id}>
-          <Link href={`${beranda}/pengumuman/${item.id}`} className="group block rounded-md py-3 hover:bg-primary-soft/50">
+          <Link href={`${beranda}/pengumuman/${item.id}`} className="group block rounded-md py-3 transition-colors duration-150 hover:bg-primary-soft/50 active:bg-primary-soft">
             <p className="flex items-center gap-2 text-xs text-muted-foreground">
               {item.is_pinned ? (
                 <span className="inline-flex items-center gap-1 rounded-full bg-highlight px-2 py-0.5 font-bold text-highlight-foreground">

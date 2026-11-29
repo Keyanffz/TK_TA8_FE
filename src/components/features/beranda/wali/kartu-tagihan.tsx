@@ -1,6 +1,5 @@
 import { ArrowRight, CircleAlert, History } from "lucide-react";
 import Link from "next/link";
-import type { CSSProperties } from "react";
 
 import { Muncul } from "@/components/shared/muncul";
 import { Bintang } from "@/components/shared/ornamen/bintang";
@@ -58,10 +57,9 @@ export function KartuTagihan({ namaAnak, tagihan, totalBelumBayar }: KartuTagiha
     <section
       aria-labelledby="judul-tagihan"
       className={cn(
-        "gerak-masuk overflow-hidden rounded-xl border-2 bg-card shadow-md",
+        "overflow-hidden rounded-xl border-2 bg-card shadow-md",
         adaTerlambat ? "border-destructive" : "border-primary",
       )}
-      style={{ "--i": 3 } as CSSProperties}
     >
       <div
         className={cn(
@@ -69,7 +67,7 @@ export function KartuTagihan({ namaAnak, tagihan, totalBelumBayar }: KartuTagiha
           adaTerlambat ? "bg-destructive text-white" : "bg-primary text-primary-foreground",
         )}
       >
-        {adaTerlambat ? <CircleAlert aria-hidden="true" className="gerak-ayun size-4" /> : null}
+        {adaTerlambat ? <CircleAlert aria-hidden="true" className="gerak-ayun-sebentar size-4" /> : null}
         <h2 id="judul-tagihan">{adaTerlambat ? "Ada tagihan yang lewat jatuh tempo" : `Tagihan ${namaAnak}`}</h2>
       </div>
       <div className="p-5">
@@ -80,7 +78,7 @@ export function KartuTagihan({ namaAnak, tagihan, totalBelumBayar }: KartuTagiha
         <ul className="mt-3 divide-y divide-border border-y border-border">
           {tagihan.slice(0, MAKS_BARIS).map((item) => (
             <li key={item.id}>
-              <Link href={`/dashboard/tagihan/${item.id}`} className="flex min-h-12 items-center gap-3 py-2 hover:bg-muted/60">
+              <Link href={`/dashboard/tagihan/${item.id}`} className="flex min-h-12 items-center gap-3 py-2 transition-colors duration-150 hover:bg-muted/60 active:bg-muted">
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-bold">{namaTagihan(item)}</span>
                   <span className="block text-xs text-muted-foreground">Jatuh tempo {formatTanggal(item.jatuh_tempo)}</span>

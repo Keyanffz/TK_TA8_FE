@@ -46,10 +46,10 @@ export function BottomNavWali() {
                 <span
                   className={cn(
                     "flex h-8 w-14 items-center justify-center rounded-full transition-colors duration-200",
-                    terpilih && "bg-highlight text-highlight-foreground",
+                    terpilih && "gerak-pil bg-highlight text-highlight-foreground",
                   )}
                 >
-                  <Ikon aria-hidden="true" className={cn("size-5", terpilih && "gerak-masuk")} />
+                  <Ikon aria-hidden="true" className="size-5" />
                 </span>
                 {item.labelPendek ?? item.label}
               </Link>

@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 
-export type EfekMuncul = "pop" | "jatuh" | "balik" | "geser" | "gambar";
+export type EfekMuncul = "naik" | "pop" | "jatuh" | "balik" | "geser" | "gambar";
 
 type MunculProps = {
   efek: EfekMuncul;

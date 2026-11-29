@@ -264,13 +264,13 @@
     transition: scale 600ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  [data-muncul] > :nth-child(2) { --i: 1; }
-  [data-muncul] > :nth-child(3) { --i: 2; }
-  [data-muncul] > :nth-child(4) { --i: 3; }
-  [data-muncul] > :nth-child(5) { --i: 4; }
-  [data-muncul] > :nth-child(6) { --i: 5; }
-  [data-muncul] > :nth-child(7) { --i: 6; }
-  [data-muncul] > :nth-child(n + 8) { --i: 7; }
+  :is([data-muncul], .masuk-bergiliran) > :nth-child(2) { --i: 1; }
+  :is([data-muncul], .masuk-bergiliran) > :nth-child(3) { --i: 2; }
+  :is([data-muncul], .masuk-bergiliran) > :nth-child(4) { --i: 3; }
+  :is([data-muncul], .masuk-bergiliran) > :nth-child(5) { --i: 4; }
+  :is([data-muncul], .masuk-bergiliran) > :nth-child(6) { --i: 5; }
+  :is([data-muncul], .masuk-bergiliran) > :nth-child(7) { --i: 6; }
+  :is([data-muncul], .masuk-bergiliran) > :nth-child(n + 8) { --i: 7; }
 }
 
 /* Di luar @layer supaya menimpa utilitas bg-card dan shadow-sm yang dipasang di kartunya. */
@@ -310,6 +310,11 @@
   .gerak-ayun {
     transform-origin: top center;
     animation: ayun var(--durasi, 3.6s) ease-in-out var(--tunda, 0s) infinite;
+  }
+  /* Ikon peringatan cukup menarik perhatian sebentar; gerak yang terus berulang mengganggu orang yang sedang membaca. */
+  .gerak-ayun-sebentar {
+    transform-origin: top center;
+    animation: ayun 700ms ease-in-out 600ms 3;
   }
   @media (hover: hover) {
     .kartu-foto:hover img {
@@ -369,13 +374,32 @@
       translate 420ms cubic-bezier(0.34, 1.56, 0.64, 1),
       rotate 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
   }
-  /* Masuk saat halaman dimuat, untuk bagian paling atas (hero, beranda). Beranda dibuka berkali-kali sehari,
-     jadi masuknya pendek dan tanpa pantulan: muncul dari 8 px di bawah. */
+  /*
+   * Masuk saat halaman dimuat. Semua memakai ease-out kuat (cepat di awal, mendarat pelan) dan jarak pendek; isi
+   * dashboard dibuka berkali-kali sehari, jadi lebih singkat daripada landing. fill-mode backwards: setelah selesai
+   * elemen kembali ke gayanya sendiri (miring kartu foto, posisi fixed di dalamnya tetap benar).
+   */
   .gerak-masuk {
-    animation: masuk-halus 320ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i, 0) * 50ms) both;
+    animation: masuk-halus 320ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i, 0) * 50ms) backwards;
   }
   .gerak-masuk-naik {
-    animation: masuk-naik 480ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i, 0) * 90ms) both;
+    animation: masuk-naik 640ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i, 0) * 90ms) backwards;
+  }
+  /* Foto atau logo besar di hero: membesar pelan dari 92% setelah judul mulai muncul. */
+  .gerak-tampil {
+    animation: masuk-skala 900ms cubic-bezier(0.16, 1, 0.3, 1) 180ms backwards;
+  }
+  /* Isi halaman dashboard wali saat berpindah menu (template.tsx); topbar dan menu bawah tetap diam. */
+  .gerak-halaman {
+    animation: masuk-halus 280ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  /* Blok yang menggantikan skeleton muncul bergiliran dari atas ke bawah. */
+  .masuk-bergiliran > * {
+    animation: masuk-halus 360ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i, 0) * 70ms) backwards;
+  }
+  /* Penanda menu bawah yang terpilih melebar dari tengah, seperti pil di navigasi aplikasi HP. */
+  .gerak-pil {
+    animation: pil 260ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   .gerak-tumbuh {
     animation: tumbuh 700ms cubic-bezier(0.22, 1, 0.36, 1) calc(200ms + var(--i, 0) * 90ms) both;
@@ -388,19 +412,26 @@
   [data-muncul][data-siap]:not([data-terlihat]) > * {
     opacity: 0;
   }
+  /* Efek muncul saat masuk layar (landing dan daftar): jarak pendek, ease-out kuat, bergiliran 90 ms. Pantulan
+     hanya sedikit dan hanya untuk efek yang memang "mendarat" (pop, jatuh, balik). */
   [data-terlihat="gerak"] > * {
-    animation-duration: 560ms;
-    animation-fill-mode: both;
-    animation-delay: calc(var(--i, 0) * 80ms);
+    animation-duration: 650ms;
+    animation-fill-mode: backwards;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    animation-delay: calc(var(--i, 0) * 90ms);
+  }
+  [data-muncul="naik"][data-terlihat="gerak"] > * {
+    animation-name: masuk-naik;
+    animation-duration: 700ms;
   }
   [data-muncul="pop"][data-terlihat="gerak"] > * {
     animation-name: masuk-pop;
-    animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+    animation-timing-function: cubic-bezier(0.34, 1.2, 0.64, 1);
   }
   [data-muncul="jatuh"][data-terlihat="gerak"] > * {
     animation-name: masuk-jatuh;
-    animation-duration: 640ms;
-    animation-timing-function: cubic-bezier(0.34, 1.4, 0.64, 1);
+    animation-duration: 750ms;
+    animation-timing-function: cubic-bezier(0.34, 1.15, 0.64, 1);
   }
   [data-muncul="balik"] {
     perspective: 600px;
@@ -408,12 +439,11 @@
   [data-muncul="balik"][data-terlihat="gerak"] > * {
     transform-origin: top center;
     animation-name: masuk-balik;
-    animation-timing-function: cubic-bezier(0.34, 1.3, 0.64, 1);
+    animation-timing-function: cubic-bezier(0.34, 1.15, 0.64, 1);
   }
   [data-muncul="geser"][data-terlihat="gerak"] > * {
     animation-name: masuk-geser;
-    animation-duration: 480ms;
-    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    animation-duration: 560ms;
   }
   [data-terlihat="gerak"] .angka-naik {
     animation: hitung 1100ms cubic-bezier(0.2, 0.7, 0.2, 1) 150ms both;
@@ -528,11 +558,20 @@
 @keyframes masuk-pop {
   from {
     opacity: 0;
-    scale: 0.82;
+    scale: 0.92;
+    translate: 0 12px;
   }
-  to {
-    opacity: 1;
-    scale: 1;
+}
+@keyframes masuk-skala {
+  from {
+    opacity: 0;
+    scale: 0.92;
+  }
+}
+@keyframes pil {
+  from {
+    scale: 0.4 1;
+    opacity: 0;
   }
 }
 @keyframes masuk-halus {
@@ -548,43 +587,26 @@
 @keyframes masuk-naik {
   from {
     opacity: 0;
-    translate: 0 16px;
-  }
-  to {
-    opacity: 1;
-    translate: 0 0;
+    translate: 0 24px;
   }
 }
 @keyframes masuk-jatuh {
   from {
     opacity: 0;
-    translate: 0 -28px;
-    rotate: -8deg;
-  }
-  to {
-    opacity: 1;
-    translate: 0 0;
-    rotate: 0deg;
+    translate: 0 -20px;
+    rotate: -5deg;
   }
 }
 @keyframes masuk-balik {
   from {
     opacity: 0;
-    transform: rotateX(-95deg);
-  }
-  to {
-    opacity: 1;
-    transform: rotateX(0deg);
+    transform: rotateX(-70deg);
   }
 }
 @keyframes masuk-geser {
   from {
     opacity: 0;
-    translate: -24px 0;
-  }
-  to {
-    opacity: 1;
-    translate: 0 0;
+    translate: -20px 0;
   }
 }
 @keyframes tumbuh {

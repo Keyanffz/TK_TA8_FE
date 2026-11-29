@@ -42,7 +42,7 @@ function BerandaAnak({ namaWali, anak }: { namaWali: string; anak: AnakRingkas }
           hubungan={data?.anak?.hubungan}
         />
       </SapaanBeranda>
-      <div className={`${KELAS_ISI} mt-2 flex flex-col gap-6`}>
+      <div className={`${KELAS_ISI} masuk-bergiliran mt-2 flex flex-col gap-6`}>
         {isPending ? (
           <KerangkaBeranda />
         ) : isError ? (
