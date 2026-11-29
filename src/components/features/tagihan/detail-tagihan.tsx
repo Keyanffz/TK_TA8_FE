@@ -97,15 +97,18 @@ export function DetailTagihan({ id, peran }: { id: number; peran: PeranTagihan }
                   <dd className="font-bold">{formatTanggal(tagihan.lunas_at)}</dd>
                 </div>
               ) : null}
-              <div>
-                <dt className="text-muted-foreground">Nominal</dt>
-                <dd className="font-bold tabular-nums">{formatRupiah(tagihan.nominal)}</dd>
-              </div>
+              {/* Tanpa potongan, nominal sama dengan total di kepala kartu. */}
               {tagihan.potongan > 0 ? (
-                <div>
-                  <dt className="text-muted-foreground">Potongan</dt>
-                  <dd className="font-bold text-primary-strong tabular-nums">- {formatRupiah(tagihan.potongan)}</dd>
-                </div>
+                <>
+                  <div>
+                    <dt className="text-muted-foreground">Nominal</dt>
+                    <dd className="font-bold tabular-nums">{formatRupiah(tagihan.nominal)}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted-foreground">Potongan</dt>
+                    <dd className="font-bold text-primary-strong tabular-nums">- {formatRupiah(tagihan.potongan)}</dd>
+                  </div>
+                </>
               ) : null}
               {dicicil ? (
                 <>

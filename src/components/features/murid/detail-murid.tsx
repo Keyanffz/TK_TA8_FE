@@ -75,7 +75,6 @@ export function DetailMurid({ id, bisaKelola, bisaKelolaWali, bisaIsiNis, tagiha
               <div className="mt-2 flex flex-wrap gap-2">
                 <StatusBadge nada={NADA_STATUS_MURID[murid.status]}>{LABEL_STATUS_MURID[murid.status]}</StatusBadge>
                 {murid.nis === null ? <StatusBadge nada="menunggu">Menunggu NIS</StatusBadge> : null}
-                {murid.data_lengkap ? null : <StatusBadge nada="menunggu">Data belum lengkap</StatusBadge>}
                 {murid.kelas ? (
                   <StatusBadge nada="netral">{murid.kelas.nama}</StatusBadge>
                 ) : (

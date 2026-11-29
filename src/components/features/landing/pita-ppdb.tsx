@@ -65,10 +65,10 @@ export function PitaPpdb({ tahunAjaran, tanggalTutup, kuota, sisaKuota }: PitaPp
             <p className="text-sm font-bold">Kuota sudah penuh.</p>
           )}
           <Link
-            href="/ppdb"
+            href="/ppdb/daftar"
             className="group inline-flex items-center gap-1 rounded-md bg-primary-deep px-4 py-3 font-heading text-sm font-bold text-primary-foreground"
           >
-            Lihat Info PPDB
+            Isi Formulir Pendaftaran
             <ArrowRight aria-hidden="true" className="size-4 panah-melesat" />
           </Link>
         </div>

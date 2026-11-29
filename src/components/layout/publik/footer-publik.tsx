@@ -17,7 +17,8 @@ export function FooterPublik({ profil }: { profil: ProfilSekolah }) {
           <div>
             <p className="font-heading text-lg font-bold">{profil.namaSekolah}</p>
             <p className="text-sm text-primary-foreground/85">{NAUNGAN_SEKOLAH}</p>
-            {profil.alamat ? <p className="mt-3 max-w-sm text-sm text-primary-foreground/85">{profil.alamat}</p> : null}
+            {/* Di landing alamat sudah ada di bagian Kontak tepat di atas footer. */}
+            {profil.alamat ? <p className="mt-3 max-w-sm text-sm text-primary-foreground/85 [body:has(#kontak)_&]:hidden">{profil.alamat}</p> : null}
             {profil.npsn ? <p className="mt-1 text-sm text-primary-foreground/85">NPSN {profil.npsn}</p> : null}
           </div>
         </div>

@@ -8,7 +8,6 @@ import { Bintang } from "@/components/shared/ornamen/bintang";
 import { GAYA_MASKER_PERISAI } from "@/components/shared/ornamen/perisai";
 import { PolaGeometri } from "@/components/shared/ornamen/pola-geometri";
 import type { ProfilSekolah } from "@/lib/api/pengaturan";
-import { NAUNGAN_SEKOLAH } from "@/lib/constants/sekolah";
 import type { GuruPublik } from "@/types/domain";
 
 type ProfilSekolahProps = {
@@ -82,7 +81,7 @@ export function BagianProfil({ profil, kepalaSekolah }: ProfilSekolahProps) {
   return (
     <section aria-labelledby="judul-profil" className="scroll-mt-16" id="profil">
       <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-24">
-        <JudulBagian id="judul-profil" judul="Profil Sekolah" deskripsi={`${profil.namaSekolah}, bagian dari ${NAUNGAN_SEKOLAH}.`} />
+        <JudulBagian id="judul-profil" judul="Profil Sekolah" />
         {profil.sambutanKepsek ? <Sambutan html={profil.sambutanKepsek} kepalaSekolah={kepalaSekolah} /> : null}
         {adaVisiMisi ? <VisiMisi visi={profil.visi} misi={profil.misi} /> : null}
         {profil.sejarah ? (
