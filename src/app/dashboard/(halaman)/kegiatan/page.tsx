@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Kegiatan Kelas" };
 export default function KegiatanPage() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-      <KepalaHalaman judul="Kegiatan Kelas" deskripsi="Foto dan cerita kegiatan dari guru kelas." />
+      <KepalaHalaman judul="Kegiatan Kelas" />
       <FeedKegiatanWali />
     </div>
   );

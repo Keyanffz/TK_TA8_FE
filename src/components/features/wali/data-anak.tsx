@@ -10,7 +10,6 @@ import { LengkapiDataAnak } from "@/components/features/wali/lengkapi-data-anak"
 import { FotoProfil } from "@/components/shared/foto-profil";
 import { GalatMuat } from "@/components/shared/galat-muat";
 import { KotakPesan } from "@/components/shared/kotak-pesan";
-import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useDetailMurid } from "@/lib/api/murid";
@@ -32,11 +31,6 @@ export function DataAnak({ id }: { id: number }) {
           <p className="text-muted-foreground">
             {murid.nama_panggilan} · {murid.kelas?.nama ?? "Belum ada kelas"}
           </p>
-          {murid.data_lengkap ? null : (
-            <StatusBadge nada="menunggu" className="mt-2">
-              Data belum lengkap
-            </StatusBadge>
-          )}
         </div>
         {melengkapi ? null : (
           <Button size="lg" variant={murid.data_lengkap ? "outline" : "default"} onClick={() => setMelengkapi(true)}>

@@ -47,6 +47,8 @@ export function GaleriTerbaru({ foto }: { foto: FotoGaleriTerbaru[] }) {
           {[0, 1].map((salinan) =>
             seputaran.map((item, indeks) => {
               const ulangan = salinan === 1 || indeks >= foto.length;
+              // Foto dari album yang sama berurutan; judulnya cukup di foto pertama, foto berikutnya tanpa tulisan.
+              const awalAlbum = indeks === 0 || seputaran[indeks - 1]?.album.slug !== item.album.slug;
               return (
                 <li
                   key={`${salinan}-${indeks}`}
@@ -62,7 +64,7 @@ export function GaleriTerbaru({ foto }: { foto: FotoGaleriTerbaru[] }) {
                     <span className="relative block aspect-[4/3] overflow-hidden rounded-sm bg-muted">
                       <Image src={item.url} alt={item.caption ?? ""} fill sizes="(min-width: 640px) 18rem, 15rem" className="object-cover" />
                     </span>
-                    <span className="mt-2.5 line-clamp-1 px-1 font-heading text-sm font-bold">{item.album.judul}</span>
+                    <span className="mt-2.5 line-clamp-1 min-h-5 px-1 font-heading text-sm font-bold">{awalAlbum ? item.album.judul : null}</span>
                   </Link>
                 </li>
               );

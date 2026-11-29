@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { Muncul } from "@/components/shared/muncul";
 import { Sulur } from "@/components/shared/ornamen/sulur";
 import { cn } from "@/lib/utils";
 
@@ -13,11 +14,11 @@ type JudulBagianProps = {
   terang?: boolean;
 };
 
-/** Judul section landing dengan sulur yang digambar saat masuk layar. */
+/** Judul section landing: judul dan deskripsi naik bergiliran, sulurnya digambar, saat masuk layar. */
 export function JudulBagian({ id, judul, deskripsi, aksi, className, terang }: JudulBagianProps) {
   return (
     <div className={cn("mb-10 flex flex-wrap items-end justify-between gap-4", className)}>
-      <div>
+      <Muncul efek="naik">
         <h2 id={id} className={cn("text-xl font-extrabold md:text-2xl", terang && "text-primary-foreground")}>
           {judul}
         </h2>
@@ -27,7 +28,7 @@ export function JudulBagian({ id, judul, deskripsi, aksi, className, terang }: J
             {deskripsi}
           </p>
         ) : null}
-      </div>
+      </Muncul>
       {aksi}
     </div>
   );

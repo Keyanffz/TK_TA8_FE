@@ -1,4 +1,3 @@
-import { MapPin } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
@@ -62,15 +61,9 @@ export function Hero({ profil, warnaTepi }: HeroProps) {
               Hubungi Sekolah
             </Link>
           </div>
-          {profil.alamat ? (
-            <p className="gerak-masuk-naik mt-8 flex items-start gap-2 text-sm text-primary-foreground/90" style={urutan(4)}>
-              <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-bintang" />
-              {profil.alamat}
-            </p>
-          ) : null}
         </div>
 
-        <div className="gerak-masuk mx-auto w-full max-w-64 sm:max-w-80 md:max-w-md" style={urutan(2)}>
+        <div className="gerak-tampil mx-auto w-full max-w-64 sm:max-w-80 md:max-w-md">
           <OrbitLogo>
             {hero.gambarUrl ? (
               <div className="relative size-full" style={GAYA_MASKER_PERISAI}>

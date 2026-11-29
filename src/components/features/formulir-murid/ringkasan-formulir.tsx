@@ -122,7 +122,7 @@ export function RingkasanFormulir({ isian, tampilkanNik, keLangkah, dataSekolah 
         judul="Kontak utama"
         onUbah={ubah(LANGKAH.orangTua)}
         baris={[
-          ["Kontak utama", pilihan(isian.kontak_utama, LABEL_PERAN_ORANG_TUA)],
+          ["Yang dihubungi sekolah", pilihan(isian.kontak_utama, LABEL_PERAN_ORANG_TUA)],
           ...(isian.ada_wali ? [] : [["Wali (selain ayah dan ibu)", "Tidak diisi"] as const]),
         ]}
       />
