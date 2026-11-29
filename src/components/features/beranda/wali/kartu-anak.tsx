@@ -22,9 +22,9 @@ type KartuAnakProps = {
 export function KartuAnak({ namaPanggilan, namaLengkap, kelas, fotoUrl, hubungan }: KartuAnakProps) {
   return (
     <div className="gerak-masuk flex items-center gap-4" style={{ "--i": 2 } as CSSProperties}>
-      <div className="group relative size-20 shrink-0 sm:size-24">
-        <div className="size-full bg-card p-1 transition-[rotate] duration-500 group-hover:rotate-45" style={GAYA_MASKER_PERISAI}>
-          <div className="relative size-full transition-[rotate] duration-500 group-hover:-rotate-45" style={GAYA_MASKER_PERISAI}>
+      <div className="relative size-20 shrink-0 sm:size-24">
+        <div className="size-full bg-card p-1" style={GAYA_MASKER_PERISAI}>
+          <div className="relative size-full" style={GAYA_MASKER_PERISAI}>
             {fotoUrl ? (
               <Image src={fotoUrl} alt="" fill unoptimized className="object-cover" />
             ) : (

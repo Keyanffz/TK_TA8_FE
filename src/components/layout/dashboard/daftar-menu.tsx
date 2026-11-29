@@ -43,12 +43,12 @@ export function DaftarMenu({ ciut = false, onPilih }: DaftarMenuProps) {
                     aria-current={terpilih ? "page" : undefined}
                     title={ciut ? item.label : undefined}
                     className={cn(
-                      "group relative flex min-h-11 items-center gap-3 rounded-md px-3 font-heading text-sm font-bold transition-colors duration-150",
+                      "relative flex min-h-11 items-center gap-3 rounded-md px-3 font-heading text-sm font-bold transition-colors duration-150",
                       terpilih ? "bg-highlight text-highlight-foreground" : "hover:bg-primary-foreground/15",
                       ciut && "justify-center px-0",
                     )}
                   >
-                    <Ikon aria-hidden="true" className="size-5 shrink-0 transition-transform duration-200 group-hover:-rotate-6" />
+                    <Ikon aria-hidden="true" className="size-5 shrink-0" />
                     <span className={cn(ciut && "sr-only")}>{item.label}</span>
                     {terpilih && !ciut ? <Bintang className="gerak-kelip ml-auto size-3.5 text-primary" /> : null}
                   </Link>

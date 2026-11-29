@@ -24,7 +24,7 @@ export function PengumumanRingkas({ pengumuman, beranda }: { pengumuman: Pengumu
             <p className="flex items-center gap-2 text-xs text-muted-foreground">
               {item.is_pinned ? (
                 <span className="inline-flex items-center gap-1 rounded-full bg-highlight px-2 py-0.5 font-bold text-highlight-foreground">
-                  <Pin aria-hidden="true" className="size-3 transition-[rotate] duration-300 group-hover:-rotate-45" />
+                  <Pin aria-hidden="true" className="size-3" />
                   Disematkan
                 </span>
               ) : null}
