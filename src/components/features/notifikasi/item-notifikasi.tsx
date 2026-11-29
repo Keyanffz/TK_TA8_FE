@@ -38,7 +38,7 @@ export function ItemNotifikasi({ notifikasi, onBuka }: ItemNotifikasiProps) {
       onClick={buka}
       className={cn(
         "group flex w-full gap-3 rounded-md px-3 py-3 text-left transition-colors duration-150 hover:bg-primary-soft",
-        belumDibaca && "bg-highlight-soft/60",
+        belumDibaca && "bg-primary-soft/60",
       )}
     >
       <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-full", KELAS_NADA[nada])}>
@@ -48,7 +48,7 @@ export function ItemNotifikasi({ notifikasi, onBuka }: ItemNotifikasiProps) {
         <span className="flex items-start gap-2">
           <span className="flex-1 text-sm font-bold">{notifikasi.judul}</span>
           {belumDibaca ? (
-            <span className="mt-1.5 size-2 shrink-0 rounded-full bg-destructive">
+            <span className="mt-1.5 size-2 shrink-0 rounded-full bg-primary">
               <span className="sr-only">Belum dibaca</span>
             </span>
           ) : null}

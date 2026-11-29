@@ -240,50 +240,28 @@
     scrollbar-color: color-mix(in oklab, currentColor 45%, transparent) transparent;
   }
 
-  /* Kartu yang bisa disentuh tidak naik atau bergeser. Kartu sedikit mengecil saat ditekan (satu-satunya umpan
-     balik di HP yang tidak punya hover), dan di desktop isinya yang bereaksi sesuai jenis kartu:
-     - kartu-tautan: garis --warna-sorot tumbuh di tepi bawah seperti digaris spidol.
-     - kartu-foto: foto cetak yang miring menjadi lurus dan fotonya mendekat di dalam bingkai. Di galeri landing
-       yang berjalan, seluruh kartu ikut maju dan membesar di atas foto sebelahnya. */
+  /* Kartu yang bisa disentuh tetap di tempatnya (tidak naik atau miring). Di perangkat berkursor, kartu-tautan
+     terangkat satu tingkat bayangan dan latarnya diwarnai tipis --warna-sorot (bawaan primary), panah di dalamnya
+     bergeser sedikit; semuanya 180 ms ease-out supaya terasa langsung, bukan memamerkan efek. Saat ditekan kartu
+     mengecil 0,98 (satu-satunya umpan balik di HP). kartu-foto: foto cetak yang miring menjadi lurus dan fotonya
+     mendekat di dalam bingkai; di galeri landing seluruh kartu maju dan membesar di atas foto sebelahnya. */
   .kartu-tautan,
   .kartu-foto {
     transition:
-      scale 150ms ease-out,
+      scale 120ms ease-out,
       rotate 300ms cubic-bezier(0.34, 1.56, 0.64, 1),
-      box-shadow 200ms ease-out;
+      background-color 180ms ease-out,
+      box-shadow 180ms ease-out;
   }
   :is(a, button).kartu-tautan:active,
   :is(a, button).kartu-foto:active {
     scale: 0.98;
   }
-  .kartu-tautan {
-    position: relative;
-    overflow: hidden;
-  }
-  .kartu-tautan::after {
-    content: "";
-    position: absolute;
-    inset: auto 0 0;
-    height: 4px;
-    background: var(--warna-sorot, var(--color-primary));
-    scale: 0 1;
-    transform-origin: left;
-    transition: scale 320ms cubic-bezier(0.22, 1, 0.36, 1);
-    pointer-events: none;
-  }
-  .kartu-tautan:focus-visible::after {
-    scale: 1 1;
+  .kartu-tautan .panah-kartu {
+    transition: translate 180ms ease-out;
   }
   .kartu-foto img {
     transition: scale 600ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  @media (hover: hover) {
-    .kartu-tautan:hover::after {
-      scale: 1 1;
-    }
-    .kartu-foto:hover {
-      box-shadow: var(--shadow-md);
-    }
   }
 
   [data-muncul] > :nth-child(2) { --i: 1; }
@@ -293,6 +271,23 @@
   [data-muncul] > :nth-child(6) { --i: 5; }
   [data-muncul] > :nth-child(7) { --i: 6; }
   [data-muncul] > :nth-child(n + 8) { --i: 7; }
+}
+
+/* Di luar @layer supaya menimpa utilitas bg-card dan shadow-sm yang dipasang di kartunya. */
+@media (hover: hover) and (pointer: fine) {
+  .kartu-tautan:hover {
+    background-color: color-mix(in oklab, var(--warna-sorot, var(--color-primary)) 5%, var(--color-card));
+    box-shadow: var(--shadow-md);
+  }
+  .kartu-tautan:hover .panah-kartu {
+    translate: 3px 0;
+  }
+  .kartu-foto:hover {
+    box-shadow: var(--shadow-md);
+  }
+}
+.kartu-tautan:focus-visible {
+  box-shadow: var(--shadow-md);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -374,9 +369,10 @@
       translate 420ms cubic-bezier(0.34, 1.56, 0.64, 1),
       rotate 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
   }
-  /* Masuk saat halaman dimuat, untuk bagian paling atas (hero, beranda). */
+  /* Masuk saat halaman dimuat, untuk bagian paling atas (hero, beranda). Beranda dibuka berkali-kali sehari,
+     jadi masuknya pendek dan tanpa pantulan: muncul dari 8 px di bawah. */
   .gerak-masuk {
-    animation: masuk-pop 560ms cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--i, 0) * 90ms) both;
+    animation: masuk-halus 320ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i, 0) * 50ms) both;
   }
   .gerak-masuk-naik {
     animation: masuk-naik 480ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i, 0) * 90ms) both;
@@ -537,6 +533,16 @@
   to {
     opacity: 1;
     scale: 1;
+  }
+}
+@keyframes masuk-halus {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
   }
 }
 @keyframes masuk-naik {

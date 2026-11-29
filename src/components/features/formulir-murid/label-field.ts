@@ -49,11 +49,30 @@ function isKolomOrangTua(kolom: string): kolom is keyof IsianOrangTua {
   return kolom in LABEL_ORANG_TUA;
 }
 
-/** Nama field `data_kurang` dari backend (`nik`, `ayah.pekerjaan`) menjadi label dan langkah wizard tempat isiannya. */
-export function fieldKurang(field: string): { label: string; langkah: number } {
+export const BAGIAN_FORMULIR = ["anak", "ayah", "ibu", "wali"] as const;
+
+export type BagianFormulir = (typeof BAGIAN_FORMULIR)[number];
+
+export const JUDUL_BAGIAN_FORMULIR: Record<BagianFormulir, string> = { anak: "Data anak", ayah: "Ayah", ibu: "Ibu", wali: "Wali" };
+
+function isBagianOrangTua(peran: string): peran is Exclude<BagianFormulir, "anak"> {
+  return peran === "ayah" || peran === "ibu" || peran === "wali";
+}
+
+/**
+ * Nama field `data_kurang` dari backend (`nik`, `ayah.pekerjaan`) menjadi bagian formulir, label isian di dalam
+ * bagian itu, dan langkah wizard tempat isiannya.
+ */
+export function fieldKurang(field: string): { bagian: BagianFormulir; label: string; langkah: number } {
   const [peran, kolom] = field.split(".");
-  if (kolom && isKolomOrangTua(kolom)) return { label: `${LABEL_ORANG_TUA[kolom]} ${peran}`, langkah: LANGKAH.orangTua };
-  return { label: LABEL_ANAK[field] ?? field, langkah: field === "kontak_utama" || field === "status_yatim_piatu" ? LANGKAH.orangTua : LANGKAH.dataAnak };
+  if (kolom && isKolomOrangTua(kolom) && isBagianOrangTua(peran)) {
+    return { bagian: peran, label: LABEL_ORANG_TUA[kolom], langkah: LANGKAH.orangTua };
+  }
+  return {
+    bagian: "anak",
+    label: LABEL_ANAK[field] ?? field,
+    langkah: field === "kontak_utama" || field === "status_yatim_piatu" ? LANGKAH.orangTua : LANGKAH.dataAnak,
+  };
 }
 
 type FieldIsian = Path<IsianFormulir>;

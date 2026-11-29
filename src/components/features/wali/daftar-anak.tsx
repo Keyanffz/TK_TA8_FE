@@ -46,11 +46,11 @@ export function DaftarAnak() {
         return (
           <li
             key={anak.id}
-            className={cn("group rounded-xl border-2 bg-card p-5 shadow-sm", aktif ? "border-primary" : "border-border")}
+            className={cn("rounded-xl border-2 bg-card p-5 shadow-sm", aktif ? "border-primary" : "border-border")}
           >
             <div className="flex items-center gap-4">
-              <div className="relative size-20 shrink-0 bg-primary-soft transition-[rotate] duration-500 group-hover:rotate-45" style={GAYA_MASKER_PERISAI}>
-                <div className="relative size-full transition-[rotate] duration-500 group-hover:-rotate-45">
+              <div className="relative size-20 shrink-0 bg-primary-soft" style={GAYA_MASKER_PERISAI}>
+                <div className="relative size-full">
                   {anak.foto_url ? (
                     <Image src={anak.foto_url} alt="" fill unoptimized className="object-cover" />
                   ) : (
