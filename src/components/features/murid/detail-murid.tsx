@@ -76,9 +76,11 @@ export function DetailMurid({ id, bisaKelola, bisaKelolaWali, bisaIsiNis, tagiha
                 <StatusBadge nada={NADA_STATUS_MURID[murid.status]}>{LABEL_STATUS_MURID[murid.status]}</StatusBadge>
                 {murid.nis === null ? <StatusBadge nada="menunggu">Menunggu NIS</StatusBadge> : null}
                 {murid.data_lengkap ? null : <StatusBadge nada="menunggu">Data belum lengkap</StatusBadge>}
-                <span className="rounded-full bg-highlight px-2.5 py-0.5 text-xs font-bold text-highlight-foreground">
-                  {murid.kelas?.nama ?? "Belum ada kelas"}
-                </span>
+                {murid.kelas ? (
+                  <StatusBadge nada="netral">{murid.kelas.nama}</StatusBadge>
+                ) : (
+                  <StatusBadge nada="menunggu">Belum ada kelas</StatusBadge>
+                )}
               </div>
             </div>
             {bisaKelola ? (
@@ -130,16 +132,16 @@ export function DetailMurid({ id, bisaKelola, bisaKelolaWali, bisaIsiNis, tagiha
             ) : null}
           </dl>
         </section>
-        {murid.data_kurang.length > 0 ? (
-          <div className="flex flex-col gap-2">
-            <DataKurang field={murid.data_kurang} />
-            {bisaKelola ? (
-              <Link href={`/mudarris/murid/${murid.id}/ubah?langkah=konfirmasi`} className={buttonVariants({ variant: "outline", className: "self-start" })}>
+        <DataKurang
+          field={murid.data_kurang}
+          aksi={
+            bisaKelola ? (
+              <Link href={`/mudarris/murid/${murid.id}/ubah?langkah=konfirmasi`} className={buttonVariants()}>
                 Lengkapi Data
               </Link>
-            ) : null}
-          </div>
-        ) : null}
+            ) : null
+          }
+        />
         <section aria-labelledby="judul-formulir">
           <h2 id="judul-formulir" className="mb-3 text-lg font-extrabold">
             Formulir data murid
