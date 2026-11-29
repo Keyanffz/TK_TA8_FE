@@ -188,7 +188,7 @@ Request dari Server Component ke endpoint publik (landing, ISR) tidak membawa `X
 - **Query string**: `serialisasiQuery()` (`src/lib/api/query-string.ts`) dipakai client browser dan server. Array dikirim `kunci[]=`, nilai kosong (`undefined`, `null`, string kosong) tidak dikirim. Boolean dikirim `true`/`false` apa adanya (backend menerimanya sejak revisi audit).
 - **Beranda wali**: satu hal terpenting adalah kartu tagihan (total belum dibayar besar, tombol "Bayar Sekarang" ke detail tagihan kalau hanya satu, ke daftar kalau lebih). Kartu memerah dengan judul "Ada tagihan yang lewat jatuh tempo" kalau ada status `terlambat`; tagihan `menunggu_verifikasi` diberi catatan bahwa bukti sedang diperiksa. Tanpa tagihan aktif tampil "Semua tagihan ... sudah lunas". Wali tanpa anak tertaut melihat ajakan Tautkan Anak / Daftar PPDB. Di desktop agenda mengisi kolom samping tagihan; di HP agenda paling bawah (urutan B5).
 - **Beranda guru**: kartu kelas diampu (jumlah murid menghitung naik) dan kartu "Verifikasi Pembayaran" untuk guru petugas keuangan (`pembayaran_menunggu` bukan null). Progres rapor satu batang per status terhadap `total` (murid aktif), ditambah jumlah yang belum dibuat. "Tagihan Jatuh Tempo Bulan Ini" menampilkan persen lunas dari `keuangan_kelas` (jumlah tagihan, bukan rupiah; hanya dilihat).
-- **Beranda Kepala Sekolah**: panel "Perlu Tindakan" di blok hijau (kartu kuning untuk yang jumlahnya lebih dari 0, tautan ke halaman terkait), empat angka statistik, keuangan bulan ini dengan batang persen lunas, grafik pemasukan 12 bulan (Recharts, satu seri berwarna `primary`, tooltip per batang, tabel tersembunyi untuk pembaca layar), pengumuman dan agenda.
+- **Beranda Kepala Sekolah**: panel "Perlu Tindakan" di blok hijau (kartu putih untuk yang jumlahnya lebih dari 0, hijau tua untuk yang kosong, tautan ke halaman terkait), empat angka statistik, keuangan bulan ini dengan batang persen lunas, grafik pemasukan 12 bulan (Recharts, satu seri berwarna `primary`, tooltip per batang, tabel tersembunyi untuk pembaca layar), pengumuman dan agenda.
 - Sapaan beranda memakai "Assalamu'alaikum, {nama}" dan tanggal hari ini (Asia/Jakarta), sesuai sekolah Muslimat NU.
 - Foto murid dan foto kegiatan berupa signed URL yang kedaluwarsa, jadi ditampilkan lewat `next/image` dengan `unoptimized` (`FotoProfil`, `KartuAnak`, `KegiatanRingkas`).
 - Foto profil dikompres di browser (`browser-image-compression`, maks 1 MB dan sisi 1600 px) lalu dikirim sebagai multipart `PUT /auth/profil` lewat `bodySerializer` openapi-fetch.
@@ -572,7 +572,15 @@ Revisi dari pemilik repo setelah melihat formulir PPDB (17 November).
 7. **Draf isian PPDB tersimpan di browser** (`ppdb/draf-pendaftaran.ts`, dipakai `FormPendaftaran`): kalau halaman dimuat ulang saat jaringan putus atau tab tertutup, isian dan langkah terakhir dipulihkan. Disimpan di `localStorage` perangkat pengisi, tidak dikirim ke server. NIK dan centang pernyataan sengaja tidak ikut disimpan (perangkat bisa dipakai bersama; pernyataan harus dicentang sadar). Dibuang saat pendaftaran terkirim atau "Mulai dari awal", dan kedaluwarsa 7 hari setelah isian terakhir diubah. Kunci per formulir dan per akun (`publik`, `wali-<id akun>`). Tanpa akses `localStorage` (mode privat) formulir tetap jalan tanpa draf. Belum diuji di browser.
 8. **Belum dikerjakan: kewarganegaraan sebagai teks bebas.** Pemilik repo memilih kolom teks biasa (ketik "Indonesia" atau nama negara) tanpa dropdown. Backend sekarang hanya menerima enum `wni`/`wna` (kolom `string(3)`, validasi `Rule::enum`, kolom import Excel), jadi FE tidak bisa mengirim teks bebas tanpa perubahan backend. Dropdown WNI/WNA tetap dipakai sampai kontraknya berubah.
 
-## Keputusan revisi review landing dan PPDB (menunggu review)
+## Keputusan revisi menjelang uji coba di sekolah (menunggu review)
+
+Revisi dari pemilik repo (29 November), sebelum uji coba dengan data asli di sekolah.
+
+1. **Gerak kartu.** Garis bawah `kartu-tautan` yang tumbuh dinilai tidak terasa. Acuan: kebanyakan umpan balik UI di bawah 300 ms dan ease-out (Emil Kowalski, "Great animations"), umpan balik sederhana sekitar 100 ms dan animasi 100-500 ms (NN/g, "Animation duration"), gerak hover hanya untuk perangkat ber-`hover` dan `pointer: fine`, dan gerak yang dilihat puluhan kali sehari dibuat paling ringan. Sekarang `kartu-tautan` tetap di tempat (pemilik repo sebelumnya menolak kartu naik dan miring): latar diwarnai 5% `--warna-sorot`, bayangan naik dari `shadow-sm` ke `shadow-md`, panah `.panah-kartu` bergeser 3 px, semuanya 180 ms ease-out; tekan mengecil 0,98 dalam 120 ms. Aturan hover ditulis di luar `@layer` karena utilitas `bg-card`/`shadow-sm` di kartu menimpa layer components (efek hover `kartu-foto` sebelumnya juga tidak pernah tampil karena ini). `gerak-masuk` diganti dari pop berpantul (skala 0,82, 560 ms) menjadi muncul dari 8 px di bawah (320 ms, jeda antar-elemen 50 ms), karena beranda dibuka berkali-kali sehari. Putaran ikon saat hover di dashboard dihapus (ikon Perlu Tindakan, ikon menu sidebar, pin pengumuman di beranda, bingkai foto anak di beranda dan halaman anak wali). Ornamen landing tidak diubah.
+2. **Data belum lengkap** (`DataKurang`, dipakai detail murid, langkah Konfirmasi ubah murid, dan halaman anak wali): dinding pil label diganti kartu putih berkepala ikon nada menunggu, jumlah isian kosong, dan tombol Lengkapi Data (detail murid), lalu isian dikelompokkan per bagian (Data anak, Ayah, Ibu, Wali) dengan jumlah per bagian. `fieldKurang()` kini mengembalikan `bagian`, jadi label orang tua tidak lagi diulang ("Status ayah" menjadi "Status" di bagian Ayah). Di langkah Konfirmasi tiap isian tetap tombol ke langkahnya.
+3. **Kuning untuk hal baru.** Kuning sudah berarti menu terpilih, tombol utama, dan aksen logo, jadi tidak dipakai lagi sebagai tanda "perlu dilihat". Kuning terang di atas hijau juga sulit dibedakan pengguna buta warna merah-hijau. Perlu Tindakan: kartu yang menunggu tindakan putih (paling kontras di atas hijau) dengan ikon bernada menunggu (`status-menunggu`), kartu yang kosong hijau tua transparan (`primary-deep/45`, teks putih sekitar 6:1); keadaan semua beres memakai ikon centang bernada sukses. Notifikasi belum dibaca: latar `primary-soft` dan titik hijau (sebelumnya kuning muda dan titik merah). Detail murid: nama kelas memakai badge netral, "Belum ada kelas" badge menunggu (sebelumnya keduanya kuning terang).
+
+## Keputusan revisi review landing dan PPDB
 
 Revisi dari pemilik repo setelah mencoba landing dan formulir PPDB (24 November).
 
@@ -715,7 +723,7 @@ Andika hanya punya bobot 400 dan 700, jadi `font-semibold` tampil sebagai 700.
 - Ornamen (`src/components/shared/ornamen/`): `Bintang` dan `TaburanBintang` (bintang lima sudut dari logo, berkelip atau melayang), `BentukPerisai` (tepi bergelombang delapan lekuk seperti bingkai logo; juga dipakai sebagai mask foto lewat `GAYA_MASKER_PERISAI`), `OrbitLogo` (logo/foto dikelilingi sembilan bintang seperti susunan di logo), `PolaGeometri` (pola bintang delapan khas geometri Islami, tipis di atas hijau), `Sulur` (garis bawah judul yang digambar lalu daunnya tumbuh), `TepiBergelombang` (peralihan antar blok warna).
 - Efek muncul lewat `<Muncul efek>` (`src/components/shared/muncul.tsx`, IntersectionObserver lewat callback ref). Efek berbeda per jenis konten: `pop` (kartu program, kontak), `jatuh` (fasilitas seperti foto cetak; galeri landing berjalan, tanpa efek muncul), `balik` (kalender agenda), `geser` (misi, pengumuman, keunggulan), `gambar` (sulur). Anak elemen muncul bergiliran 80 ms. Elemen yang sudah terlihat saat dimuat tidak dianimasikan (tanpa kedipan), dan tanpa JavaScript konten tetap tampil.
 - `AngkaNaik` menghitung bilangan bulat dari 0 memakai CSS `@property --angka` (tanpa JavaScript); pembaca layar membaca angka aslinya. Tidak dipakai untuk nominal uang.
-- Hover/tekan: kartu tidak naik atau bergeser; `kartu-tautan` (garis bawah tumbuh), `kartu-foto` (lurus dan foto mendekat; di galeri landing seluruh kartu maju dan membesar), kartu Program tanpa efek hover, kartu tautan mengecil 0,98 saat ditekan, panah `panah-melesat`, bintang berputar (lihat "Keputusan revisi review landing dan PPDB"). Kelas gerak dekoratif (`gerak-*`, efek muncul, hitung) hanya aktif di `@media (prefers-reduced-motion: no-preference)`; dengan `reduce`, semua transisi dipendekkan ke 0,01 ms.
+- Hover/tekan: kartu tidak naik atau bergeser; `kartu-tautan` (latar diwarnai tipis, bayangan naik satu tingkat, panah bergeser 3 px; lihat "Keputusan revisi menjelang uji coba di sekolah"), `kartu-foto` (lurus dan foto mendekat; di galeri landing seluruh kartu maju dan membesar), kartu Program tanpa efek hover, kartu tautan mengecil 0,98 saat ditekan, panah `panah-melesat`, bintang berputar (lihat "Keputusan revisi review landing dan PPDB"). Kelas gerak dekoratif (`gerak-*`, efek muncul, hitung) hanya aktif di `@media (prefers-reduced-motion: no-preference)`; dengan `reduce`, semua transisi dipendekkan ke 0,01 ms.
 - Tidak ada paket animasi tambahan.
 
 ### Lainnya
@@ -820,6 +828,20 @@ Tempat deploy belum ditentukan. Syarat yang sudah pasti:
 6. **Masuk dengan Google**: `NEXT_PUBLIC_GOOGLE_CLIENT_ID` diisi sebelum `npm run build`, dan origin FE produksi (misalnya `https://tkta8.sch.id`) didaftarkan di Authorized JavaScript origins Client ID itu di Google Cloud Console. Backend memakai Client ID yang sama di `GOOGLE_CLIENT_ID`.
 
 ## Changelog
+
+### Sesi berakhir setelah 1 hari tidak dipakai (`main`, belum commit)
+
+- Perubahan di backend (`sanctum.batas_tidak_dipakai`). FE tidak berubah: token yang ditolak memberi 401, lalu alur yang sudah ada (`/api/auth/sesi-habis` untuk render server, proxy untuk browser) menghapus cookie dan membuka halaman login. Dicek dengan curl ke `next start` port 3000: `/mudarris` dengan token basi 307 ke `sesi-habis`, lalu 307 ke `/mudarris/login?next=%2Fmudarris` dengan `tk_token`, `tk_role`, dan `tk_anak` dihapus. Cookie tetap 30 hari karena backend yang memutuskan.
+- `PROMPT_FE_TK.md` B3: aturan 1 hari tidak dipakai.
+
+### Revisi menjelang uji coba di sekolah (`main`, belum commit)
+
+- `app/globals.css`: `kartu-tautan` tanpa garis bawah (latar, bayangan, `.panah-kartu`; aturan hover di luar `@layer`), `gerak-masuk` memakai keyframe baru `masuk-halus`.
+- `components/features/beranda/kepala-sekolah/perlu-tindakan.tsx`: kartu putih atau hijau tua, tanpa kuning dan tanpa putaran ikon.
+- `components/features/formulir-murid/{data-kurang.tsx,label-field.ts}`: kartu Data belum lengkap per bagian, `fieldKurang()` mengembalikan `bagian`, `BAGIAN_FORMULIR`, `JUDUL_BAGIAN_FORMULIR`.
+- `components/features/murid/detail-murid.tsx`: Lengkapi Data di kepala kartu Data belum lengkap, badge kelas netral/menunggu.
+- `components/features/notifikasi/item-notifikasi.tsx`: belum dibaca hijau muda dengan titik hijau.
+- `components/layout/dashboard/daftar-menu.tsx`, `components/features/beranda/daftar-ringkas.tsx`, `components/features/beranda/wali/kartu-anak.tsx`, `components/features/wali/daftar-anak.tsx`: putaran saat hover dihapus.
 
 ### Revisi review landing dan PPDB (branch `fe/revisi-review-landing-ppdb`, dari `main`)
 
