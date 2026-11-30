@@ -608,6 +608,10 @@ Keputusan pemilik repo (analisis 16 November): NIS diisi Kepala Sekolah dengan f
 6. Tautan "Semua tagihan" di detail murid mencari NIS, atau nama lengkap untuk murid yang menunggu NIS (pencarian tagihan backend mencakup nama dan NIS).
 7. Notifikasi `username_diubah` memakai ikon `UserPen` dengan nada menunggu.
 
+## Keputusan perbaikan redirect setelah login (menunggu review)
+
+Audit keamanan 29–30 November: `amankanTujuan()` hanya menolak awalan `//` dan `/\`, padahal parser URL membuang tab dan baris baru, sehingga `?next=/%09/situs-lain` menjadi `//situs-lain` dan `router.replace` setelah login membuka situs luar (bisa dipakai untuk halaman login palsu). Sekarang nilai dengan backslash atau karakter kontrol ditolak, dan hasil `new URL(next, origin uji)` harus tetap di origin yang sama. Diuji dengan harness Node untuk path biasa, `//`, `/\`, tab, LF, CR, dan URL absolut.
+
 ## Keputusan temuan kecil uji browser (menunggu review)
 
 1. **Onboarding wali** (keputusan pemilik repo): nama, nomor HP, alamat, dan pekerjaan wajib; NIK opsional. Ini yang sudah dijalankan kode, karena backend baru menandai `profil_lengkap` setelah nomor HP, alamat, dan pekerjaan terisi (A7), dan wali dengan profil belum lengkap selalu diarahkan ke onboarding (B3). Yang salah hanya teks flowchart A6 ("alamat, pekerjaan opsional"), dibetulkan di PROMPT FE dan BE; baris `/dashboard/onboarding` di B4 ikut diperjelas. Kode tidak berubah.
@@ -830,6 +834,11 @@ Tempat deploy belum ditentukan. Syarat yang sudah pasti:
 6. **Masuk dengan Google**: `NEXT_PUBLIC_GOOGLE_CLIENT_ID` diisi sebelum `npm run build`, dan origin FE produksi (misalnya `https://tkta8.sch.id`) didaftarkan di Authorized JavaScript origins Client ID itu di Google Cloud Console. Backend memakai Client ID yang sama di `GOOGLE_CLIENT_ID`.
 
 ## Changelog
+
+### Perbaikan redirect setelah login (branch `fe/redirect-aman`, belum commit)
+
+- `src/lib/auth/redirect.ts`: `amankanTujuan()` menolak backslash dan karakter kontrol, lalu memeriksa origin hasil parse URL. Lint, typecheck, dan `check:slop` lolos.
+- Backend menambah `POST /murid/{id}/wali` (Kepala Sekolah menautkan wali kedua); tipe dan tombol di FE belum dibuat.
 
 ### Sesi berakhir setelah 1 hari tidak dipakai (`main`, belum commit)
 
