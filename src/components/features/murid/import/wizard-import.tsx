@@ -6,11 +6,14 @@ import { useState } from "react";
 import { HasilImport } from "@/components/features/murid/import/hasil-import";
 import { TabelPratinjau } from "@/components/features/murid/import/tabel-pratinjau";
 import { PenandaLangkah } from "@/components/features/ppdb/penanda-langkah";
+import { KolomPilih, KolomTeks } from "@/components/shared/kolom-teks";
 import { KotakPesan } from "@/components/shared/kotak-pesan";
 import { Button } from "@/components/ui/button";
 import { ApiError, pesanError } from "@/lib/api/errors";
 import { ambilTemplateImport, usePratinjauImportMurid, useSimpanImportMurid } from "@/lib/api/murid";
 import { simpanBlob } from "@/lib/api/unduh";
+import { OPSI_AGAMA } from "@/lib/constants/formulir";
+import { hariIniJakarta } from "@/lib/tanggal";
 import type { HasilImportMurid, PratinjauImportMurid } from "@/types/domain";
 
 const LANGKAH = ["Unduh Template", "Unggah File", "Periksa dan Impor"] as const;
@@ -22,18 +25,22 @@ function pesanGagal(error: unknown): string {
 }
 
 /**
- * Import murid dari Excel/CSV (A2.14): unduh template, unggah untuk diperiksa per baris tanpa menyimpan, lalu impor
- * semua baris valid dalam satu transaksi. File yang sama dikirim lagi saat impor dan diperiksa ulang oleh backend.
+ * Import murid dari Excel/CSV (A2.14): unduh template atau pakai Excel rekapan sekolah, unggah untuk diperiksa per baris
+ * tanpa menyimpan, lalu impor semua baris valid dalam satu transaksi. File dan nilai bawaan yang sama dikirim lagi saat
+ * impor dan diperiksa ulang oleh backend.
  */
 export function WizardImport() {
   const [langkah, setLangkah] = useState(0);
   const [file, setFile] = useState<File | null>(null);
+  const [agama, setAgama] = useState("");
+  const [tanggalMasuk, setTanggalMasuk] = useState("");
   const [pratinjau, setPratinjau] = useState<PratinjauImportMurid | null>(null);
   const [hasil, setHasil] = useState<HasilImportMurid | null>(null);
   const [galat, setGalat] = useState<string | null>(null);
   const [mengunduh, setMengunduh] = useState(false);
   const periksa = usePratinjauImportMurid();
   const simpan = useSimpanImportMurid();
+  const bawaan = { agama: OPSI_AGAMA.find((opsi) => opsi.nilai === agama)?.nilai, tanggalMasuk: tanggalMasuk || undefined };
 
   const unduhTemplate = async () => {
     setGalat(null);
@@ -58,7 +65,7 @@ export function WizardImport() {
   const periksaFile = () => {
     if (!file) return setGalat("Pilih file yang sudah diisi.");
     setGalat(null);
-    periksa.mutate(file, {
+    periksa.mutate({ file, bawaan }, {
       onSuccess: (data) => {
         setPratinjau(data);
         setLangkah(2);
@@ -70,7 +77,7 @@ export function WizardImport() {
   const impor = () => {
     if (!file) return;
     setGalat(null);
-    simpan.mutate(file, {
+    simpan.mutate({ file, bawaan }, {
       onSuccess: ({ data }) => setHasil(data),
       onError: (error) => setGalat(pesanGagal(error)),
     });
@@ -95,11 +102,21 @@ export function WizardImport() {
             <span className="font-bold">Petunjuk</span>. Data alumni tahun-tahun lalu bisa dimasukkan sekaligus dengan kolom status dan tahun lulus;
             alumni tidak dibuatkan akun wali dan tidak ditagih. Maksimal 500 baris per file.
           </p>
+          <p className="max-w-prose text-sm">
+            Excel rekapan sekolah juga bisa langsung diunggah tanpa template, asalkan kolomnya memuat nama lengkap, L/P, tempat dan tanggal lahir,
+            nama ayah dan ibu beserta pekerjaannya, dan alamat.
+          </p>
           <ul className="max-w-prose list-disc pl-5 text-sm">
             <li>
-              Kolom bertanda <span className="font-bold">*</span> wajib diisi. Kolom formulir data murid lainnya (alamat lengkap, kesehatan, ayah, ibu,
-              wali, kontak utama) boleh dikosongkan; murid tetap diimpor dan tertandai &ldquo;Data belum lengkap&rdquo;.
+              Kolom bertanda <span className="font-bold">*</span> harus ada dan terisi: nama lengkap, jenis kelamin, tempat lahir, tanggal lahir, dan
+              alamat. Nama panggilan yang kosong diisi kata pertama nama lengkap. Agama dan tanggal masuk bisa diisi di kolomnya, atau dipilih sekali untuk
+              semua baris di langkah berikutnya.
             </li>
+            <li>
+              Kolom formulir data murid lainnya (kesehatan, ayah, ibu, wali, kontak utama) boleh dikosongkan; murid tetap diimpor dan tertandai
+              &ldquo;Data belum lengkap&rdquo;, lalu wali melengkapinya dari dashboard.
+            </li>
+            <li>Pekerjaan boleh ditulis bebas. Yang tidak ada di daftar pilihan disimpan sebagai Lainnya.</li>
             <li>Kolom pilihan, misalnya agama, pekerjaan, dan penghasilan, punya daftar pilihan di Excel. Daftar lengkapnya ada di sheet Petunjuk.</li>
             <li>Kolom NIK dan nomor HP sudah berformat teks, jadi angka nol di depan dan digit terakhir tidak berubah.</li>
             <li>Kalau kontak utama diisi, nomor HP orang itu wajib diisi karena dipakai untuk akun wali murid.</li>
@@ -122,6 +139,23 @@ export function WizardImport() {
             <span className="text-xs text-muted-foreground">CSV boleh memakai pemisah koma atau titik koma. Maksimal 2 MB.</span>
             <input type="file" accept=".xlsx,.csv" className="sr-only" onChange={(event) => pilihFile(event.target.files?.[0])} />
           </label>
+          <fieldset className="flex flex-col gap-3">
+            <legend className="font-heading font-bold">Nilai bawaan</legend>
+            <p className="max-w-prose text-sm text-muted-foreground">
+              Dipakai untuk baris yang kolom agama atau tanggal masuknya kosong. Isi di file tidak diubah. Boleh dikosongkan kalau file sudah lengkap.
+            </p>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <KolomPilih label="Agama bawaan" value={agama} onChange={(event) => setAgama(event.target.value)}>
+                <option value="">Tidak diisi</option>
+                {OPSI_AGAMA.map((opsi) => (
+                  <option key={opsi.nilai} value={opsi.nilai}>
+                    {opsi.label}
+                  </option>
+                ))}
+              </KolomPilih>
+              <KolomTeks label="Tanggal masuk bawaan" type="date" max={hariIniJakarta()} value={tanggalMasuk} onChange={(event) => setTanggalMasuk(event.target.value)} />
+            </div>
+          </fieldset>
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" onClick={() => setLangkah(0)}>
               Kembali

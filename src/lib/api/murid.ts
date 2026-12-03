@@ -7,7 +7,7 @@ import { api } from "@/lib/api/client";
 import { keFormData } from "@/lib/api/multipart";
 import { queryKeys } from "@/lib/api/query-keys";
 import type { components } from "@/types/api";
-import type { Hubungan, StatusMurid, Tingkat } from "@/types/domain";
+import type { Agama, Hubungan, StatusMurid, Tingkat } from "@/types/domain";
 
 export const MURID_PER_HALAMAN = 20;
 
@@ -172,11 +172,19 @@ export async function ambilTemplateImport(): Promise<Blob> {
   return ambilData(api.GET("/murid/import/template", { parseAs: "blob" }));
 }
 
+/** Nilai untuk baris yang kolom agama atau tanggal masuknya kosong; yang tidak diisi tidak dikirim. */
+export type BawaanImportMurid = { agama?: Agama; tanggalMasuk?: string };
+export type BerkasImportMurid = { file: File; bawaan: BawaanImportMurid };
+
+function bodyImport({ file, bawaan }: BerkasImportMurid) {
+  return { file, agama: bawaan.agama, tanggal_masuk: bawaan.tanggalMasuk };
+}
+
 /** Memeriksa setiap baris file tanpa menyimpan apa pun. */
 export function usePratinjauImportMurid() {
   return useMutation({
-    mutationFn: async (file: File) =>
-      (await ambilData(api.POST("/murid/import/pratinjau", { body: { file }, bodySerializer: keFormData }))).data,
+    mutationFn: async (berkas: BerkasImportMurid) =>
+      (await ambilData(api.POST("/murid/import/pratinjau", { body: bodyImport(berkas), bodySerializer: keFormData }))).data,
   });
 }
 
@@ -184,7 +192,7 @@ export function usePratinjauImportMurid() {
 export function useSimpanImportMurid() {
   const segarkan = useSegarkanMurid();
   return useMutation({
-    mutationFn: (file: File) => ambilData(api.POST("/murid/import", { body: { file }, bodySerializer: keFormData })),
+    mutationFn: (berkas: BerkasImportMurid) => ambilData(api.POST("/murid/import", { body: bodyImport(berkas), bodySerializer: keFormData })),
     onSuccess: segarkan,
   });
 }
