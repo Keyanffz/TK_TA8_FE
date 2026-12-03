@@ -53,6 +53,7 @@ Website publik dan dashboard sistem informasi TK Tarbiyatul Athfal 8 (TK Muslima
 | Perbaikan dua temuan sedang review tampilan 17 November (branch `fe/perbaikan-review-tampilan`) | Selesai, menunggu review. Kepala detail murid di layar 1280px tidak lagi menimpa nama (kolom nama diberi `basis-64`); kartu daftar murid di mobile menaruh badge di baris sendiri supaya nama dan NIS tidak terpotong. Lint, typecheck, `check:slop` bersih; dicek di Chrome headless 390px dan 1280px. 12 temuan kecil lain belum dikerjakan (lihat `~/review-tk/2026-11-17/RINGKASAN.md`) |
 | Revisi tampilan formulir pendaftaran murid baru: nama panggilan satu kata, NIK hanya angka, keadaan ayah dan ibu di langkah Orang Tua (status yatim/piatu tidak ditanyakan lagi), latar halaman daftar (branch `fe/revisi-formulir-ppdb`) | Selesai, menunggu review. Lint, typecheck, build, `check:slop` bersih; belum dicek di browser. Kewarganegaraan sebagai teks bebas belum dikerjakan, menunggu perubahan backend (lihat "Keputusan revisi formulir pendaftaran") |
 | Revisi dari review landing dan PPDB 24 November: efek hover kartu baru, galeri landing berjalan, tautan Semua pengumuman di bawah, isian angka dan contoh isian di formulir, penegasan kontak utama dan berkas (branch `fe/revisi-review-landing-ppdb`) | Selesai, menunggu review. Lint, typecheck, build, `check:slop` bersih; belum dicek di browser (dicek pemilik repo) |
+| Import murid menerima Excel rekapan guru: agama dan tanggal masuk bawaan di langkah Unggah File, teks langkah Unduh Template (branch `fe/import-excel-guru`; backend `be/import-excel-guru`) | Selesai, menunggu review; lint, typecheck, build, `check:slop`; uji browser halaman import dengan backend lokal dan file gaya guru buatan |
 
 Mode mock tidak dipakai: `api.json` final dari backend sudah tersedia sejak Fase 1, jadi semua request memakai backend asli dan tipe hasil generate. Tidak ada endpoint mock.
 
@@ -608,6 +609,17 @@ Keputusan pemilik repo (analisis 16 November): NIS diisi Kepala Sekolah dengan f
 6. Tautan "Semua tagihan" di detail murid mencari NIS, atau nama lengkap untuk murid yang menunggu NIS (pencarian tagihan backend mencakup nama dan NIS).
 7. Notifikasi `username_diubah` memakai ikon `UserPen` dengan nada menunggu.
 
+## Keputusan import Excel rekapan guru (menunggu review)
+
+Guru memasukkan murid lama dari rekapan Excel mereka (12 kolom), bukan template. Backend menerima file itu langsung (`be/import-excel-guru`, aturan di `docs/kontrak-api-fitur-baru.md` bagian 4); FE hanya menambah dua isian dan merapikan teks halaman `/mudarris/murid/import`.
+
+1. Langkah Unggah File: "Agama bawaan" (pilihan dari `OPSI_AGAMA`, bawaan kosong) dan "Tanggal masuk bawaan" (input tanggal, tidak boleh setelah hari ini). Keduanya dikirim sebagai field `agama` dan `tanggal_masuk` di pratinjau dan simpan, hanya kalau diisi (`keFormData` melewati `undefined`). Nilai tetap di state wizard saat Ganti File, supaya tidak diketik ulang.
+2. Hook `usePratinjauImportMurid` dan `useSimpanImportMurid` menerima `{ file, bawaan }` (`BerkasImportMurid`) sebagai ganti `File`.
+3. Langkah Unduh Template: ada keterangan bahwa Excel rekapan sekolah bisa langsung diunggah kalau kolomnya memuat nama lengkap, L/P, tempat dan tanggal lahir, nama ayah dan ibu beserta pekerjaan, dan alamat. Butir kolom wajib diperbarui: yang harus ada dan terisi lima kolom (nama lengkap, jenis kelamin, tempat lahir, tanggal lahir, alamat); nama panggilan, agama, dan tanggal masuk punya bawaan; pekerjaan boleh teks bebas dan yang di luar daftar menjadi Lainnya.
+4. Pesan baris invalid dari backend, termasuk "Agama kosong. Isi kolom agama atau pilih agama bawaan saat mengunggah.", tampil apa adanya di `tabel-pratinjau.tsx`. Unduhan CSV baris gagal tetap memakai kolom template.
+5. `npm run gen:api` dijalankan terhadap `api.json` backend terbaru. Hasilnya juga membawa perubahan backend dari audit keamanan yang belum pernah di-generate di FE (endpoint `POST /murid/{id}/wali` dan deskripsi lain); tidak ada kode FE yang bergantung padanya di fase ini.
+6. Bagian A `PROMPT_FE_TK.md` disamakan dengan versi backend; sebelumnya tertinggal dari perubahan audit keamanan.
+
 ## Keputusan perbaikan redirect setelah login (menunggu review)
 
 Audit keamanan 29–30 November: `amankanTujuan()` hanya menolak awalan `//` dan `/\`, padahal parser URL membuang tab dan baris baru, sehingga `?next=/%09/situs-lain` menjadi `//situs-lain` dan `router.replace` setelah login membuka situs luar (bisa dipakai untuk halaman login palsu). Sekarang nilai dengan backslash atau karakter kontrol ditolak, dan hasil `new URL(next, origin uji)` harus tetap di origin yang sama. Diuji dengan harness Node untuk path biasa, `//`, `/\`, tab, LF, CR, dan URL absolut.
@@ -776,7 +788,7 @@ Andika hanya punya bobot 400 dan 700, jadi `font-semibold` tampil sebagai 700.
 | `/mudarris/tahun-ajaran`, `/mudarris/tahun-ajaran/kenaikan` | SA | Tambah/ubah/aktifkan/hapus; wizard kenaikan kelas |
 | `/mudarris/kelas`, `/mudarris/kelas/[id]` | SA, G (kelas diampu, tanpa aksi) | Kartu kelas per tahun ajaran; detail + murid; SA tambah/ubah/hapus kelas, tempatkan dan keluarkan murid |
 | `/mudarris/murid`, `/mudarris/murid/baru`, `/mudarris/murid/[id]`, `/mudarris/murid/[id]/ubah` | SA, G (murid kelasnya, lihat saja; semua murid dengan izin `data_murid`) | Tabel + saringan status; detail, riwayat status, kartu akun (hanya kalau NIS sudah diisi), wali tertaut (ubah hubungan, kontak utama, lepas: SA). Izin `data_murid` `kelola`: tambah/ubah/hapus, Ubah Status satu murid, pilih beberapa murid lalu ubah status, Luluskan Kelas, Import Murid. SA: Isi NIS / Ubah NIS di detail, tombol Murid Menunggu NIS |
-| `/mudarris/murid/import` | SA, G (`data_murid` `kelola`) | Wizard: unduh template, unggah .xlsx/.csv, pratinjau per baris, impor baris valid, unduh CSV baris gagal |
+| `/mudarris/murid/import` | SA, G (`data_murid` `kelola`) | Wizard: unduh template atau pakai Excel rekapan sekolah, unggah .xlsx/.csv dengan agama dan tanggal masuk bawaan opsional, pratinjau per baris, impor baris valid, unduh CSV baris gagal |
 | `/mudarris/murid/menunggu-nis` | SA | Murid aktif tanpa NIS: isian NIS per baris + Simpan Semua (pratinjau, konfirmasi jumlah akun wali, simpan), lalu isi lewat Excel (unduh daftar, unggah .xlsx, pratinjau, simpan, ringkasan) |
 | `/mudarris/alumni` | SA, G (`data_murid` `lihat`) | Murid lulus, saringan tahun lulus + cari; tombol Import Data Alumni untuk izin `kelola` |
 | `/mudarris/wali-murid`, `/mudarris/wali-murid/[id]` | SA | Daftar wali; ubah data, aktif/nonaktif, reset password, anak tertaut |
@@ -834,6 +846,14 @@ Tempat deploy belum ditentukan. Syarat yang sudah pasti:
 6. **Masuk dengan Google**: `NEXT_PUBLIC_GOOGLE_CLIENT_ID` diisi sebelum `npm run build`, dan origin FE produksi (misalnya `https://tkta8.sch.id`) didaftarkan di Authorized JavaScript origins Client ID itu di Google Cloud Console. Backend memakai Client ID yang sama di `GOOGLE_CLIENT_ID`.
 
 ## Changelog
+
+### Import murid menerima Excel rekapan guru (branch `fe/import-excel-guru`, belum commit)
+
+- `src/lib/api/murid.ts`: tipe `BawaanImportMurid` dan `BerkasImportMurid`; pratinjau dan simpan import mengirim `agama` dan `tanggal_masuk` kalau diisi.
+- `src/components/features/murid/import/wizard-import.tsx`: isian "Agama bawaan" dan "Tanggal masuk bawaan" di langkah Unggah File; teks langkah Unduh Template diperbarui.
+- `src/types/api.d.ts`: hasil `npm run gen:api`.
+- `PROMPT_FE_TK.md` (Bagian A disamakan dengan backend, baris route import), `docs/kontrak-api-fitur-baru.md` (salinan identik dengan backend), `dokumentasi.md`.
+- Test: `npm run lint`, `npm run typecheck`, `npm run build`, `npm run check:slop`. Uji browser halaman `/mudarris/murid/import` (`next start` terhadap backend lokal (`php -S`) dengan database SQLite sementara dan token uji, dicabut setelahnya): file Excel gaya guru buatan sendiri (9 baris data, blok ganda, judul dua baris) diperiksa tanpa nilai bawaan (9 baris ditolak dengan pesan agama dan tanggal masuk, terbaca di tabel pratinjau), lalu dengan Islam dan 13 Juli 2026 (7 valid; baris 8 tanpa alamat dan baris 14 kembar dengan baris 4 ditolak, nomor baris sesuai Excel), diimpor, dan 7 murid tampil di daftar murid dengan badge "Data belum lengkap". Tidak diuji: HP, tampilan lebar layar desktop, impor template lama lewat UI.
 
 ### Tombol Detail Kelas di daftar kelas (`main`, belum commit)
 
