@@ -10,7 +10,7 @@ import { DialogKonfirmasi } from "@/components/shared/dialog-konfirmasi";
 import { EmptyState } from "@/components/shared/empty-state";
 import { GalatMuat } from "@/components/shared/galat-muat";
 import { Muncul } from "@/components/shared/muncul";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useDaftarKelas, useHapusKelas } from "@/lib/api/kelas";
 import { useDaftarTahunAjaran } from "@/lib/api/tahun-ajaran";
@@ -70,16 +70,21 @@ function KartuKelas({ kelas, bisaKelola }: { kelas: Kelas; bisaKelola: boolean }
           <dd className="font-bold">{kelas.guru_pendamping?.nama ?? "-"}</dd>
         </div>
       </dl>
-      <div className="mt-auto">
-        <div className="flex justify-between text-sm">
-          <span>Murid</span>
-          <span className="font-bold tabular-nums">
-            {kelas.jumlah_murid} / {kelas.kapasitas}
-          </span>
+      <div className="mt-auto flex items-end gap-3">
+        <div className="min-w-0 flex-1">
+          <div className="flex justify-between text-sm">
+            <span>Murid</span>
+            <span className="font-bold tabular-nums">
+              {kelas.jumlah_murid} / {kelas.kapasitas}
+            </span>
+          </div>
+          <div className="mt-1 h-2 overflow-hidden rounded-full bg-primary-soft">
+            <div className={cn("h-full rounded-full", persen >= 100 ? "bg-highlight-strong" : "bg-primary")} style={{ width: `${persen}%` }} />
+          </div>
         </div>
-        <div className="mt-1 h-2 overflow-hidden rounded-full bg-primary-soft">
-          <div className={cn("h-full rounded-full", persen >= 100 ? "bg-highlight-strong" : "bg-primary")} style={{ width: `${persen}%` }} />
-        </div>
+        <Link href={`/mudarris/kelas/${kelas.id}`} aria-label={`Detail Kelas ${kelas.nama}`} className={buttonVariants({ size: "sm" })}>
+          Detail
+        </Link>
       </div>
     </div>
   );
