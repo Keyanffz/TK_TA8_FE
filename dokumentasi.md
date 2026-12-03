@@ -835,6 +835,10 @@ Tempat deploy belum ditentukan. Syarat yang sudah pasti:
 
 ## Changelog
 
+### Tombol Detail Kelas di daftar kelas (`main`, belum commit)
+
+- `src/components/features/kelas/daftar-kelas.tsx`: kartu kelas punya tombol hijau "Detail" kecil di sebelah kanan bar kuota murid yang menuju `/mudarris/kelas/[id]` (versi pertama berupa tombol outline selebar kartu, dinilai jelek). Sebelumnya hanya nama kelas yang bisa diklik, sehingga jalan ke daftar murid tidak kelihatan. Berlaku untuk Kepala Sekolah dan guru (komponen daftar dipakai keduanya); tautan di nama kelas tetap ada. Lint, typecheck, build, dan `check:slop` lolos; belum dicek di browser.
+
 ### Perbaikan redirect setelah login (branch `fe/redirect-aman`, belum commit)
 
 - `src/lib/auth/redirect.ts`: `amankanTujuan()` menolak backslash dan karakter kontrol, lalu memeriksa origin hasil parse URL. Lint, typecheck, dan `check:slop` lolos.
