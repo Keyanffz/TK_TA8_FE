@@ -862,9 +862,12 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Memeriksa setiap baris file tanpa menyimpan apa pun. `nomor` = nomor baris di spreadsheet (judul kolom di baris
-         *     1). `data` berisi semua kolom template setelah dirapikan (tanggal menjadi YYYY-MM-DD, status kosong menjadi `aktif`,
-         *     kolom pilihan menjadi kode).
+         * Memeriksa setiap baris file tanpa menyimpan apa pun. File boleh hasil template atau Excel rekapan sekolah: baris
+         *     judul dicari di 10 baris pertama, judul dua baris dibaca, dan baris judul ulang, label tahun ajaran, serta baris
+         *     kosong dilewati. `nomor` = nomor baris sebenarnya di spreadsheet. `data` berisi semua kolom template setelah
+         *     dirapikan (tanggal menjadi YYYY-MM-DD, status kosong menjadi `aktif`, kolom pilihan menjadi kode, pekerjaan di
+         *     luar daftar menjadi `lainnya`, nama panggilan kosong menjadi kata pertama nama lengkap, agama dan tanggal masuk
+         *     kosong menjadi nilai bawaan dari request).
          *     Kolom wajib yang tidak ada, file kosong, file tidak terbaca, atau lebih dari 500 baris ditolak 422
          *     `VALIDATION_ERROR` di field `file`
          */
@@ -1250,6 +1253,27 @@ export interface paths {
         get: operations["media"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/murid/{id}/wali": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Menautkan akun wali yang sudah ada ke murid ini. Dipakai untuk wali kedua (misalnya ayah dan ibu) karena wali
+         *     tidak bisa menautkan sendiri anak yang sudah punya akun wali aktif. Wali ini menjadi kontak utama kalau murid
+         *     belum punya wali lain. Sudah tertaut → 422 `BUSINESS_RULE`
+         */
+        post: operations["murid.tautkanWali"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1993,7 +2017,8 @@ export interface paths {
          * Menyimpan sebagian pengaturan `{ items: { kunci: nilai } }`. Kunci yang tidak dikirim tidak berubah;
          *     field `*_url` diabaikan. `ppdb.dibuka = true` ditolak kalau `ppdb.tahun_ajaran_id` belum diisi
          * @description Guru dengan izin kelola konten website hanya boleh mengirim kunci grup `profil`, `landing`, dan `beranda`;
-         *     kunci grup lain (aturan tagihan, PPDB, absensi) membuat seluruh permintaan ditolak 403.
+         *     kunci grup lain (aturan tagihan, PPDB, absensi) membuat seluruh permintaan ditolak 403. Respons untuk Kepala
+         *     Sekolah berisi semua grup; untuk guru hanya grup yang dikirim.
          */
         put: operations["pengaturan.update"];
         post?: never;
@@ -3240,7 +3265,8 @@ export interface components {
         /**
          * ImportMuridRequest
          * @description `POST /murid/import/pratinjau` dan `POST /murid/import` (multipart): file .xlsx atau .csv dari template, maksimal
-         *     2 MB. CSV boleh memakai pemisah koma atau titik koma.
+         *     2 MB. CSV boleh memakai pemisah koma atau titik koma. `agama` dan `tanggal_masuk` opsional: nilai bawaan untuk baris
+         *     yang kolomnya kosong.
          */
         ImportMuridRequest: {
             /**
@@ -3248,6 +3274,12 @@ export interface components {
              * @description Maximum file size: 2048 kilobytes.
              */
             file: Blob;
+            agama?: components["schemas"]["Agama"] | null;
+            /**
+             * Format: date
+             * @description Tanggal masuk (YYYY-MM-DD) untuk baris yang kolom tanggal masuknya kosong.
+             */
+            tanggal_masuk?: string | null;
         };
         /**
          * ImportNisMuridRequest
@@ -4745,6 +4777,14 @@ export interface components {
          * @enum {string}
          */
         TargetPengumuman: "semua" | "guru" | "wali_murid" | "kelas" | "murid";
+        /**
+         * TautkanWaliRequest
+         * @description `POST /murid/{id}/wali`: akun wali yang sudah ada dan hubungannya dengan murid.
+         */
+        TautkanWaliRequest: {
+            wali_murid_id: number;
+            hubungan: components["schemas"]["Hubungan"];
+        };
         /** TempatkanMuridRequest */
         TempatkanMuridRequest: {
             murid_ids: number[];
@@ -13312,6 +13352,115 @@ export interface operations {
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
+                        errors: null;
+                    };
+                };
+            };
+        };
+    };
+    "murid.tautkanWali": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TautkanWaliRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        message: string;
+                        data: components["schemas"]["MuridDetailResource"];
+                        meta: null;
+                    };
+                };
+            };
+            /** @description UNAUTHENTICATED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        message: string;
+                        /** @enum {string} */
+                        code: "UNAUTHENTICATED";
+                        errors: null;
+                    };
+                };
+            };
+            /** @description FORBIDDEN / ACCOUNT_INACTIVE / PASSWORD_WAJIB_DIGANTI */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        message: string;
+                        /** @enum {string} */
+                        code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
+                        errors: null;
+                    };
+                };
+            };
+            /** @description NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        message: string;
+                        /** @enum {string} */
+                        code: "NOT_FOUND";
+                        errors: null;
+                    };
+                };
+            };
+            /** @description BUSINESS_RULE / VALIDATION_ERROR */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        message: string;
+                        /** @enum {string} */
+                        code: "BUSINESS_RULE" | "VALIDATION_ERROR";
+                        errors: {
+                            [key: string]: string[];
+                        };
+                    };
+                };
+            };
+            /** @description TOO_MANY_REQUESTS */
+            429: {
+                headers: {
+                    /** @description Jumlah detik sampai boleh mencoba lagi. */
+                    "Retry-After": number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        success: boolean;
+                        message: string;
+                        /** @enum {string} */
+                        code: "TOO_MANY_REQUESTS";
                         errors: null;
                     };
                 };
