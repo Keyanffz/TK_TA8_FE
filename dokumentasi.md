@@ -847,6 +847,12 @@ Tempat deploy belum ditentukan. Syarat yang sudah pasti:
 
 ## Changelog
 
+### Galeri berjalan di landing: semua foto membesar, jeda hanya di atas foto (branch `fe/galeri-berjalan-hover`)
+
+- `src/components/features/landing/galeri-terbaru.tsx`: foto ulangan tidak lagi `inert`. `inert` mematikan hover dan klik, jadi hanya foto salinan pertama (7 dari 28 di production) yang membesar dan bisa dibuka. Ulangan tetap `aria-hidden`, tautannya `tabIndex={-1}` supaya tetap dilewati Tab dan pembaca layar.
+- `src/app/globals.css`: jalur berhenti hanya saat kursor di atas foto, foto ditekan, atau ada fokus di dalamnya (`:has(.kartu-foto:is(:hover, :active))`, `:focus-within`). Sebelumnya `:hover` di seluruh jalur, sehingga ruang 40 px di atas/bawah foto dan celah antarfoto ikut menghentikannya.
+- Test: `npm run lint`, `npm run typecheck`, `npm run build`, `npm run check:slop`. Browser bawaan ke `next dev` + backend lokal (1024 px): kursor di foto ulangan (indeks 9) membesar 1,15x dan jalur berhenti; kursor di ruang atas dan bawah jalur tanpa foto, jalur tetap berjalan. Belum: HP sungguhan (tekan foto), deploy.
+
 ### Foto galeri tidak tampil di production (branch `fe/gambar-galeri-vps`)
 
 - `next.config.ts`: `images.dangerouslyAllowLocalIP` selalu `true`. Sejak pindah ke VPS Hostinger, `/etc/hosts` VPS mengarahkan `api.tarbiyathulathfal8.cloud` ke `127.0.0.1`, sehingga optimizer gambar Next menolak semua foto `/storage` (log `fe`: "hostname resolved to private IP", browser menerima 400 `"url" parameter is not allowed`). Syarat lama hanya melihat hostname `BE_API_URL`, jadi hanya berlaku di laptop. Yang boleh diambil optimizer tetap hanya `/storage/**` backend sendiri lewat `remotePatterns`.
