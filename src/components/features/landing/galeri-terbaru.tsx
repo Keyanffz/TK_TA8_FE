@@ -17,7 +17,7 @@ const DETIK_PER_FOTO = 5;
 /**
  * Foto album terbaru berjalan terus ke kiri tanpa ujung. Jalurnya berisi dua salinan sama panjang dan bergeser
  * setengah lebarnya, jadi sambungannya tidak terlihat. Salinan kedua (dan foto yang diulang) disembunyikan dari
- * pembaca layar dan Tab. Jalur berhenti saat disentuh kursor atau difokus; dengan gerak dikurangi, jalur diam
+ * pembaca layar dan Tab. Jalur berhenti saat kursor di atas foto, foto ditekan, atau difokus; dengan gerak dikurangi, jalur diam
  * dan bisa digeser manual.
  */
 export function GaleriTerbaru({ foto }: { foto: FotoGaleriTerbaru[] }) {
@@ -53,11 +53,12 @@ export function GaleriTerbaru({ foto }: { foto: FotoGaleriTerbaru[] }) {
                 <li
                   key={`${salinan}-${indeks}`}
                   aria-hidden={ulangan || undefined}
-                  inert={ulangan}
                   className={cn("mr-6 w-52 shrink-0 sm:w-64", ulangan && "motion-reduce:hidden")}
                 >
+                  {/* Ulangan tetap bisa disentuh kursor dan diklik (inert mematikan keduanya), hanya dilewati Tab. */}
                   <Link
                     href={`/galeri/${item.album.slug}`}
+                    tabIndex={ulangan ? -1 : undefined}
                     className="kartu-foto flex h-full flex-col rounded-md bg-card p-2.5 pb-3 shadow-sm rotate-(--miring) hover:rotate-0"
                     style={{ "--miring": KEMIRINGAN[indeks % KEMIRINGAN.length] } as CSSProperties}
                   >
