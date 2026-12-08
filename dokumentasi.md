@@ -847,6 +847,11 @@ Tempat deploy belum ditentukan. Syarat yang sudah pasti:
 
 ## Changelog
 
+### Foto galeri tidak tampil di production (branch `fe/gambar-galeri-vps`)
+
+- `next.config.ts`: `images.dangerouslyAllowLocalIP` selalu `true`. Sejak pindah ke VPS Hostinger, `/etc/hosts` VPS mengarahkan `api.tarbiyathulathfal8.cloud` ke `127.0.0.1`, sehingga optimizer gambar Next menolak semua foto `/storage` (log `fe`: "hostname resolved to private IP", browser menerima 400 `"url" parameter is not allowed`). Syarat lama hanya melihat hostname `BE_API_URL`, jadi hanya berlaku di laptop. Yang boleh diambil optimizer tetap hanya `/storage/**` backend sendiri lewat `remotePatterns`.
+- Test: `npm run lint`, `npm run typecheck`, `npm run build`, `npm run check:slop`. Uji `next start` dengan `BE_API_URL=http://be.localhost:8765/api/v1` (resolve ke `::1`, meniru VPS) dan server file sementara: `/_next/image` untuk `/storage/galeri/x.png` 200 `image/png`, URL di luar pola tetap 400. Belum: build ulang container `fe` di VPS dan cek galeri production di browser.
+
 ### Import murid menerima Excel rekapan guru (branch `fe/import-excel-guru`, belum commit)
 
 - `src/lib/api/murid.ts`: tipe `BawaanImportMurid` dan `BerkasImportMurid`; pratinjau dan simpan import mengirim `agama` dan `tanggal_masuk` kalau diisi.

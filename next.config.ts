@@ -6,7 +6,6 @@ if (!beApiUrl) {
 }
 
 const beOrigin = new URL(beApiUrl).origin;
-const beDiMesinLokal = ["localhost", "127.0.0.1", "[::1]"].includes(new URL(beApiUrl).hostname);
 
 const nextConfig: NextConfig = {
   // Image Docker hanya membawa .next/standalone (server.js beserta dependensi yang terpakai), bukan node_modules utuh.
@@ -16,9 +15,10 @@ const nextConfig: NextConfig = {
   images: {
     // File publik backend (galeri, logo, foto guru) disajikan dari /storage.
     remotePatterns: [new URL(`${beOrigin}/storage/**`)],
-    // Optimizer menolak host IP lokal secara bawaan. Hanya dibuka saat backend
-    // memang berjalan di mesin yang sama (pengembangan lokal).
-    dangerouslyAllowLocalIP: beDiMesinLokal,
+    // Optimizer menolak host yang resolve ke IP lokal. Backend selalu di mesin yang sama: di laptop
+    // lewat localhost, di VPS domain api diarahkan ke 127.0.0.1 lewat /etc/hosts. Yang boleh diambil
+    // tetap hanya /storage backend sendiri (remotePatterns), dan storage tidak me-redirect.
+    dangerouslyAllowLocalIP: true,
   },
 };
 
