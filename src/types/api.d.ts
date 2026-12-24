@@ -176,7 +176,8 @@ export interface paths {
         head?: never;
         /**
          * Mengoreksi status absen masuk dengan catatan wajib dan lampiran opsional (foto atau PDF, multipart). Lampiran
-         *     baru menggantikan lampiran lama. Pengoreksi dan waktunya tersimpan di absensi itu. Pemegang izin kelola laporan
+         *     baru menggantikan lampiran lama. Pengoreksi dan waktunya tersimpan di absensi itu. Koreksi menjadi izin, sakit, atau
+         *     tidak hadir menghapus absen pulang yang sudah tercatat di tanggal itu. Pemegang izin kelola laporan
          *     absensi tidak bisa mengoreksi absensinya sendiri (422 `BUSINESS_RULE`)
          */
         patch: operations["absensi.koreksi"];
@@ -373,10 +374,11 @@ export interface paths {
         put?: never;
         /**
          * Menambahkan kakak/adik ke akun wali yang sedang login dengan NIS dan tanggal lahir anak
-         * @description Dibatasi 5 percobaan per menit per akun. NIS atau tanggal lahir yang tidak cocok dibalas 422
-         *     `VALIDATION_ERROR` pada field `nis`. Akun wali otomatis anak itu yang belum pernah dipakai (password awal
-         *     belum diganti) dinonaktifkan dan tautannya dilepas; akun yang sudah dipakai tetap tertaut, sehingga anak
-         *     punya lebih dari satu akun wali.
+         * @description Dibatasi 5 percobaan per menit dan 20 kegagalan per hari per akun, serta 10 kegagalan per hari per NIS. NIS atau
+         *     tanggal lahir yang tidak cocok, dan anak yang akun walinya sudah pernah dipakai atau tautannya pernah diatur Kepala
+         *     Sekolah, dibalas 422 `VALIDATION_ERROR` di `nis` dengan pesan yang sama: hanya Kepala Sekolah yang bisa menautkan
+         *     anak seperti itu. Anak yang sudah tertaut ke akun ini atau tidak aktif dibalas 422 `BUSINESS_RULE`. Akun wali
+         *     otomatis anak itu yang belum pernah dipakai dinonaktifkan dan tautannya dilepas.
          */
         post: operations["anak.tambah"];
         delete?: never;
@@ -418,7 +420,8 @@ export interface paths {
         /**
          * Wali melengkapi isian formulir data anaknya yang masih kosong, termasuk NIK. Isian yang sudah terisi tidak bisa
          *     diubah: nilai lain untuk isian itu dibalas 422 `VALIDATION_ERROR` di field tersebut, dan perubahan dilakukan
-         *     lewat sekolah. Anak yang tidak tertaut ke akun ini dibalas 404
+         *     lewat sekolah. Anak yang tidak tertaut ke akun ini dibalas 404 sebelum isiannya diperiksa. NIK yang ditolak dibatasi
+         *     10 kali per hari per akun
          */
         patch: operations["anak.lengkapi"];
         trace?: never;
@@ -437,7 +440,8 @@ export interface paths {
          * @description Hanya untuk Kepala Sekolah (`user.role` = `super_admin`). Guru tidak punya password dan masuk lewat
          *     `POST /auth/staff/google`. Email yang tidak terdaftar, password salah, akun guru, dan akun wali murid mendapat
          *     balasan yang sama. Akun nonaktif ditolak 403 `ACCOUNT_INACTIVE`. Dibatasi 3 percobaan per menit per email dan
-         *     IP, dan 10 percobaan per menit per IP; balasan 429 membawa header `Retry-After`.
+         *     IP, 10 percobaan per menit per IP, dan 20 kegagalan per jam per email dari IP mana pun; balasan 429 membawa header
+         *     `Retry-After`.
          */
         post: operations["auth.loginStaff"];
         delete?: never;
@@ -487,8 +491,8 @@ export interface paths {
          *     wali murid mendapat balasan yang sama. Password awal akun wali adalah tanggal lahir anak (DDMMYYYY). Selama
          *     `user.wajib_ganti_password` bernilai `true`, token hanya bisa dipakai untuk `GET /auth/me`,
          *     `PUT /auth/password`, dan `POST /auth/logout`; endpoint lain membalas 403 `PASSWORD_WAJIB_DIGANTI`.
-         *     Dibatasi 5 percobaan per menit per NIS dan IP, dan 20 percobaan per menit per IP; balasan 429 membawa
-         *     header `Retry-After`.
+         *     Dibatasi 5 percobaan per menit per NIS dan IP, 20 percobaan per menit per IP, serta 10 kegagalan per jam dan 30
+         *     per hari per NIS dari IP mana pun; balasan 429 membawa header `Retry-After`.
          */
         post: operations["auth.loginWali"];
         delete?: never;
@@ -703,6 +707,7 @@ export interface paths {
         /**
          * Mengubah data guru, termasuk tampil di landing page. Izin modul diubah lewat `PUT /guru/{id}/izin`
          * @description Mengganti `email` melepas akun Google yang sebelumnya terikat, jadi guru masuk dengan akun Google email baru.
+         *     Kepala Sekolah yang mengganti email akunnya sendiri wajib mengirim `current_password`.
          */
         put: operations["guru.update"];
         post?: never;
@@ -1270,7 +1275,7 @@ export interface paths {
         put?: never;
         /**
          * Menautkan akun wali yang sudah ada ke murid ini. Dipakai untuk wali kedua (misalnya ayah dan ibu) karena wali
-         *     tidak bisa menautkan sendiri anak yang sudah punya akun wali aktif. Wali ini menjadi kontak utama kalau murid
+         *     tidak bisa menautkan sendiri anak yang akun walinya sudah dipakai atau tautannya pernah diatur sekolah. Wali ini menjadi kontak utama kalau murid
          *     belum punya wali lain. Sudah tertaut → 422 `BUSINESS_RULE`
          */
         post: operations["murid.tautkanWali"];
@@ -1290,7 +1295,10 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Melepas tautan wali murid dari murid ini */
+        /**
+         * Melepas tautan wali murid dari murid ini. Wali itu tidak bisa menautkan dirinya lagi lewat tambah anak; tautan baru
+         *     dibuat lewat `POST /murid/{id}/wali`
+         */
         delete: operations["murid.lepasWali"];
         options?: never;
         head?: never;
@@ -1322,8 +1330,8 @@ export interface paths {
         /**
          * Menambah murid (status aktif) tanpa NIS. Kirim sebagai `multipart/form-data` jika menyertakan foto
          * @description NIS diisi Kepala Sekolah lewat `PATCH /murid/{id}/nis` atau pengisian massal; saat itu murid dibuatkan akun wali
-         *     (username NIS, password awal tanggal lahir anak DDMMYYYY yang wajib diganti, hubungan `wali` sebagai kontak
-         *     utama). Sampai NIS diisi, `nis` null dan `wali` kosong.
+         *     (username NIS, password awal tanggal lahir anak DDMMYYYY yang wajib diganti; nama, hubungan, dan nomor HP dari
+         *     kontak utama formulir). Sampai NIS diisi, `nis` null dan `wali` kosong.
          */
         post: operations["murid.store"];
         delete?: never;
@@ -1350,8 +1358,8 @@ export interface paths {
         put: operations["murid.update"];
         post?: never;
         /**
-         * Menghapus murid yang salah input. Murid yang sudah punya tagihan, rapor, atau data PPDB ditolak. Akun wali
-         *     otomatis murid ini yang belum pernah dipakai ikut dinonaktifkan
+         * Menghapus murid yang salah input. Murid yang sudah punya tagihan, rapor, absensi, atau data PPDB ditolak.
+         *     Akun wali otomatis murid ini yang belum pernah dipakai ikut dinonaktifkan
          */
         delete: operations["murid.destroy"];
         options?: never;
@@ -1850,7 +1858,8 @@ export interface paths {
          * Wali yang sudah login mendaftarkan kakak/adik untuk tahun ajaran PPDB di pengaturan. Tanpa unggahan; akta
          *     kelahiran dan kartu keluarga dibawa ke sekolah. Formulir wajib lengkap dan `pernyataan` wajib dicentang. Ditolak
          *     kalau PPDB ditutup, kuota penuh, atau NIK anak sudah punya pendaftaran yang sedang diproses atau diterima atau
-         *     sudah menjadi murid. Anak yang diterima ditautkan ke akun ini dengan `hubungan`
+         *     sudah menjadi murid. Satu akun paling banyak punya 3 pendaftaran berjalan atau diterima per tahun ajaran, dan 3
+         *     pendaftaran per jam. Anak yang diterima ditautkan ke akun ini dengan `hubungan`
          */
         post: operations["pendaftaran.store"];
         delete?: never;
@@ -1887,7 +1896,7 @@ export interface paths {
         put?: never;
         /**
          * Pendaftaran PPDB tanpa login, dengan isian dan aturan yang sama seperti `POST /pendaftaran` tanpa `hubungan`.
-         *     Dibatasi 3 pendaftaran per jam per IP. Simpan `kode` untuk mengecek status lewat `GET /public/pendaftaran/status`.
+         *     Dibatasi 3 pendaftaran per jam per IP; formulir yang isiannya masih salah tidak dihitung. Simpan `kode` untuk mengecek status lewat `GET /public/pendaftaran/status`.
          *     Kalau diterima, sekolah membuatkan akun wali dengan username NIS anak untuk kontak utama formulir
          */
         post: operations["pendaftaran.storePublik"];
@@ -1906,7 +1915,7 @@ export interface paths {
         };
         /**
          * Status pendaftaran tanpa login dari kode pendaftaran dan tanggal lahir anak. Kode atau tanggal lahir yang
-         *     tidak cocok dibalas 404. Dibatasi 10 percobaan per menit per IP
+         *     tidak cocok dibalas 404. Dibatasi 10 percobaan per menit per IP dan 20 kegagalan per hari per kode
          */
         get: operations["pendaftaran.statusPublik"];
         put?: never;
@@ -2833,7 +2842,7 @@ export interface components {
              * @enum {string|null}
              */
             status?: "izin" | "sakit" | null;
-            /** @description Wajib kecuali izin atau sakit. */
+            /** @description Lokasi menurut perangkat peserta; server hanya menghitung jaraknya. Wajib kecuali izin atau sakit. */
             latitude?: number;
             /** @description Wajib kecuali izin atau sakit. */
             longitude?: number;
@@ -3018,6 +3027,7 @@ export interface components {
         /** BerkasFisikResource */
         BerkasFisikResource: {
             kartu_keluarga: {
+                /** Format: date-time */
                 diterima_at: string;
                 diterima_oleh: {
                     id: number;
@@ -3025,6 +3035,7 @@ export interface components {
                 } | null;
             } | null;
             akta_kelahiran: {
+                /** Format: date-time */
                 diterima_at: string;
                 diterima_oleh: {
                     id: number;
@@ -3088,7 +3099,7 @@ export interface components {
                 alamat_rumah?: string | null;
                 alamat_kantor?: string | null;
                 no_hp?: string | null;
-            };
+            } | null;
             ibu?: {
                 status?: components["schemas"]["StatusOrangTua"] | null;
                 nama?: string | null;
@@ -3105,7 +3116,7 @@ export interface components {
                 alamat_rumah?: string | null;
                 alamat_kantor?: string | null;
                 no_hp?: string | null;
-            };
+            } | null;
             wali?: {
                 hubungan?: components["schemas"]["HubunganWali"] | null;
                 hubungan_lainnya?: string | null;
@@ -3123,7 +3134,7 @@ export interface components {
                 alamat_rumah?: string | null;
                 alamat_kantor?: string | null;
                 no_hp?: string | null;
-            };
+            } | null;
             /** @enum {unknown} */
             pernyataan?: "yes" | "on" | "1" | 1 | "true" | true;
         };
@@ -3546,6 +3557,7 @@ export interface components {
          *     lain untuk isian itu ditolak di `MuridService::lengkapi()`.
          */
         LengkapiDataAnakRequest: {
+            /** @description Pemakaian NIK oleh murid lain diperiksa paling akhir di `MuridService::lengkapi()`. */
             nik?: string | null;
             anak_ke?: number | null;
             desa_kelurahan?: string | null;
@@ -3584,7 +3596,7 @@ export interface components {
                 alamat_rumah?: string | null;
                 alamat_kantor?: string | null;
                 no_hp?: string | null;
-            };
+            } | null;
             ibu?: {
                 status?: components["schemas"]["StatusOrangTua"] | null;
                 nama?: string | null;
@@ -3601,7 +3613,7 @@ export interface components {
                 alamat_rumah?: string | null;
                 alamat_kantor?: string | null;
                 no_hp?: string | null;
-            };
+            } | null;
             wali?: {
                 hubungan?: components["schemas"]["HubunganWali"] | null;
                 hubungan_lainnya?: string | null;
@@ -3619,7 +3631,7 @@ export interface components {
                 alamat_rumah?: string | null;
                 alamat_kantor?: string | null;
                 no_hp?: string | null;
-            };
+            } | null;
         };
         /**
          * LengkapiProfilWaliRequest
@@ -3932,7 +3944,7 @@ export interface components {
             tanggal_lahir: string;
             agama: string;
             alamat: string;
-            /** @description Alasan penolakan atau alasan mengundurkan diri. */
+            /** @description Alasan penolakan. Alasan mengundurkan diri hanya catatan sekolah: null untuk wali. */
             catatan: string | null;
             /** @description Murid yang dibuat saat pendaftaran diterima. */
             murid: {
@@ -3993,7 +4005,7 @@ export interface components {
                 id: number;
                 nama: string;
             };
-            /** @description Alasan penolakan. */
+            /** @description Alasan penolakan; null untuk status lain. Alasan mengundurkan diri hanya catatan sekolah. */
             catatan: string | null;
             /** Format: date-time */
             diproses_at: string | null;
@@ -4018,7 +4030,7 @@ export interface components {
             tanggal_lahir: string;
             agama: string;
             alamat: string;
-            /** @description Alasan penolakan atau alasan mengundurkan diri. */
+            /** @description Alasan penolakan. Alasan mengundurkan diri hanya catatan sekolah: null untuk wali. */
             catatan: string | null;
             /** @description Murid yang dibuat saat pendaftaran diterima. */
             murid: {
@@ -4372,6 +4384,11 @@ export interface components {
             name: string;
             /** Format: email */
             email: string;
+            /**
+             * @description Wajib hanya saat Kepala Sekolah mengganti email akunnya sendiri: pemegang email baru bisa masuk dengan Google
+             *     atau meminta tautan reset, jadi sesi yang tertinggal terbuka tidak boleh cukup untuk mengambil alih akun.
+             */
+            current_password?: string | null;
             no_hp: string;
             jenis_kelamin: components["schemas"]["JenisKelamin"];
             nip?: string | null;
@@ -4518,7 +4535,7 @@ export interface components {
                 alamat_rumah?: string | null;
                 alamat_kantor?: string | null;
                 no_hp?: string | null;
-            };
+            } | null;
             ibu?: {
                 status?: components["schemas"]["StatusOrangTua"] | null;
                 nama?: string | null;
@@ -4535,7 +4552,7 @@ export interface components {
                 alamat_rumah?: string | null;
                 alamat_kantor?: string | null;
                 no_hp?: string | null;
-            };
+            } | null;
             wali?: {
                 hubungan?: components["schemas"]["HubunganWali"] | null;
                 hubungan_lainnya?: string | null;
@@ -4553,7 +4570,7 @@ export interface components {
                 alamat_rumah?: string | null;
                 alamat_kantor?: string | null;
                 no_hp?: string | null;
-            };
+            } | null;
             /**
              * Format: binary
              * @description Maximum file size: 5120 kilobytes.
@@ -4980,7 +4997,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -4995,7 +5013,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -5010,7 +5029,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE" | "VALIDATION_ERROR";
@@ -5029,7 +5049,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -5071,7 +5092,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -5086,7 +5108,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -5101,7 +5124,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -5116,7 +5140,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE";
@@ -5133,7 +5158,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -5178,7 +5204,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -5193,7 +5220,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -5208,7 +5236,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -5223,7 +5252,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE" | "VALIDATION_ERROR";
@@ -5242,7 +5272,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -5298,7 +5329,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -5313,7 +5345,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -5328,7 +5361,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -5347,7 +5381,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -5390,7 +5425,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -5405,7 +5441,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -5420,7 +5457,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -5439,7 +5477,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -5497,7 +5536,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -5512,7 +5552,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -5527,7 +5568,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -5546,7 +5588,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -5589,7 +5632,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -5604,7 +5648,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -5619,7 +5664,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE" | "VALIDATION_ERROR";
@@ -5638,7 +5684,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -5683,7 +5730,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -5698,7 +5746,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -5713,7 +5762,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -5728,7 +5778,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE" | "VALIDATION_ERROR";
@@ -5747,7 +5798,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -5813,7 +5865,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -5828,7 +5881,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -5845,7 +5899,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -5892,7 +5947,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -5907,7 +5963,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -5922,7 +5979,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -5941,7 +5999,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -5984,7 +6043,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -5999,7 +6059,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -6014,7 +6075,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE" | "VALIDATION_ERROR";
@@ -6033,7 +6095,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -6070,7 +6133,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -6085,7 +6149,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -6100,7 +6165,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -6117,7 +6183,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -6174,7 +6241,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -6189,7 +6257,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -6204,7 +6273,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -6219,7 +6289,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -6238,7 +6309,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -6296,7 +6368,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -6311,7 +6384,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -6326,7 +6400,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -6341,7 +6416,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE" | "VALIDATION_ERROR";
@@ -6360,7 +6436,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -6420,7 +6497,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -6435,7 +6513,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -6450,7 +6529,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -6465,7 +6545,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -6484,7 +6565,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -6527,7 +6609,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -6542,7 +6625,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -6557,7 +6641,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -6572,7 +6657,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -6591,7 +6677,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -6633,7 +6720,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -6648,7 +6736,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -6663,7 +6752,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -6682,7 +6772,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -6725,7 +6816,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -6740,7 +6832,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -6755,7 +6848,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -6774,7 +6868,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -6820,7 +6915,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -6835,7 +6931,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -6850,7 +6947,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -6865,7 +6963,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -6884,7 +6983,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -6925,7 +7025,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -6940,7 +7041,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -6955,7 +7057,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -6972,7 +7075,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -7015,7 +7119,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -7030,7 +7135,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -7045,7 +7151,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE" | "VALIDATION_ERROR";
@@ -7064,7 +7171,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -7104,7 +7212,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -7119,7 +7228,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -7136,7 +7246,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -7181,7 +7292,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -7196,7 +7308,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -7211,7 +7324,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -7226,7 +7340,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -7245,7 +7360,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -7292,7 +7408,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "ACCOUNT_INACTIVE";
@@ -7307,7 +7424,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -7326,7 +7444,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -7373,7 +7492,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "ACCOUNT_INACTIVE";
@@ -7388,7 +7508,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -7407,7 +7528,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -7422,7 +7544,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "SERVER_ERROR";
@@ -7469,7 +7592,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "ACCOUNT_INACTIVE";
@@ -7484,7 +7608,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -7503,7 +7628,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -7543,7 +7669,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -7558,7 +7685,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "ACCOUNT_INACTIVE";
@@ -7575,7 +7703,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -7615,7 +7744,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -7630,7 +7760,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "ACCOUNT_INACTIVE";
@@ -7647,7 +7778,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -7749,7 +7881,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -7764,7 +7897,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -7779,7 +7913,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -7794,7 +7929,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -7813,7 +7949,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -7853,7 +7990,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -7868,7 +8006,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -7885,7 +8024,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -7928,7 +8068,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -7943,7 +8084,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -7958,7 +8100,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -7977,7 +8120,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -8023,7 +8167,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -8038,7 +8183,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -8053,7 +8199,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -8068,7 +8215,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -8087,7 +8235,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -8128,7 +8277,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -8143,7 +8293,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -8158,7 +8309,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -8173,7 +8325,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE";
@@ -8190,7 +8343,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -8241,7 +8395,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -8256,7 +8411,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -8271,7 +8427,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -8290,7 +8447,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -8333,7 +8491,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -8348,7 +8507,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -8363,7 +8523,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -8382,7 +8543,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -8424,7 +8586,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -8439,7 +8602,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -8454,7 +8618,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -8471,7 +8636,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -8517,7 +8683,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -8532,7 +8699,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -8547,7 +8715,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -8562,7 +8731,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -8581,7 +8751,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -8622,7 +8793,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -8637,7 +8809,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -8652,7 +8825,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -8669,7 +8843,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -8714,7 +8889,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -8729,7 +8905,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -8744,7 +8921,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -8759,7 +8937,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -8778,7 +8957,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -8828,7 +9008,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -8843,7 +9024,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -8858,7 +9040,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -8873,7 +9056,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -8892,7 +9076,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -8934,7 +9119,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -8949,7 +9135,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -8964,7 +9151,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -8981,7 +9169,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -9032,7 +9221,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -9047,7 +9237,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -9062,7 +9253,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -9081,7 +9273,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -9124,7 +9317,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -9139,7 +9333,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -9154,7 +9349,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -9173,7 +9369,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -9215,7 +9412,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -9230,7 +9428,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -9245,7 +9444,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -9262,7 +9462,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -9308,7 +9509,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -9323,7 +9525,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -9338,7 +9541,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -9353,7 +9557,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -9372,7 +9577,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -9417,7 +9623,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -9432,7 +9639,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -9447,7 +9655,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -9462,7 +9671,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE" | "VALIDATION_ERROR";
@@ -9481,7 +9691,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -9522,7 +9733,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -9537,7 +9749,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -9552,7 +9765,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -9567,7 +9781,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE";
@@ -9584,7 +9799,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -9634,7 +9850,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -9649,7 +9866,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -9664,7 +9882,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -9681,7 +9900,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -9735,7 +9955,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -9750,7 +9971,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -9765,7 +9987,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -9780,7 +10003,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -9799,7 +10023,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -9854,7 +10079,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -9869,7 +10095,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -9884,7 +10111,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -9899,7 +10127,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE" | "VALIDATION_ERROR";
@@ -9918,7 +10147,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -9969,7 +10199,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -9984,7 +10215,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -9999,7 +10231,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -10016,7 +10249,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -10080,7 +10314,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -10095,7 +10330,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -10112,7 +10348,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -10246,7 +10483,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -10261,7 +10499,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -10276,7 +10515,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -10295,7 +10535,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -10425,7 +10666,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -10440,7 +10682,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -10455,7 +10698,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR" | "BUSINESS_RULE";
@@ -10474,7 +10718,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -10534,7 +10779,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -10549,7 +10795,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -10566,7 +10813,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -10611,7 +10859,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -10626,7 +10875,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -10641,7 +10891,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -10656,7 +10907,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE" | "VALIDATION_ERROR";
@@ -10675,7 +10927,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -10720,7 +10973,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -10735,7 +10989,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -10750,7 +11005,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -10765,7 +11021,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE" | "VALIDATION_ERROR";
@@ -10784,7 +11041,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -10837,7 +11095,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -10852,7 +11111,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -10867,7 +11127,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -10886,7 +11147,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -10929,7 +11191,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -10944,7 +11207,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -10959,7 +11223,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -10978,7 +11243,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -11024,7 +11290,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -11039,7 +11306,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -11054,7 +11322,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -11069,7 +11338,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE" | "VALIDATION_ERROR";
@@ -11088,7 +11358,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -11129,7 +11400,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -11144,7 +11416,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -11159,7 +11432,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -11174,7 +11448,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE";
@@ -11191,7 +11466,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -11242,7 +11518,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -11257,7 +11534,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -11272,7 +11550,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -11291,7 +11570,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -11334,7 +11614,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -11349,7 +11630,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -11364,7 +11646,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -11383,7 +11666,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -11425,7 +11709,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -11440,7 +11725,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -11455,7 +11741,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -11472,7 +11759,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -11518,7 +11806,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -11533,7 +11822,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -11548,7 +11838,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -11563,7 +11854,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -11582,7 +11874,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -11623,7 +11916,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -11638,7 +11932,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -11653,7 +11948,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -11670,7 +11966,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -11715,7 +12012,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -11730,7 +12028,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -11745,7 +12044,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -11760,7 +12060,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE" | "VALIDATION_ERROR";
@@ -11779,7 +12080,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -11829,7 +12131,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -11844,7 +12147,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -11859,7 +12163,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -11874,7 +12179,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -11893,7 +12199,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -11935,7 +12242,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -11950,7 +12258,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -11965,7 +12274,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -11982,7 +12292,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -12033,7 +12344,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -12048,7 +12360,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -12063,7 +12376,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -12082,7 +12396,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -12125,7 +12440,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -12140,7 +12456,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -12155,7 +12472,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -12174,7 +12492,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -12216,7 +12535,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -12231,7 +12551,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -12246,7 +12567,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -12263,7 +12585,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -12309,7 +12632,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -12324,7 +12648,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -12339,7 +12664,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -12354,7 +12680,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE" | "VALIDATION_ERROR";
@@ -12373,7 +12700,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -12414,7 +12742,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -12429,7 +12758,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -12444,7 +12774,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -12459,7 +12790,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE";
@@ -12476,7 +12808,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -12528,7 +12861,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -12543,7 +12877,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -12558,7 +12893,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -12577,7 +12913,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -12621,7 +12958,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -12636,7 +12974,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -12651,7 +12990,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE" | "VALIDATION_ERROR";
@@ -12670,7 +13010,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -12716,7 +13057,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -12731,7 +13073,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -12746,7 +13089,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -12761,7 +13105,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE" | "VALIDATION_ERROR";
@@ -12780,7 +13125,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -12822,7 +13168,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -12837,7 +13184,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -12852,7 +13200,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -12869,7 +13218,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -12943,7 +13293,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -12958,7 +13309,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -12973,7 +13325,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -12992,7 +13345,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -13031,7 +13385,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -13046,7 +13401,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -13061,7 +13417,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -13080,7 +13437,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -13147,7 +13505,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -13162,7 +13521,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -13177,7 +13537,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -13196,7 +13557,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -13247,7 +13609,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -13262,7 +13625,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -13277,7 +13641,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -13296,7 +13661,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -13333,7 +13699,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN";
@@ -13348,7 +13715,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -13393,7 +13761,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -13408,7 +13777,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -13423,7 +13793,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -13438,7 +13809,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE" | "VALIDATION_ERROR";
@@ -13457,7 +13829,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -13499,7 +13872,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -13514,7 +13888,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -13529,7 +13904,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -13546,7 +13922,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -13592,7 +13969,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -13607,7 +13985,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -13622,7 +14001,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -13637,7 +14017,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE" | "VALIDATION_ERROR";
@@ -13656,7 +14037,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -13712,7 +14094,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -13727,7 +14110,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -13742,7 +14126,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -13761,7 +14146,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -13804,7 +14190,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -13819,7 +14206,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -13834,7 +14222,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -13853,7 +14242,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -13895,7 +14285,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -13910,7 +14301,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -13925,7 +14317,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -13942,7 +14335,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -13988,7 +14382,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -14003,7 +14398,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -14018,7 +14414,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -14033,7 +14430,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -14052,7 +14450,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -14093,7 +14492,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -14108,7 +14508,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -14123,7 +14524,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -14138,7 +14540,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE";
@@ -14155,7 +14558,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -14192,7 +14596,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -14207,7 +14612,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -14222,7 +14628,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -14237,7 +14644,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE";
@@ -14254,7 +14662,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -14300,7 +14709,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -14315,7 +14725,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -14330,7 +14741,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -14345,7 +14757,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE" | "VALIDATION_ERROR";
@@ -14364,7 +14777,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -14409,7 +14823,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -14424,7 +14839,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -14439,7 +14855,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -14454,7 +14871,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -14473,7 +14891,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -14508,7 +14927,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -14523,7 +14943,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -14540,7 +14961,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -14599,7 +15021,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -14614,7 +15037,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -14629,7 +15053,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -14648,7 +15073,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -14703,7 +15129,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -14718,7 +15145,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -14733,7 +15161,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR" | "BUSINESS_RULE";
@@ -14752,7 +15181,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -14811,7 +15241,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -14826,7 +15257,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -14841,7 +15273,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -14860,7 +15293,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -14915,7 +15349,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -14930,7 +15365,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -14945,7 +15381,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE" | "VALIDATION_ERROR";
@@ -14964,7 +15401,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -15013,7 +15451,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -15028,7 +15467,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -15043,7 +15483,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -15062,7 +15503,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -15104,7 +15546,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -15119,7 +15562,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -15136,7 +15580,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -15177,7 +15622,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -15192,7 +15638,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -15209,7 +15656,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -15251,7 +15699,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -15266,7 +15715,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -15281,7 +15731,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -15298,7 +15749,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -15343,7 +15795,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -15358,7 +15811,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -15373,7 +15827,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -15388,7 +15843,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE" | "VALIDATION_ERROR";
@@ -15407,7 +15863,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -15452,7 +15909,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -15467,7 +15925,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -15482,7 +15941,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -15497,7 +15957,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE" | "VALIDATION_ERROR";
@@ -15516,7 +15977,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -15569,7 +16031,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -15584,7 +16047,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -15599,7 +16063,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -15618,7 +16083,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -15660,7 +16126,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -15675,7 +16142,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -15690,7 +16158,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -15707,7 +16176,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -15744,7 +16214,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -15759,7 +16230,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -15774,7 +16246,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -15791,7 +16264,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -15828,7 +16302,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -15843,7 +16318,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -15858,7 +16334,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -15873,7 +16350,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE";
@@ -15890,7 +16368,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -15931,7 +16410,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -15946,7 +16426,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -15961,7 +16442,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -15976,7 +16458,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE";
@@ -15993,7 +16476,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -16038,7 +16522,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -16053,7 +16538,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -16068,7 +16554,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -16083,7 +16570,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE" | "VALIDATION_ERROR";
@@ -16102,7 +16590,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -16147,7 +16636,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -16162,7 +16652,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -16177,7 +16668,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -16192,7 +16684,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE" | "VALIDATION_ERROR";
@@ -16211,7 +16704,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -16256,7 +16750,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -16271,7 +16766,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -16286,7 +16782,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -16301,7 +16798,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE" | "VALIDATION_ERROR";
@@ -16320,7 +16818,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -16361,7 +16860,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -16376,7 +16876,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -16391,7 +16892,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -16406,7 +16908,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE";
@@ -16423,7 +16926,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -16469,7 +16973,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -16484,7 +16989,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -16499,7 +17005,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -16514,7 +17021,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE" | "VALIDATION_ERROR";
@@ -16533,7 +17041,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -16586,7 +17095,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -16601,7 +17111,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -16616,7 +17127,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -16635,7 +17147,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -16678,7 +17191,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -16693,7 +17207,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -16708,7 +17223,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE" | "VALIDATION_ERROR";
@@ -16727,7 +17243,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -16769,7 +17286,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -16784,7 +17302,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -16799,7 +17318,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -16816,7 +17336,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -16859,7 +17380,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE" | "VALIDATION_ERROR";
@@ -16878,7 +17400,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -16921,7 +17444,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -16936,7 +17460,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -16955,7 +17480,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -17000,7 +17526,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -17015,7 +17542,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -17030,7 +17558,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -17045,7 +17574,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE" | "VALIDATION_ERROR";
@@ -17064,7 +17594,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -17106,7 +17637,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -17121,7 +17653,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -17136,7 +17669,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -17151,7 +17685,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE";
@@ -17168,7 +17703,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -17215,7 +17751,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -17230,7 +17767,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -17245,7 +17783,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -17260,7 +17799,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE" | "VALIDATION_ERROR";
@@ -17279,7 +17819,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -17326,7 +17867,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -17341,7 +17883,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -17356,7 +17899,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -17375,7 +17919,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -17419,7 +17964,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -17434,7 +17980,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -17449,7 +17996,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -17468,7 +18016,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -17514,7 +18063,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -17529,7 +18079,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -17544,7 +18095,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR" | "BUSINESS_RULE";
@@ -17563,7 +18115,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -17614,7 +18167,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -17629,7 +18183,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -17644,7 +18199,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -17663,7 +18219,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -17707,7 +18264,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -17722,7 +18280,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -17737,7 +18296,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -17756,7 +18316,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -17798,7 +18359,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -17813,7 +18375,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -17828,7 +18391,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -17845,7 +18409,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -17891,7 +18456,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -17906,7 +18472,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -17921,7 +18488,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -17936,7 +18504,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -17955,7 +18524,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -17997,7 +18567,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -18012,7 +18583,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -18027,7 +18599,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -18044,7 +18617,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -18088,7 +18662,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -18103,7 +18678,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE";
@@ -18111,17 +18687,18 @@ export interface operations {
                     };
                 };
             };
-            /** @description VALIDATION_ERROR */
+            /** @description BUSINESS_RULE / VALIDATION_ERROR */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
-                        code: "VALIDATION_ERROR";
+                        code: "BUSINESS_RULE" | "VALIDATION_ERROR";
                         errors: {
                             [key: string]: string[];
                         };
@@ -18137,7 +18714,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -18181,7 +18759,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -18196,7 +18775,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -18211,7 +18791,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -18230,7 +18811,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -18274,7 +18856,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -18289,7 +18872,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -18304,7 +18888,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -18323,7 +18908,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -18400,7 +18986,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -18448,7 +19035,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -18467,7 +19055,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -18509,7 +19098,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -18526,7 +19116,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -18563,7 +19154,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -18580,7 +19172,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -18622,7 +19215,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -18641,7 +19235,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -18689,7 +19284,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -18708,7 +19304,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -18750,7 +19347,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -18767,7 +19365,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -18809,7 +19408,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -18862,7 +19462,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -18903,7 +19504,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -18918,7 +19520,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -18933,7 +19536,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -18948,7 +19552,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE";
@@ -18965,7 +19570,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -19011,7 +19617,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -19026,7 +19633,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -19041,7 +19649,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -19056,7 +19665,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE" | "VALIDATION_ERROR";
@@ -19075,7 +19685,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -19120,7 +19731,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -19135,7 +19747,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -19150,7 +19763,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -19165,7 +19779,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE" | "VALIDATION_ERROR";
@@ -19184,7 +19799,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -19223,7 +19839,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -19238,7 +19855,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -19253,7 +19871,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -19268,7 +19887,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE" | "VALIDATION_ERROR";
@@ -19287,7 +19907,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -19342,7 +19963,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -19357,7 +19979,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -19372,7 +19995,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -19391,7 +20015,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -19434,7 +20059,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -19449,7 +20075,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -19464,7 +20091,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE" | "VALIDATION_ERROR";
@@ -19483,7 +20111,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -19525,7 +20154,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -19540,7 +20170,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -19555,7 +20186,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -19572,7 +20204,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -19618,7 +20251,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -19633,7 +20267,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -19648,7 +20283,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -19663,7 +20299,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE" | "VALIDATION_ERROR";
@@ -19682,7 +20319,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -19719,7 +20357,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -19734,7 +20373,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -19749,7 +20389,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -19766,7 +20407,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -19813,7 +20455,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -19828,7 +20471,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -19843,7 +20487,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -19858,7 +20503,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE" | "VALIDATION_ERROR";
@@ -19877,7 +20523,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -19919,7 +20566,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -19934,7 +20582,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -19949,7 +20598,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -19964,7 +20614,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE";
@@ -19981,7 +20632,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -20025,7 +20677,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -20044,7 +20697,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -20088,7 +20742,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -20107,7 +20762,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -20146,7 +20802,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -20161,7 +20818,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -20178,7 +20836,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -20223,7 +20882,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -20238,7 +20898,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -20253,7 +20914,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -20268,7 +20930,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE" | "VALIDATION_ERROR";
@@ -20287,7 +20950,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -20333,7 +20997,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -20348,7 +21013,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -20363,7 +21029,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -20378,7 +21045,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE" | "VALIDATION_ERROR";
@@ -20397,7 +21065,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -20443,7 +21112,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -20458,7 +21128,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -20473,7 +21144,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE" | "VALIDATION_ERROR";
@@ -20492,7 +21164,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -20537,7 +21210,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -20552,7 +21226,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -20567,7 +21242,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -20582,7 +21258,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE" | "VALIDATION_ERROR";
@@ -20601,7 +21278,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -20642,7 +21320,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -20657,7 +21336,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -20672,7 +21352,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -20687,7 +21368,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE";
@@ -20704,7 +21386,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -20759,7 +21442,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -20774,7 +21458,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -20789,7 +21474,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -20808,7 +21494,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -20854,7 +21541,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -20869,7 +21557,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -20884,7 +21573,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -20899,7 +21589,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -20918,7 +21609,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -20960,7 +21652,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -20975,7 +21668,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -20990,7 +21684,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -21007,7 +21702,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -21052,7 +21748,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -21067,7 +21764,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -21082,7 +21780,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -21097,7 +21796,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE" | "VALIDATION_ERROR";
@@ -21116,7 +21816,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -21166,7 +21867,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -21181,7 +21883,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -21196,7 +21899,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -21215,7 +21919,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -21258,7 +21963,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -21273,7 +21979,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -21288,7 +21995,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -21307,7 +22015,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -21353,7 +22062,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -21368,7 +22078,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -21383,7 +22094,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -21398,7 +22110,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -21417,7 +22130,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -21458,7 +22172,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -21473,7 +22188,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -21488,7 +22204,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -21503,7 +22220,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE";
@@ -21520,7 +22238,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -21561,7 +22280,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -21576,7 +22296,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -21591,7 +22312,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -21608,7 +22330,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -21658,7 +22381,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -21673,7 +22397,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -21688,7 +22413,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -21707,7 +22433,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -21749,7 +22476,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -21764,7 +22492,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -21779,7 +22508,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -21796,7 +22526,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -21841,7 +22572,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -21856,7 +22588,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -21871,7 +22604,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -21886,7 +22620,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "VALIDATION_ERROR";
@@ -21905,7 +22640,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -21950,7 +22686,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -21965,7 +22702,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -21980,7 +22718,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -21995,7 +22734,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE" | "VALIDATION_ERROR";
@@ -22014,7 +22754,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
@@ -22055,7 +22796,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "UNAUTHENTICATED";
@@ -22070,7 +22812,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "FORBIDDEN" | "ACCOUNT_INACTIVE" | "PASSWORD_WAJIB_DIGANTI";
@@ -22085,7 +22828,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "NOT_FOUND";
@@ -22100,7 +22844,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "BUSINESS_RULE";
@@ -22117,7 +22862,8 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        success: boolean;
+                        /** @constant */
+                        success: false;
                         message: string;
                         /** @enum {string} */
                         code: "TOO_MANY_REQUESTS";
