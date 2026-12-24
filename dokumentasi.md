@@ -57,6 +57,7 @@ Website publik dan dashboard sistem informasi TK Tarbiyatul Athfal 8 (TK Muslima
 | Audit FE 2026-12-24, Fase 1: dependensi (T2, R5) | Selesai; lint, typecheck, build, `check:slop`, build image Docker, uji gambar galeri dan login di container; belum di-deploy |
 | Audit FE 2026-12-24, Fase 2: isian yang hilang (T1, T3, S6, S8) | Selesai; lint, typecheck, build, `check:slop`, uji browser; belum di-deploy |
 | Audit FE 2026-12-24, Fase 3: keamanan (T4, T5, R2, S5, R7, S3, S4) | Selesai; lint, typecheck, build, `check:slop`, uji lokal; belum di-deploy; HSTS masih perlu dipasang di Nginx |
+| Audit FE 2026-12-24, Fase 4: sesi habis dan wali kedua (T7, T6) | Selesai; lint, typecheck, build, `check:slop`, uji browser; belum di-deploy |
 
 Mode mock tidak dipakai: `api.json` final dari backend sudah tersedia sejak Fase 1, jadi semua request memakai backend asli dan tipe hasil generate. Tidak ada endpoint mock.
 
@@ -855,6 +856,12 @@ Tempat deploy belum ditentukan. Syarat yang sudah pasti:
 6. **Masuk dengan Google**: `NEXT_PUBLIC_GOOGLE_CLIENT_ID` diisi sebelum `npm run build`, dan origin FE produksi (misalnya `https://tkta8.sch.id`) didaftarkan di Authorized JavaScript origins Client ID itu di Google Cloud Console. Backend memakai Client ID yang sama di `GOOGLE_CLIENT_ID`.
 
 ## Changelog
+
+### Audit 2026-12-24 Fase 4: sesi habis staf dan tombol Tautkan Wali (branch `fe/audit-001`)
+
+- T7: staf yang sesinya habis saat halaman terbuka diarahkan ke `/mudarris/login?next=...`, bukan ke login wali. Area staf dikenali dari path, karena cookie `tk_role` sudah dihapus proxy dan cache user bisa kosong. Query yang ditolak sesudah pindah ke halaman login tidak mengalihkan lagi, supaya `?next=` pertama tidak tertimpa.
+- T6: Kepala Sekolah bisa menautkan akun wali yang sudah ada dari detail murid (`POST /murid/{id}/wali`), misalnya ayah setelah ibu. Dialog berisi pencarian nama, NIS, atau nomor HP (20 hasil pertama), akun yang sudah tertaut tidak bisa dipilih, dan hubungan wajib dipilih. Tombolnya juga tampil saat belum ada wali; wali pertama otomatis kontak utama. Guru tidak melihat tombol ini. Komponen baru `murid/dialog-tautkan-wali.tsx`, hook `useTautkanWali`.
+- Test: build + `next start` terhadap backend lokal. Token dicabut saat halaman terbuka: staf di `/mudarris/tagihan` dan wali di `/dashboard/tagihan` ke login masing-masing dengan `?next=`, lalu kembali ke halaman itu sesudah masuk. Tautkan wali kedua dan wali pertama (notifikasi muncul, fokus kembali ke tombol); akun yang sudah tertaut tampil nonaktif dan API menjawab 422 "... sudah tertaut ke ..."; guru tidak melihat tombol; 375 px tanpa meluber, `Escape` menutup dialog.
 
 ### Audit 2026-12-24 Fase 3: pengerasan keamanan (branch `fe/audit-001`)
 
