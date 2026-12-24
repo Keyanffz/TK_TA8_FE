@@ -1,13 +1,13 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Controller, useForm, type DefaultValues } from "react-hook-form";
+import { Controller, useForm, useWatch, type DefaultValues } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 
 import { FotoProfil } from "@/components/shared/foto-profil";
 import { KolomRadio } from "@/components/shared/kolom-radio";
-import { KolomArea, KolomTeks } from "@/components/shared/kolom-teks";
+import { KolomArea, KolomPassword, KolomTeks } from "@/components/shared/kolom-teks";
 import { ZonaUnggah } from "@/components/shared/zona-unggah";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
@@ -35,12 +35,24 @@ const skemaGuru = z.object({
   pendidikan_terakhir: teksOpsional(100),
   tampil_di_landing: z.boolean(),
   foto: z.array(z.custom<File>((nilai) => nilai instanceof File)).max(1),
+  current_password: z.string(),
 });
 
 type NilaiGuru = z.infer<typeof skemaGuru>;
+
+/** `emailSendiri` hanya diisi untuk profil Kepala Sekolah: mengganti email akunnya sendiri harus disertai password. */
+const gantiEmailSendiri = (emailSendiri: string | null, email: string) =>
+  emailSendiri !== null && email.trim().toLowerCase() !== emailSendiri;
+
+const skemaForm = (emailSendiri: string | null) =>
+  skemaGuru.refine((nilai) => !gantiEmailSendiri(emailSendiri, nilai.email) || nilai.current_password !== "", {
+    path: ["current_password"],
+    message: "Masukkan password Anda.",
+  });
+
 const FIELD = [
   "name", "email", "no_hp", "jenis_kelamin", "jabatan", "nip", "nuptk", "tempat_lahir", "tanggal_lahir", "alamat",
-  "pendidikan_terakhir", "tampil_di_landing", "foto",
+  "pendidikan_terakhir", "tampil_di_landing", "foto", "current_password",
 ] as const;
 
 function nilaiAwal(guru: Guru | null): DefaultValues<NilaiGuru> {
@@ -58,12 +70,13 @@ function nilaiAwal(guru: Guru | null): DefaultValues<NilaiGuru> {
     pendidikan_terakhir: guru?.pendidikan_terakhir ?? "",
     tampil_di_landing: guru?.tampil_di_landing ?? false,
     foto: [],
+    current_password: "",
   };
 }
 
 // Isian kosong dikirim sebagai "" (backend mengubahnya jadi null); foto hanya dikirim kalau diganti.
-function keBody({ foto, ...nilai }: NilaiGuru): BodyGuru {
-  return { ...nilai, foto: foto[0] ?? null };
+function keBody({ foto, current_password, ...nilai }: NilaiGuru): BodyGuru {
+  return { ...nilai, foto: foto[0] ?? null, ...(current_password ? { current_password } : {}) };
 }
 
 type FormGuruProps = {
@@ -74,20 +87,23 @@ type FormGuruProps = {
 
 /** Tambah atau ubah guru. Izin modul guru diatur di halaman Hak Akses Guru (A2.13). */
 export function FormGuru({ guru, kirim, labelSimpan }: FormGuruProps) {
-  const form = useForm<NilaiGuru>({ resolver: zodResolver(skemaGuru), defaultValues: nilaiAwal(guru) });
+  const emailSendiri = guru?.user.role === "super_admin" ? guru.user.email : null;
+  const form = useForm<NilaiGuru>({ resolver: zodResolver(skemaForm(emailSendiri)), defaultValues: nilaiAwal(guru) });
   const { errors, isSubmitting } = form.formState;
+  const email = useWatch({ control: form.control, name: "email" });
 
   const simpan = form.handleSubmit(async (nilai) => {
     try {
-      await kirim(keBody(nilai));
-      form.reset({ ...nilai, foto: [] });
+      // Isiannya tetap menyimpan ketikan sesudah hilang (email dikembalikan), jadi dibuang di sini.
+      await kirim(keBody(gantiEmailSendiri(emailSendiri, nilai.email) ? nilai : { ...nilai, current_password: "" }));
+      form.reset({ ...nilai, foto: [], current_password: "" });
     } catch (error) {
       if (!terapkanErrorValidasi(error, form.setError, FIELD)) toast.error(pesanError(error));
     }
   });
 
   return (
-    <form noValidate onSubmit={(event) => void simpan(event)}>
+    <form method="post" noValidate onSubmit={(event) => void simpan(event)}>
       <FieldGroup>
         <div className="grid gap-4 sm:grid-cols-2">
           <KolomTeks label="Nama lengkap" autoComplete="off" error={errors.name?.message} {...form.register("name")} />
@@ -96,11 +112,26 @@ export function FormGuru({ guru, kirim, labelSimpan }: FormGuruProps) {
             label="Email Google"
             type="email"
             autoComplete="off"
-            deskripsi={guru ? "Guru masuk dengan akun Google beremail ini. Mengganti email melepas akun Google yang lama." : "Guru masuk dengan akun Google beremail ini, tanpa password."}
+            deskripsi={
+              emailSendiri !== null
+                ? "Dipakai untuk masuk. Mengganti email melepas akun Google yang lama."
+                : guru
+                  ? "Guru masuk dengan akun Google beremail ini. Mengganti email melepas akun Google yang lama."
+                  : "Guru masuk dengan akun Google beremail ini, tanpa password."
+            }
             error={errors.email?.message}
             {...form.register("email")}
           />
           <KolomTeks label="Nomor HP" type="tel" inputMode="numeric" placeholder="08xxxxxxxxxx" error={errors.no_hp?.message} {...form.register("no_hp")} />
+          {gantiEmailSendiri(emailSendiri, email) ? (
+            <KolomPassword
+              label="Password Anda"
+              autoComplete="current-password"
+              deskripsi="Diperlukan untuk mengganti email. Setelah disimpan, Anda keluar dari semua perangkat dan masuk lagi dengan email baru."
+              error={errors.current_password?.message}
+              {...form.register("current_password")}
+            />
+          ) : null}
         </div>
         <Controller
           control={form.control}

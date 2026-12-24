@@ -872,6 +872,14 @@ Syarat yang harus tetap dipenuhi:
 
 ## Changelog
 
+### Menyamakan kontrak BE sesudah audit 2026-12-24 (branch `fe/kontrak-be-desember`)
+
+- Form ubah guru: isian "Password Anda" muncul saat Kepala Sekolah mengubah email akunnya sendiri, karena BE sekarang mewajibkan `current_password`. Sesudah disimpan BE mencabut semua sesi, jadi keterangannya menyebut harus masuk lagi.
+- `src/types/api.d.ts` dibuat ulang dan Bagian A `PROMPT_FE_TK.md` disamakan dengan `PROMPT_BE_TK.md` (BE PR #42).
+- Tambah anak: anak yang tautannya diatur sekolah sekarang dibalas di isian `nis`, dan form sudah menampilkannya tanpa perubahan.
+- Sesudah diuji di browser (2026-12-25): `current_password` hanya dikirim kalau email sendiri memang berubah, profil Kepala Sekolah punya keterangan email sendiri, dan tombol tampilkan password 44 px di semua lebar.
+- Pengecekan: lint, typecheck, 8 tes, build, `check:slop`, dan uji browser dengan BE lokal (SQLite + DemoSeeder).
+
 ### Deploy audit 2026-12-24 (Keyanffz/TK_TA8_FE#55)
 
 - Merge `66bed16` di-deploy ke VPS dengan `git pull`, `docker compose build fe`, lalu `docker compose up -d --no-deps fe`. Hanya container `fe` yang dibuat ulang.
