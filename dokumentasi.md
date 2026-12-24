@@ -54,6 +54,7 @@ Website publik dan dashboard sistem informasi TK Tarbiyatul Athfal 8 (TK Muslima
 | Revisi tampilan formulir pendaftaran murid baru: nama panggilan satu kata, NIK hanya angka, keadaan ayah dan ibu di langkah Orang Tua (status yatim/piatu tidak ditanyakan lagi), latar halaman daftar (branch `fe/revisi-formulir-ppdb`) | Selesai, menunggu review. Lint, typecheck, build, `check:slop` bersih; belum dicek di browser. Kewarganegaraan sebagai teks bebas belum dikerjakan, menunggu perubahan backend (lihat "Keputusan revisi formulir pendaftaran") |
 | Revisi dari review landing dan PPDB 24 November: efek hover kartu baru, galeri landing berjalan, tautan Semua pengumuman di bawah, isian angka dan contoh isian di formulir, penegasan kontak utama dan berkas (branch `fe/revisi-review-landing-ppdb`) | Selesai, menunggu review. Lint, typecheck, build, `check:slop` bersih; belum dicek di browser (dicek pemilik repo) |
 | Import murid menerima Excel rekapan guru: agama dan tanggal masuk bawaan di langkah Unggah File, teks langkah Unduh Template (branch `fe/import-excel-guru`; backend `be/import-excel-guru`) | Selesai, menunggu review; lint, typecheck, build, `check:slop`; uji browser halaman import dengan backend lokal dan file gaya guru buatan |
+| Audit FE 2026-12-24, Fase 1: dependensi (T2, R5) | Selesai; lint, typecheck, build, `check:slop`, build image Docker, uji gambar galeri dan login di container; belum di-deploy |
 
 Mode mock tidak dipakai: `api.json` final dari backend sudah tersedia sejak Fase 1, jadi semua request memakai backend asli dan tipe hasil generate. Tidak ada endpoint mock.
 
@@ -62,17 +63,17 @@ Mode mock tidak dipakai: `api.json` final dari backend sudah tersedia sejak Fase
 | Paket | Versi | Catatan |
 |---|---|---|
 | Node.js | 24 LTS (`.nvmrc`) | `engines.node >= 24` |
-| next | 16.3.6 | App Router, Turbopack; route guard memakai `src/proxy.ts` (pengganti `middleware.ts` sejak Next 16) |
+| next | 16.5.3 | App Router, Turbopack; route guard memakai `src/proxy.ts` (pengganti `middleware.ts` sejak Next 16) |
 | react, react-dom | 19.3.0 | |
 | typescript | 5.9.3 | Bukan 7.x: typescript-eslint 8.70 butuh TS `<6.1`, openapi-typescript 7.13 punya peer `^5.x` |
 | tailwindcss, @tailwindcss/postcss | 4.3.3 | |
-| shadcn (CLI + `shadcn/tailwind.css`) | 4.21.0 | style `radix-nova`, komponen di `src/components/ui` |
+| shadcn (CLI + `shadcn/tailwind.css`) | 4.24.1 | devDependencies, hanya dipakai saat build; style `radix-nova`, komponen di `src/components/ui` |
 | radix-ui | 1.6.7 | primitive untuk komponen shadcn |
 | cn | 0.4.0 | pengganti clsx + tailwind-merge yang dipakai shadcn 4 |
 | tw-animate-css | 1.4.0 | animasi buka dan tutup komponen shadcn (dialog, sheet, popover), diimpor di `globals.css` |
 | @tanstack/react-query | 5.104.0 | |
 | @tanstack/react-table | 8.21.3 | Bukan 9.x: pola DataTable shadcn masih memakai API v8 |
-| react-hook-form, zod, @hookform/resolvers | 7.89.0, 4.6.5, 5.9.1 | |
+| react-hook-form, zod, @hookform/resolvers | 7.89.0, 4.6.7, 5.9.1 | |
 | recharts | 3.10.1 | |
 | nuqs | 2.10.1 | |
 | openapi-typescript, openapi-fetch | 7.13.0, 0.17.0 | |
@@ -82,7 +83,7 @@ Mode mock tidak dipakai: `api.json` final dari backend sudah tersedia sejak Fase
 | browser-image-compression | 2.0.2 | |
 | lucide-react | 1.48.0 | |
 | leaflet, @types/leaflet | 1.9.4, 1.9.22 | Peta lokasi sekolah di pengaturan absensi; tile dari `tile.openstreetmap.org` |
-| eslint, eslint-config-next | 9.39.5, 16.3.6 | |
+| eslint, eslint-config-next | 9.39.5, 16.5.3 | |
 | server-only | 0.0.1 | penanda modul yang hanya boleh diimpor di server |
 
 ## Instalasi dan menjalankan
@@ -98,6 +99,12 @@ npm run dev        # http://localhost:3000
 ```
 
 Untuk instalasi bersih dengan versi persis dari `package-lock.json` (misalnya di server deploy atau CI), pakai `npm ci`.
+
+Setelah mengubah dependensi, rapikan `package-lock.json` dengan npm yang dipakai image Docker. npm lokal 11.6 membuang entri `@emnapi/*` yang diwajibkan npm 11.21 di `node:24-bookworm-slim`, sehingga `npm ci` saat build image gagal.
+
+```bash
+docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD":/app -w /app node:24-bookworm-slim npm install --package-lock-only --ignore-scripts
+```
 
 Perintah lain:
 
@@ -846,6 +853,14 @@ Tempat deploy belum ditentukan. Syarat yang sudah pasti:
 6. **Masuk dengan Google**: `NEXT_PUBLIC_GOOGLE_CLIENT_ID` diisi sebelum `npm run build`, dan origin FE produksi (misalnya `https://tkta8.sch.id`) didaftarkan di Authorized JavaScript origins Client ID itu di Google Cloud Console. Backend memakai Client ID yang sama di `GOOGLE_CLIENT_ID`.
 
 ## Changelog
+
+### Dependensi: Next 16.5.3 dan sharp 0.35.6 (branch `fe/audit-001`)
+
+- `package.json`: `next` dan `eslint-config-next` 16.3.6 ke 16.5.3 (celah critical Image Optimization di Next 16.3.6 dan sharp 0.35.4). `sharp` ikut naik ke 0.35.6 lewat `next`.
+- `package.json`: `shadcn` 4.21.0 di `dependencies` menjadi 4.24.1 di `devDependencies`, karena hanya `shadcn/tailwind.css` yang dipakai saat build. Perubahan CSS di versi ini hanya utility `shimmer`, yang tidak dipakai.
+- `package-lock.json`: `npm audit fix` tanpa `--force`. Sisa satu temuan dibereskan dengan `zod` 4.6.5 ke 4.6.7 (dependensi langsung yang versinya dipaku, jadi tidak ikut `npm audit fix`). `npm audit` dari 27 temuan (2 critical, 9 high) menjadi 0.
+- `next.config.ts` tidak berubah; `dangerouslyAllowLocalIP` dan `remotePatterns` masih berlaku di 16.5.3.
+- Test: `npm ci`, `npm run lint`, `npm run typecheck`, `npm run check:slop`, `npm run build`, `docker build`. Container hasil build dengan backend `a2b873a` (SQLite sementara + `DemoSeeder`, host `be.localhost` diarahkan ke `127.0.0.1` seperti VPS): 120 URL `/_next/image` foto galeri dan 6 lainnya 200, URL di luar pola 400; login Kepala Sekolah, penjaga route, proxy, logout; beranda, pengaturan absensi (peta), dan album galeri di browser tanpa error console. Sesudah `zod` naik, `npm ci`, lint, typecheck, `check:slop`, build, dan `docker build` diulang; di container, validasi form kosong (login wali, ganti password, PPDB langkah 1) menampilkan pesannya dan login wali dengan akun demo sampai ke Ganti Password. Belum: deploy ke VPS.
 
 ### Galeri berjalan di landing: semua foto membesar, jeda hanya di atas foto (branch `fe/galeri-berjalan-hover`)
 
