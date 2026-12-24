@@ -11,6 +11,9 @@ permissions:
 jobs:
   periksa:
     runs-on: ubuntu-latest
+    # next.config.ts menolak jalan tanpa BE_API_URL, termasuk saat typecheck. Backend tidak perlu menyala.
+    env:
+      BE_API_URL: http://backend.test/api/v1
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -22,7 +25,4 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run check:slop
-      # next.config.ts hanya memakai alamatnya untuk izin domain gambar; backend tidak perlu menyala.
       - run: npm run build
-        env:
-          BE_API_URL: http://backend.test/api/v1
