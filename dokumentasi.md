@@ -872,6 +872,13 @@ Syarat yang harus tetap dipenuhi:
 
 ## Changelog
 
+### Tabel import di HP dan tombol di layar sentuh (branch `fe/peringatan-isian`)
+
+- Di bawah 768 px, pratinjau import murid dan isi NIS menampilkan hasil pemeriksaan di bawah nama, jadi alasan baris ditolak terbaca tanpa menggeser tabel.
+- Tombol, `select` di kepala halaman, tombol unggah gambar, saringan segmen, dan item menu kini minimal 44 px di perangkat sentuh (`pointer-coarse:`) selebar apa pun, termasuk tablet. Dengan mouse ukurannya tidak berubah (keputusan S10).
+- Masih di bawah 44 px di layar sentuh: toolbar editor teks, pemilih ikon, tombol hapus tanggal libur, dan tautan di kartu data kurang.
+- Test: lint, typecheck, 9 tes, `check:slop`, build; browser lokal (BE `91aecce`, SQLite sementara) di 375, 768, dan 1322 px. Aturan sentuh diuji dengan memaksa media query, belum di tablet sungguhan.
+
 ### Temuan rendah: profil guru Kepala Sekolah, ganti email, peta, dan notifikasi (branch `fe/peringatan-isian`)
 
 - Halaman Profil Saya milik Kepala Sekolah punya tautan "Profil guru saya" (daftar guru tidak memuat akunnya), dan keterangan emailnya menunjuk ke sana.
