@@ -47,9 +47,9 @@ export function responsBackendTidakTerjangkau(penyebab: unknown): NextResponse<R
 export function dariOriginSendiri(masuk: Headers): boolean {
   const origin = masuk.get("origin");
   if (!origin) return true;
-  const host = masuk.get("x-forwarded-host") ?? masuk.get("host");
   try {
-    return new URL(origin).host === host;
+    // Host, bukan X-Forwarded-Host: header itu bisa diisi pengirim. Reverse proxy wajib meneruskan Host asli.
+    return new URL(origin).host === masuk.get("host");
   } catch {
     return false;
   }

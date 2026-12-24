@@ -56,6 +56,7 @@ Website publik dan dashboard sistem informasi TK Tarbiyatul Athfal 8 (TK Muslima
 | Import murid menerima Excel rekapan guru: agama dan tanggal masuk bawaan di langkah Unggah File, teks langkah Unduh Template (branch `fe/import-excel-guru`; backend `be/import-excel-guru`) | Selesai, menunggu review; lint, typecheck, build, `check:slop`; uji browser halaman import dengan backend lokal dan file gaya guru buatan |
 | Audit FE 2026-12-24, Fase 1: dependensi (T2, R5) | Selesai; lint, typecheck, build, `check:slop`, build image Docker, uji gambar galeri dan login di container; belum di-deploy |
 | Audit FE 2026-12-24, Fase 2: isian yang hilang (T1, T3, S6, S8) | Selesai; lint, typecheck, build, `check:slop`, uji browser; belum di-deploy |
+| Audit FE 2026-12-24, Fase 3: keamanan (T4, T5, R2, S5, R7, S3, S4) | Selesai; lint, typecheck, build, `check:slop`, uji lokal; belum di-deploy; HSTS masih perlu dipasang di Nginx |
 
 Mode mock tidak dipakai: `api.json` final dari backend sudah tersedia sejak Fase 1, jadi semua request memakai backend asli dan tipe hasil generate. Tidak ada endpoint mock.
 
@@ -854,6 +855,17 @@ Tempat deploy belum ditentukan. Syarat yang sudah pasti:
 6. **Masuk dengan Google**: `NEXT_PUBLIC_GOOGLE_CLIENT_ID` diisi sebelum `npm run build`, dan origin FE produksi (misalnya `https://tkta8.sch.id`) didaftarkan di Authorized JavaScript origins Client ID itu di Google Cloud Console. Backend memakai Client ID yang sama di `GOOGLE_CLIENT_ID`.
 
 ## Changelog
+
+### Audit 2026-12-24 Fase 3: pengerasan keamanan (branch `fe/audit-001`)
+
+- T4: kompres gambar berjalan tanpa web worker (`useWebWorker: false`). Worker milik `browser-image-compression` memuat skripnya dari `cdn.jsdelivr.net`, jadi skrip pihak ketiga jalan di browser guru dan wali. Foto JPEG 12 MP (9,7 MB) jadi 1008 KB dalam kurang dari 1 detik di laptop; di HP lama UI bisa terasa berhenti sebentar.
+- T5: `poweredByHeader: false` dan empat header untuk semua path: `X-Content-Type-Options`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy`, `Permissions-Policy` (kamera dan lokasi hanya untuk situs ini, mikrofon mati). CSP tidak dipasang. HSTS tugas Nginx.
+- R2: optimizer gambar hanya menerima `/logo-tk.png` dari path lokal (`images.localPatterns`); path lokal lain dijawab 400. Gambar `/storage` backend tidak berubah.
+- S5: `/api/auth/sesi-habis` memeriksa token ke backend dulu. Sesi yang masih berlaku, atau yang tidak bisa diperiksa karena backend mati, tidak dikeluarkan lewat tautan dari situs lain.
+- R7: `amankanTujuan` menolak `?next=` yang path-nya menjadi `//...` sesudah titik dinormalkan (misalnya `/.//situs`).
+- S3: tidak ada perubahan kode. Vhost FE di VPS menimpa `X-Forwarded-For` dengan `$remote_addr`, jadi nilai kiriman klien tidak sampai ke backend.
+- S4: cek asal request hanya memakai `Host`. Reverse proxy wajib meneruskan `Host` asli (vhost VPS dan `tkta8-fe.test` sudah `Host $host`).
+- Test: build + `next start` terhadap backend lokal. `curl` untuk header, optimizer (200 untuk logo dan `/storage`, 400 untuk path lokal lain), sesi habis (token berlaku, token ditolak, backend mati, `next` jahat), dan cek origin (403 untuk origin asing, juga dengan `X-Forwarded-Host` palsu); 13 kasus `?next=`; unggah foto di Catat Kegiatan tanpa `Worker` dan tanpa request ke host luar. Peta hanya bisa dicek di production (data uji tanpa peta).
 
 ### Audit 2026-12-24 Fase 2: isian yang belum disimpan tidak lagi hilang (branch `fe/audit-001`)
 
