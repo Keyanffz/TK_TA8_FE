@@ -63,7 +63,7 @@ export function KolomPassword(props: Omit<KolomTeksProps, "type" | "akhiran">) {
           onClick={() => setTerlihat((nilai) => !nilai)}
           aria-label={terlihat ? "Sembunyikan password" : "Tampilkan password"}
           aria-pressed={terlihat}
-          className="flex size-11 md:size-10 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
+          className="flex size-11 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
         >
           {terlihat ? <EyeOff aria-hidden="true" className="size-5" /> : <Eye aria-hidden="true" className="size-5" />}
         </button>
