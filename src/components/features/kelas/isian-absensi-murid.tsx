@@ -16,7 +16,7 @@ import { useAbsensiMuridHarian, useSimpanAbsensiMurid, type BarisAbsensiMurid } 
 import { pesanError } from "@/lib/api/errors";
 import { LABEL_STATUS_ABSENSI_MURID } from "@/lib/constants/label";
 import { formatHariTanggal, formatNis } from "@/lib/format";
-import { usePeringatanBelumDisimpan } from "@/lib/use-peringatan-belum-disimpan";
+import { bolehTinggalkanIsian, usePeringatanBelumDisimpan } from "@/lib/use-peringatan-belum-disimpan";
 import { cn } from "@/lib/utils";
 import type { StatusAbsensiMurid } from "@/types/domain";
 
@@ -61,7 +61,7 @@ function FormHarian({ kelasId, data }: { kelasId: number; data: DataHarian }) {
   const sudahDicatat = data.murid.some(({ status }) => status !== null);
   const berubah = data.murid.some(({ murid, status, keterangan }) => {
     const baris = isian.find(({ murid_id }) => murid_id === murid.id);
-    return !!baris && (baris.status !== (status ?? "hadir") || (baris.status !== "hadir" && (baris.keterangan ?? "") !== (keterangan ?? "")));
+    return !!baris && (baris.status !== (status ?? "hadir") || (baris.status !== "hadir" && (baris.keterangan ?? "").trim() !== (keterangan ?? "")));
   });
   usePeringatanBelumDisimpan(berubah);
   const ubah = (muridId: number, perubahan: Partial<BarisAbsensiMurid>) =>
@@ -128,7 +128,13 @@ export function IsianAbsensiMurid({ kelasId }: { kelasId: number }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <PilihTanggal tanggal={tanggal} hariIni={hariIni} onUbah={setTanggal} />
+        <PilihTanggal
+          tanggal={tanggal}
+          hariIni={hariIni}
+          onUbah={(tujuan) => {
+            if (bolehTinggalkanIsian()) setTanggal(tujuan);
+          }}
+        />
         <p aria-live="polite" className="font-heading font-bold">
           {formatHariTanggal(tanggal)}
         </p>

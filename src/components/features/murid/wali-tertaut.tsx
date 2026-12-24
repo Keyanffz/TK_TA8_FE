@@ -36,7 +36,7 @@ function AksiWali({ murid, wali }: { murid: MuridDetail; wali: Wali }) {
             },
           );
         }}
-        className="h-11 rounded-md border border-input bg-card px-2 text-sm md:h-10"
+        className="h-11 rounded-md border border-input bg-card px-2 text-sm md:h-10 pointer-coarse:min-h-11"
       >
         {HUBUNGAN.map((nilai) => (
           <option key={nilai} value={nilai}>

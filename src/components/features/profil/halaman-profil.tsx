@@ -1,7 +1,10 @@
+import Link from "next/link";
+
 import { FormGantiPassword } from "@/components/features/profil/form-ganti-password";
 import { FormProfil } from "@/components/features/profil/form-profil";
 import { FormDataWali } from "@/components/features/wali/form-data-wali";
 import { KepalaHalaman } from "@/components/shared/kepala-halaman";
+import { buttonVariants } from "@/components/ui/button";
 import { LABEL_ROLE } from "@/lib/constants/label";
 import type { User } from "@/types/domain";
 
@@ -12,7 +15,18 @@ import type { User } from "@/types/domain";
 export function HalamanProfil({ user }: { user: User }) {
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-      <KepalaHalaman judul="Profil Saya" deskripsi={`Anda masuk sebagai ${LABEL_ROLE[user.role]}.`} />
+      <KepalaHalaman
+        judul="Profil Saya"
+        deskripsi={`Anda masuk sebagai ${LABEL_ROLE[user.role]}.`}
+        // Daftar guru tidak memuat Kepala Sekolah, jadi profil gurunya dibuka dari sini.
+        aksi={
+          user.role === "super_admin" && user.guru ? (
+            <Link href={`/mudarris/guru/${user.guru.id}`} className={buttonVariants({ variant: "outline" })}>
+              Profil guru saya
+            </Link>
+          ) : null
+        }
+      />
       <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
         <div className="flex flex-col gap-6">
           <section aria-labelledby="judul-data-diri" className="rounded-xl border border-border bg-card p-5 shadow-sm">

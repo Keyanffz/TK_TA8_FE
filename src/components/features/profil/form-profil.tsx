@@ -132,7 +132,11 @@ export function FormProfil({ user: userAwal }: { user: User }) {
             value={user.email ?? ""}
             readOnly
             disabled
-            deskripsi="Email dipakai untuk masuk dan tidak bisa diubah di sini."
+            deskripsi={
+              user.role === "super_admin" && user.guru
+                ? "Email dipakai untuk masuk. Ganti lewat Profil guru saya."
+                : "Email dipakai untuk masuk dan tidak bisa diubah di sini."
+            }
           />
         )}
         <KolomTeks

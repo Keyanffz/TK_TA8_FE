@@ -4,7 +4,7 @@ import { cn } from "cn"
 import { Slot } from "radix-ui"
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md border font-heading font-bold whitespace-nowrap transition-[color,background-color,border-color,scale] duration-150 outline-none active:scale-[0.97] select-none max-md:min-h-11 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md border font-heading font-bold whitespace-nowrap transition-[color,background-color,border-color,scale] duration-150 outline-none active:scale-[0.97] select-none max-md:min-h-11 pointer-coarse:min-h-11 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -21,8 +21,8 @@ const buttonVariants = cva(
         default: "h-10 px-4 text-sm",
         sm: "h-8 px-3 text-sm",
         lg: "h-12 px-5 text-base",
-        icon: "size-10 max-md:min-w-11 text-sm",
-        "icon-sm": "size-8 max-md:min-w-11 text-sm",
+        icon: "size-10 max-md:min-w-11 pointer-coarse:min-w-11 text-sm",
+        "icon-sm": "size-8 max-md:min-w-11 pointer-coarse:min-w-11 text-sm",
       },
     },
     defaultVariants: {

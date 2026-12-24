@@ -22,7 +22,7 @@ export function SaringSegmen<T extends string | boolean>({ label, opsi, nilai, o
             aria-pressed={aktif}
             onClick={() => onUbah(pilihan.nilai)}
             className={cn(
-              "inline-flex min-h-10 max-md:min-h-11 items-center gap-1.5 rounded-full px-4 font-heading text-sm font-bold transition-colors duration-150",
+              "inline-flex min-h-10 max-md:min-h-11 pointer-coarse:min-h-11 items-center gap-1.5 rounded-full px-4 font-heading text-sm font-bold transition-colors duration-150",
               aktif ? "bg-primary text-primary-foreground" : "hover:bg-card",
             )}
           >

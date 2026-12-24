@@ -7,6 +7,17 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { formatNis } from "@/lib/format";
 import type { BarisNis } from "@/types/domain";
 
+function Hasil({ baris }: { baris: BarisNis }) {
+  if (baris.valid) return <StatusBadge nada="sukses">{baris.akun_wali ? "Siap, akun wali dibuat" : "Siap disimpan"}</StatusBadge>;
+  return (
+    <ul className="flex list-disc flex-col gap-0.5 pl-4 text-sm text-status-bahaya">
+      {baris.alasan.map((alasan) => (
+        <li key={alasan}>{alasan}</li>
+      ))}
+    </ul>
+  );
+}
+
 /** Hasil pemeriksaan file NIS per baris, dengan pola yang sama seperti pratinjau import murid. */
 export function TabelPratinjauNis({ baris, label }: { baris: BarisNis[]; label: string }) {
   const jumlahBermasalah = baris.filter((item) => !item.valid).length;
@@ -28,25 +39,24 @@ export function TabelPratinjauNis({ baris, label }: { baris: BarisNis[]; label: 
               <TableHead className="w-16">Baris</TableHead>
               <TableHead>Nama lengkap</TableHead>
               <TableHead>NIS</TableHead>
-              <TableHead>Hasil pemeriksaan</TableHead>
+              <TableHead className="max-md:hidden">Hasil pemeriksaan</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {tampil.map((item) => (
               <TableRow key={item.nomor} className={item.valid ? undefined : "bg-status-bahaya-soft/40"}>
                 <TableCell className="tabular-nums">{item.nomor}</TableCell>
-                <TableCell className="font-bold">{item.nama_lengkap ?? "-"}</TableCell>
-                <TableCell className="tabular-nums">{formatNis(item.nis)}</TableCell>
                 <TableCell>
-                  {item.valid ? (
-                    <StatusBadge nada="sukses">{item.akun_wali ? "Siap, akun wali dibuat" : "Siap disimpan"}</StatusBadge>
-                  ) : (
-                    <ul className="flex list-disc flex-col gap-0.5 pl-4 text-sm text-status-bahaya">
-                      {item.alasan.map((alasan) => (
-                        <li key={alasan}>{alasan}</li>
-                      ))}
-                    </ul>
-                  )}
+                  <div className="min-w-48">
+                    <p className="font-bold">{item.nama_lengkap ?? "-"}</p>
+                    <div className="mt-1 md:hidden">
+                      <Hasil baris={item} />
+                    </div>
+                  </div>
+                </TableCell>
+                <TableCell className="tabular-nums">{formatNis(item.nis)}</TableCell>
+                <TableCell className="max-md:hidden">
+                  <Hasil baris={item} />
                 </TableCell>
               </TableRow>
             ))}

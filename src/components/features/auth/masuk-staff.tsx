@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
 import { FormLoginStaff } from "@/components/features/auth/form-login-staff";
@@ -29,10 +30,16 @@ export function MasukStaff() {
     pesanGagal: (error) => error.errors?.credential?.[0] ?? error.message,
   });
   const pesan = caraTerakhir === "google" ? google.pesan : password.pesan;
+  // Diisi detail-guru sesudah Kepala Sekolah mengganti emailnya dan dikeluarkan.
+  const emailDiganti = useSearchParams().get("email") === "diganti";
 
   return (
     <div className="flex flex-col gap-6">
-      {pesan ? <KotakPesan nada="bahaya">{pesan}</KotakPesan> : null}
+      {pesan ? (
+        <KotakPesan nada="bahaya">{pesan}</KotakPesan>
+      ) : emailDiganti ? (
+        <KotakPesan nada="sukses">Email sudah diganti. Masuk lagi dengan email baru.</KotakPesan>
+      ) : null}
       <FormLoginStaff
         masuk={(nilai) => {
           setCaraTerakhir("password");

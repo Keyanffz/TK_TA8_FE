@@ -5,9 +5,11 @@ import { toast } from "sonner";
 
 import { pesanError } from "@/lib/api/errors";
 import { useBacaNotifikasi } from "@/lib/api/notifikasi";
+import { amankanTujuan } from "@/lib/auth/redirect";
 import { TAMPILAN_NOTIFIKASI } from "@/lib/constants/notifikasi";
 import { KELAS_NADA } from "@/lib/constants/status";
 import { formatRelatif } from "@/lib/format";
+import { bolehTinggalkanIsian } from "@/lib/use-peringatan-belum-disimpan";
 import { cn } from "@/lib/utils";
 import type { Notifikasi } from "@/types/domain";
 
@@ -25,11 +27,12 @@ export function ItemNotifikasi({ notifikasi, onBuka }: ItemNotifikasiProps) {
   const belumDibaca = notifikasi.dibaca_at === null;
 
   const buka = () => {
+    if (!bolehTinggalkanIsian()) return;
     onBuka?.();
     if (belumDibaca) {
       baca.mutate(notifikasi.id, { onError: (error) => toast.error(pesanError(error)) });
     }
-    router.push(notifikasi.url);
+    router.push(amankanTujuan(notifikasi.url));
   };
 
   return (
