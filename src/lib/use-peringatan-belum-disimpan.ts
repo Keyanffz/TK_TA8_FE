@@ -41,6 +41,8 @@ export function usePeringatanBelumDisimpan(aktif: boolean) {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
       const tautan = event.target instanceof Element ? event.target.closest("a[href]") : null;
       if (!(tautan instanceof HTMLAnchorElement) || tautan.target === "_blank" || tautan.origin !== window.location.origin) return;
+      // "Lewati ke konten" dan jangkar lain di halaman yang sama tidak membuang apa pun.
+      if (tautan.getAttribute("href")?.startsWith("#")) return;
       if (!window.confirm(PESAN_BELUM_DISIMPAN)) {
         event.preventDefault();
         event.stopPropagation();
