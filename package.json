@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
+    "test": "node --test \"src/**/*.test.ts\"",
     "gen:api": "node --env-file-if-exists=.env.local scripts/gen-api.mjs",
     "check:slop": "bash scripts/check-slop.sh"
   },

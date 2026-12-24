@@ -1,6 +1,7 @@
 export const queryKeys = {
   me: ["me"] as const,
   dashboard: (muridId: number | null) => ["dashboard", muridId] as const,
+  dashboardSemua: ["dashboard"] as const,
   anakWali: ["wali", "anak"] as const,
   pendaftaranSaya: ["pendaftaran", "saya"] as const,
   pendaftaran: {

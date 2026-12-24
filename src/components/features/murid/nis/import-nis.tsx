@@ -4,7 +4,7 @@ import { Download, FileSpreadsheet } from "lucide-react";
 import { useState } from "react";
 
 import { TabelPratinjauNis } from "@/components/features/murid/nis/tabel-pratinjau-nis";
-import { PenandaLangkah } from "@/components/features/ppdb/penanda-langkah";
+import { PenandaLangkah } from "@/components/shared/penanda-langkah";
 import { KotakPesan } from "@/components/shared/kotak-pesan";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";

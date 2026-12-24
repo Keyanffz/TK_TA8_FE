@@ -5,7 +5,7 @@ import { useState } from "react";
 
 import { HasilImport } from "@/components/features/murid/import/hasil-import";
 import { TabelPratinjau } from "@/components/features/murid/import/tabel-pratinjau";
-import { PenandaLangkah } from "@/components/features/ppdb/penanda-langkah";
+import { PenandaLangkah } from "@/components/shared/penanda-langkah";
 import { KolomPilih, KolomTeks } from "@/components/shared/kolom-teks";
 import { KotakPesan } from "@/components/shared/kotak-pesan";
 import { Button } from "@/components/ui/button";

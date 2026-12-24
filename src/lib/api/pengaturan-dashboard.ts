@@ -133,7 +133,7 @@ export function useSimpanPengaturan(grup: GrupPengaturan) {
       const tag = TAG_GRUP[grup];
       return Promise.all([
         queryClient.invalidateQueries({ queryKey: queryKeys.pengaturan(grup) }),
-        queryClient.invalidateQueries({ queryKey: ["dashboard"] }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.dashboardSemua }),
         grup === "ppdb" ? queryClient.invalidateQueries({ queryKey: queryKeys.pendaftaran.status }) : null,
         grup === "absensi" ? queryClient.invalidateQueries({ queryKey: queryKeys.absensi.semua }) : null,
         tag ? segarkanWebsite([tag]) : null,

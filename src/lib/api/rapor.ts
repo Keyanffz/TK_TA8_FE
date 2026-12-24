@@ -68,7 +68,7 @@ function useSegarkanRapor() {
   return () =>
     Promise.all([
       queryClient.invalidateQueries({ queryKey: queryKeys.rapor.semua }),
-      queryClient.invalidateQueries({ queryKey: ["dashboard"] }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.dashboardSemua }),
     ]);
 }
 

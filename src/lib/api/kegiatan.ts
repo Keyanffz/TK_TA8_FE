@@ -45,7 +45,7 @@ function useSegarkanKegiatan() {
   return () =>
     Promise.all([
       queryClient.invalidateQueries({ queryKey: queryKeys.kegiatan.semua }),
-      queryClient.invalidateQueries({ queryKey: ["dashboard"] }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.dashboardSemua }),
     ]);
 }
 

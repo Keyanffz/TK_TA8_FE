@@ -59,6 +59,7 @@ Website publik dan dashboard sistem informasi TK Tarbiyatul Athfal 8 (TK Muslima
 | Audit FE 2026-12-24, Fase 3: keamanan (T4, T5, R2, S5, R7, S3, S4) | Selesai; lint, typecheck, build, `check:slop`, uji lokal; belum di-deploy; HSTS masih perlu dipasang di Nginx |
 | Audit FE 2026-12-24, Fase 4: sesi habis dan wali kedua (T7, T6) | Selesai; lint, typecheck, build, `check:slop`, uji browser; belum di-deploy |
 | Audit FE 2026-12-24, Fase 5: tampilan dan aksesibilitas (S9, S10, R1, R8-R11, A7, A8) | Selesai; lint, typecheck, build, `check:slop`, ukur di browser 375 px dan cek 1280 px; belum di-deploy |
+| Audit FE 2026-12-24, Fase 6: kerapian (S7, R3, R4, R6) | Selesai; tes unit, lint, typecheck, build, `check:slop`; CI GitHub Actions baru; belum di-deploy |
 
 Mode mock tidak dipakai: `api.json` final dari backend sudah tersedia sejak Fase 1, jadi semua request memakai backend asli dan tipe hasil generate. Tidak ada endpoint mock.
 
@@ -102,6 +103,8 @@ npm run gen:api    # generate src/types/api.d.ts dari api.json backend
 npm run dev        # http://localhost:3000
 ```
 
+CI (`.github/workflows/ci.yml`) menjalankan lint, typecheck, test, `check:slop`, dan build pada setiap pull request dan push ke `main`.
+
 Untuk instalasi bersih dengan versi persis dari `package-lock.json` (misalnya di server deploy atau CI), pakai `npm ci`.
 
 Setelah mengubah dependensi, rapikan `package-lock.json` dengan npm yang dipakai image Docker. npm lokal 11.6 membuang entri `@emnapi/*` yang diwajibkan npm 11.21 di `node:24-bookworm-slim`, sehingga `npm ci` saat build image gagal.
@@ -117,6 +120,7 @@ Perintah lain:
 | `npm run build` / `npm start` | build dan jalankan mode produksi |
 | `npm run lint` | `eslint .` (Next 16 tidak punya `next lint` lagi) |
 | `npm run typecheck` | `next typegen && tsc --noEmit`; `next typegen` membuat tipe route (`LayoutProps`, `RouteContext`) tanpa build |
+| `npm test` | `node --test` untuk `src/**/*.test.ts`, tanpa dependensi tambahan |
 | `npm run gen:api` | `node --env-file-if-exists=.env.local scripts/gen-api.mjs`, membaca `API_SPEC_PATH` |
 | `npm run check:slop` | `scripts/check-slop.sh`, pemeriksaan Bagian C6 |
 
@@ -847,16 +851,33 @@ Usulan di luar desain saat ini, belum dibuat karena ditunda pemilik repo:
 
 ## Deploy
 
-Tempat deploy belum ditentukan. Syarat yang sudah pasti:
+Production berjalan dengan Docker sejak 2026-12-05 di VPS, di belakang Nginx dengan TLS dari certbot. Image dibangun dari `Dockerfile` repo ini dan dijalankan sebagai service `fe` di `deploy/compose.yaml` repo backend (jaringan host, hanya mendengar `127.0.0.1:3000`). `BE_API_URL` dan `NEXT_PUBLIC_GOOGLE_CLIENT_ID` dibaca saat build.
 
-1. **Reverse proxy di depan Next.js wajib**, dan harus menambahkan IP klien ke `X-Forwarded-For` (nginx: `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`). Next.js hanya mengisi header ini dari IP socket kalau request belum membawanya. Tanpa reverse proxy, pengunjung bisa mengirim `X-Forwarded-For` palsu yang lalu diteruskan ke backend, dan rate limit per IP bisa diakali. Laravel memakai IP paling kanan yang bukan proxy tepercaya, yaitu IP yang ditambahkan reverse proxy.
+Memperbarui FE di server:
+
+```bash
+git -C <folder FE> pull
+cd <folder deploy di repo BE>
+docker compose up -d --build fe
+```
+
+Syarat yang harus tetap dipenuhi:
+
+1. **Reverse proxy di depan Next.js wajib**, dan harus mengisi `X-Forwarded-For` dengan IP klien (vhost production: `proxy_set_header X-Forwarded-For $remote_addr;`) serta meneruskan `Host` asli, karena cek asal request memakai `Host`. Next.js hanya mengisi header ini dari IP socket kalau request belum membawanya. Tanpa reverse proxy, pengunjung bisa mengirim `X-Forwarded-For` palsu yang lalu diteruskan ke backend, dan rate limit per IP bisa diakali. Laravel memakai IP paling kanan yang bukan proxy tepercaya, yaitu IP yang ditambahkan reverse proxy.
 2. **`TRUSTED_PROXIES` di backend** wajib berisi IP server FE (Next.js), ditambah reverse proxy di depan backend kalau ada. Tanpa itu semua pengunjung dihitung sebagai satu IP (IP server FE).
 3. **`BE_API_URL`** harus alamat backend yang bisa dibuka browser (bukan hostname jaringan internal), karena host signed URL file private diambil dari request yang diterima backend.
-4. HTTPS di produksi: cookie sesi memakai flag `Secure` saat `NODE_ENV=production`. Absensi juga butuh HTTPS, karena browser hanya membuka kamera dan lokasi di secure context (https atau `localhost`).
+4. HTTPS di produksi: cookie sesi memakai flag `Secure` saat `NODE_ENV=production`, dan HSTS dipasang di reverse proxy. Absensi juga butuh HTTPS, karena browser hanya membuka kamera dan lokasi di secure context (https atau `localhost`).
 5. Batas body di reverse proxy minimal 55 MB (unggahan kegiatan 10 foto × 5 MB). PHP backend: `post_max_size` minimal `55M`, dan `upload_max_filesize` disamakan dengan `post_max_size` (misalnya `55M`). Batas 5 MB per file dijaga validasi backend. Kalau `upload_max_filesize` lebih kecil (misalnya tepat `5M`, atau `2M` bawaan), file di atasnya ditolak PHP lebih dulu dengan pesan dari batas `php.ini`, misalnya "Maaf, lampiran gagal diunggah karena ukurannya lebih dari 5 MB. Pilih file yang lebih kecil.", bukan "Ukuran lampiran maksimal 5 MB." dari aplikasi (temuan sesi backend `be/lampiran-pengumuman`; pesannya diperjelas di backend PR #19).
 6. **Masuk dengan Google**: `NEXT_PUBLIC_GOOGLE_CLIENT_ID` diisi sebelum `npm run build`, dan origin FE produksi (misalnya `https://tkta8.sch.id`) didaftarkan di Authorized JavaScript origins Client ID itu di Google Cloud Console. Backend memakai Client ID yang sama di `GOOGLE_CLIENT_ID`.
 
 ## Changelog
+
+### Audit 2026-12-24 Fase 6: tes, CI, dan kerapian (branch `fe/audit-001`)
+
+- S7: `npm test` menjalankan `node --test` bawaan Node 24 untuk `auth/redirect`, `tanggal`, dan `api/multipart` (8 tes). Impor berakhiran `.ts` butuh `allowImportingTsExtensions` di `tsconfig.json`. Workflow `.github/workflows/ci.yml` menjalankan lint, typecheck, test, `check:slop`, dan build.
+- R3: `penanda-langkah.tsx` pindah ke `components/shared/`, supaya `formulir-murid` dan `ppdb` tidak saling impor.
+- R4: key `["dashboard"]` yang ditulis manual di 12 tempat diganti `queryKeys.dashboardSemua`.
+- R6: bagian Deploy di `README.md` dan `dokumentasi.md` menulis production yang berjalan di Docker.
 
 ### Audit 2026-12-24 Fase 5: tampilan dan aksesibilitas (branch `fe/audit-001`)
 
