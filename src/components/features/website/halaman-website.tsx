@@ -22,9 +22,9 @@ const LABEL_TAB: Record<Tab, string> = { profil: "Profil Sekolah", hero: "Pembuk
 
 /** Tab landing memakai satu query `landing`; tiap tab dirender ulang dari data terbaru saat dibuka. */
 function TabLanding({ children }: { children: (data: ReturnType<typeof skemaLanding.parse>) => ReactNode }) {
-  const { data, isPending, isError, error, refetch } = usePengaturan("landing", (mentah) => skemaLanding.parse(mentah));
+  const { data, isPending, isLoadingError, error, refetch } = usePengaturan("landing", (mentah) => skemaLanding.parse(mentah));
   if (isPending) return <Skeleton className="h-96 rounded-xl" />;
-  if (isError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
+  if (isLoadingError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
   return children(data);
 }
 

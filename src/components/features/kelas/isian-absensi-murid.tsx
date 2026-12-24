@@ -1,5 +1,6 @@
 "use client";
 
+import { RadioGroup as RadioGroupPrimitive } from "radix-ui";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -9,11 +10,13 @@ import { GalatMuat } from "@/components/shared/galat-muat";
 import { KotakPesan } from "@/components/shared/kotak-pesan";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { RadioGroup } from "@/components/ui/radio-group";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAbsensiMuridHarian, useSimpanAbsensiMurid, type BarisAbsensiMurid } from "@/lib/api/absensi-murid";
 import { pesanError } from "@/lib/api/errors";
 import { LABEL_STATUS_ABSENSI_MURID } from "@/lib/constants/label";
 import { formatHariTanggal, formatNis } from "@/lib/format";
+import { usePeringatanBelumDisimpan } from "@/lib/use-peringatan-belum-disimpan";
 import { cn } from "@/lib/utils";
 import type { StatusAbsensiMurid } from "@/types/domain";
 
@@ -23,24 +26,29 @@ type DataHarian = NonNullable<ReturnType<typeof useAbsensiMuridHarian>["data"]>;
 
 function PilihStatus({ nama, nilai, onUbah, nonaktif }: { nama: string; nilai: StatusAbsensiMurid; onUbah: (status: StatusAbsensiMurid) => void; nonaktif: boolean }) {
   return (
-    <div role="radiogroup" aria-label={`Status ${nama}`} className="grid grid-cols-4 gap-1">
+    <RadioGroup
+      aria-label={`Status ${nama}`}
+      value={nilai}
+      onValueChange={(pilihan) => {
+        const cocok = STATUS.find((status) => status === pilihan);
+        if (cocok) onUbah(cocok);
+      }}
+      disabled={nonaktif}
+      className="grid-cols-4 gap-1"
+    >
       {STATUS.map((status) => (
-        <button
+        <RadioGroupPrimitive.Item
           key={status}
-          type="button"
-          role="radio"
-          aria-checked={nilai === status}
-          disabled={nonaktif}
-          onClick={() => onUbah(status)}
+          value={status}
           className={cn(
-            "min-h-11 rounded-md border px-2 text-sm font-bold transition-colors disabled:opacity-60",
+            "min-h-11 rounded-md border px-2 text-sm font-bold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-60",
             nilai === status ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:bg-muted",
           )}
         >
           {LABEL_STATUS_ABSENSI_MURID[status]}
-        </button>
+        </RadioGroupPrimitive.Item>
       ))}
-    </div>
+    </RadioGroup>
   );
 }
 
@@ -51,6 +59,11 @@ function FormHarian({ kelasId, data }: { kelasId: number; data: DataHarian }) {
   );
   const simpan = useSimpanAbsensiMurid(kelasId);
   const sudahDicatat = data.murid.some(({ status }) => status !== null);
+  const berubah = data.murid.some(({ murid, status, keterangan }) => {
+    const baris = isian.find(({ murid_id }) => murid_id === murid.id);
+    return !!baris && (baris.status !== (status ?? "hadir") || (baris.status !== "hadir" && (baris.keterangan ?? "") !== (keterangan ?? "")));
+  });
+  usePeringatanBelumDisimpan(berubah);
   const ubah = (muridId: number, perubahan: Partial<BarisAbsensiMurid>) =>
     setIsian((sebelum) => sebelum.map((baris) => (baris.murid_id === muridId ? { ...baris, ...perubahan } : baris)));
 
@@ -110,7 +123,7 @@ function FormHarian({ kelasId, data }: { kelasId: number; data: DataHarian }) {
 /** Absensi harian murid satu kelas: pilih tanggal, isi status tiap murid, simpan sekaligus. */
 export function IsianAbsensiMurid({ kelasId }: { kelasId: number }) {
   const { tanggal, hariIni, setTanggal } = useTanggalDipilih();
-  const { data, isPending, isError, error, refetch, isPlaceholderData, dataUpdatedAt } = useAbsensiMuridHarian(kelasId, tanggal);
+  const { data, isPending, isLoadingError, error, refetch, isPlaceholderData } = useAbsensiMuridHarian(kelasId, tanggal);
 
   return (
     <div className="flex flex-col gap-4">
@@ -122,13 +135,18 @@ export function IsianAbsensiMurid({ kelasId }: { kelasId: number }) {
       </div>
       {isPending || isPlaceholderData ? (
         <Skeleton className="h-64 rounded-xl" />
-      ) : isError ? (
+      ) : isLoadingError ? (
         <GalatMuat error={error} onCobaLagi={() => void refetch()} />
       ) : data.murid.length === 0 ? (
         <EmptyState judul="Belum ada murid di kelas ini." />
       ) : (
-        // Isian dimulai ulang setiap data tanggal itu dimuat ulang, termasuk setelah disimpan.
-        <FormHarian key={`${data.tanggal}-${dataUpdatedAt}`} kelasId={kelasId} data={data} />
+        // Isian dimulai ulang hanya kalau catatan di server berubah (setelah disimpan atau dicatat guru lain).
+        // Muat ulang dengan isi yang sama tidak menghapus isian yang belum disimpan.
+        <FormHarian
+          key={JSON.stringify([data.tanggal, data.murid.map(({ murid, status, keterangan }) => [murid.id, status, keterangan])])}
+          kelasId={kelasId}
+          data={data}
+        />
       )}
     </div>
   );

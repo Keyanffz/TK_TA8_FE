@@ -16,11 +16,11 @@ import { useDetailMurid } from "@/lib/api/murid";
 
 /** Data formulir anak untuk wali murid (`GET /murid/{id}`), dengan aksi Lengkapi Data untuk isian yang masih kosong. */
 export function DataAnak({ id }: { id: number }) {
-  const { data: murid, isPending, isError, error, refetch } = useDetailMurid(id);
+  const { data: murid, isPending, isLoadingError, error, refetch } = useDetailMurid(id);
   const [melengkapi, setMelengkapi] = useState(false);
 
   if (isPending) return <Skeleton aria-label="Memuat data anak" className="h-96 rounded-xl" />;
-  if (isError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
+  if (isLoadingError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} judulUtama />;
 
   return (
     <div className="flex flex-col gap-6">
@@ -48,6 +48,7 @@ export function DataAnak({ id }: { id: number }) {
       ) : (
         <>
           <DataKurang field={murid.data_kurang} />
+          <h2 className="sr-only">Formulir data anak</h2>
           <RingkasanFormulir isian={isianDariData(murid)} tampilkanNik={"nik" in murid} />
           <BerkasFisik berkas={murid.berkas} ubah={null} keterangan="Kartu Keluarga dan akta kelahiran diserahkan langsung ke sekolah dan dicentang oleh sekolah." />
         </>

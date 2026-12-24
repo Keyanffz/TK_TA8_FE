@@ -63,10 +63,10 @@ function HariSekolahMingguan({ kelasId, awal, bisaDiatur }: { kelasId: number; a
  * Guru pendamping hanya melihat.
  */
 export function HariSekolahKelas({ kelasId }: { kelasId: number }) {
-  const { data, isPending, isError, error, refetch } = useHariSekolahKelas(kelasId);
+  const { data, isPending, isLoadingError, error, refetch } = useHariSekolahKelas(kelasId);
 
   if (isPending) return <Skeleton className="h-64 rounded-xl" />;
-  if (isError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
+  if (isLoadingError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
 
   return (
     <div className="flex flex-col gap-4">

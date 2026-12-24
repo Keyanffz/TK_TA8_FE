@@ -18,12 +18,12 @@ import { periodeRapor } from "@/lib/rapor";
 
 export function DetailRapor({ id }: { id: number }) {
   const { user, isSuperAdmin } = useSession();
-  const { data: rapor, isPending, isError, error, refetch } = useDetailRapor(id);
+  const { data: rapor, isPending, isLoadingError, error, refetch } = useDetailRapor(id);
   const elemen = useElemenPenilaian();
   const [adaPerubahan, setAdaPerubahan] = useState(false);
 
   if (isPending) return <Skeleton aria-label="Memuat rapor" className="h-96 rounded-xl" />;
-  if (isError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
+  if (isLoadingError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} judulUtama />;
 
   const pembuat = user?.guru?.id !== undefined && user.guru.id === rapor.pembuat.id;
   const bolehIsi = (pembuat && (rapor.status === "draft" || rapor.status === "revisi")) || (isSuperAdmin && rapor.status === "diajukan");

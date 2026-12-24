@@ -48,7 +48,7 @@ export function PenandaLangkah({ judul, aktif, label = "Langkah pendaftaran", on
           return (
             <li key={nama} aria-current={sekarang ? "step" : undefined} className="flex flex-1 items-center gap-2">
               {onPilih ? (
-                <button type="button" onClick={() => onPilih(indeks)} className="flex min-h-11 items-center gap-2 rounded-md hover:underline">
+                <button type="button" onClick={() => onPilih(indeks)} className="flex min-h-11 items-center gap-2 rounded-md hover:underline max-md:min-w-11 max-md:justify-center">
                   {isi}
                 </button>
               ) : (

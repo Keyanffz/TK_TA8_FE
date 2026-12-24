@@ -35,6 +35,7 @@ Variabel `.env.local`:
 | `npm run build` / `npm start` | build dan jalankan mode produksi |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | `next typegen && tsc --noEmit` |
+| `npm test` | tes unit `node --test` (`src/**/*.test.ts`) |
 | `npm run gen:api` | generate `src/types/api.d.ts` dari `API_SPEC_PATH` (file hasil generate di-commit, tidak diedit manual) |
 | `npm run check:slop` | pemeriksaan Bagian C6: emoji, sisa debug, placeholder, pembungkam checker, kata terlarang |
 
@@ -76,11 +77,11 @@ Build tidak membutuhkan backend. Kalau backend tidak bisa dihubungi saat `npm ru
 
 ## Deploy
 
-Tempat deploy belum ditentukan. Syarat yang sudah pasti (rinciannya di bagian "Deploy" `dokumentasi.md`):
+Production memakai Docker: image dari `Dockerfile` repo ini dijalankan sebagai service `fe` di `deploy/compose.yaml` repo backend, di belakang Nginx dengan TLS. Cara memperbarui ada di bagian "Deploy" `dokumentasi.md`. Syarat yang harus tetap dipenuhi:
 
-1. Reverse proxy di depan Next.js yang menambahkan IP klien ke `X-Forwarded-For` (nginx: `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`), supaya rate limit backend per IP tidak bisa diakali.
+1. Reverse proxy di depan Next.js yang mengisi `X-Forwarded-For` dengan IP klien (nginx: `proxy_set_header X-Forwarded-For $remote_addr;`), supaya rate limit backend per IP tidak bisa diakali, dan meneruskan `Host` asli (`proxy_set_header Host $host;`), karena cek asal request memakai `Host`.
 2. `TRUSTED_PROXIES` di backend berisi IP server Next.js, ditambah reverse proxy di depan backend kalau ada.
 3. `BE_API_URL` berisi alamat backend yang bisa dibuka browser, bukan hostname jaringan internal.
-4. HTTPS dan `NODE_ENV=production`: cookie sesi `tk_token` (httpOnly) memakai flag `Secure`. Absensi juga butuh HTTPS, karena browser hanya membuka kamera dan lokasi di alamat https (atau `localhost`).
+4. HTTPS (HSTS dipasang di reverse proxy) dan `NODE_ENV=production`: cookie sesi `tk_token` (httpOnly) memakai flag `Secure`. Absensi juga butuh HTTPS, karena browser hanya membuka kamera dan lokasi di alamat https (atau `localhost`).
 5. Batas unggahan: satu kegiatan bisa mengunggah 10 foto × 5 MB. Batas body reverse proxy minimal 55 MB (nginx `client_max_body_size 55M;`), PHP backend `post_max_size` minimal `55M`, dan `upload_max_filesize` disamakan dengan `post_max_size` (misalnya `55M`). Batas 5 MB per file dijaga validasi backend; kalau `upload_max_filesize` lebih kecil, file di atasnya ditolak PHP lebih dulu dengan pesan dari batas `php.ini` ("Maaf, lampiran gagal diunggah karena ukurannya lebih dari 2 MB. ..." untuk `php.ini` bawaan), bukan pesan batas 5 MB dari aplikasi.
 6. Masuk dengan Google: `NEXT_PUBLIC_GOOGLE_CLIENT_ID` diisi sebelum `npm run build`, dan origin FE produksi didaftarkan di Authorized JavaScript origins Client ID itu di Google Cloud Console. Backend memakai Client ID yang sama di `GOOGLE_CLIENT_ID`.

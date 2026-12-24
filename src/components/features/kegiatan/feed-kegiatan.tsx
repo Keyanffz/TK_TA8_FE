@@ -30,7 +30,7 @@ type DaftarProps = {
 };
 
 function Daftar({ kelasId, search, halaman, onUbahHalaman, kosong, tampilkanKelas, beranda }: DaftarProps) {
-  const { data, isPending, isError, error, refetch, isPlaceholderData } = useDaftarKegiatan({ halaman, kelasId, search });
+  const { data, isPending, isLoadingError, error, refetch, isPlaceholderData } = useDaftarKegiatan({ halaman, kelasId, search });
 
   if (isPending) {
     return (
@@ -41,7 +41,7 @@ function Daftar({ kelasId, search, halaman, onUbahHalaman, kosong, tampilkanKela
       </div>
     );
   }
-  if (isError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
+  if (isLoadingError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
   if (data.data.length === 0) return kosong;
 
   return (
@@ -66,7 +66,7 @@ export function FeedKegiatanWali() {
 
   if (!anakAktif) return <EmptyState judul="Belum ada anak yang tertaut." deskripsi="Tambahkan anak dari menu Anak Saya." />;
   if (anak.isPending) return <Skeleton aria-label="Memuat kegiatan" className="h-80 rounded-lg" />;
-  if (anak.isError) return <GalatMuat error={anak.error} onCobaLagi={() => void anak.refetch()} />;
+  if (anak.isLoadingError) return <GalatMuat error={anak.error} onCobaLagi={() => void anak.refetch()} />;
 
   const kelas = anak.data.find((item) => item.id === anakAktif.id)?.kelas ?? null;
   return (

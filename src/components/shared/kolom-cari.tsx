@@ -8,10 +8,10 @@ import { cn } from "@/lib/utils";
 
 const JEDA_KETIK_MS = 350;
 
-type KolomCariProps = { nilai: string; onUbah: (nilai: string) => void; label: string; placeholder: string; className?: string };
+type KolomCariProps = { nilai: string; onUbah: (nilai: string) => void; label: string; placeholder: string; className?: string; autoFocus?: boolean };
 
 /** Kotak cari untuk filter daftar; permintaan dikirim setelah pengguna berhenti mengetik sebentar. */
-export function KolomCari({ nilai, onUbah, label, placeholder, className }: KolomCariProps) {
+export function KolomCari({ nilai, onUbah, label, placeholder, className, autoFocus }: KolomCariProps) {
   const [ketikan, setKetikan] = useState(nilai);
 
   useEffect(() => {
@@ -30,6 +30,7 @@ export function KolomCari({ nilai, onUbah, label, placeholder, className }: Kolo
         value={ketikan}
         onChange={(event) => setKetikan(event.target.value)}
         className="pl-9"
+        autoFocus={autoFocus}
       />
     </div>
   );

@@ -47,7 +47,7 @@ export default async function AuthLayout({ children }: LayoutProps<"/">) {
             Tagihan, kegiatan kelas, dan pengumuman sekolah dalam satu tempat.
           </p>
         </div>
-        <p className="text-sm text-primary-foreground/90">{NAUNGAN_SEKOLAH}</p>
+        <p className="text-sm text-primary-foreground">{NAUNGAN_SEKOLAH}</p>
       </aside>
 
       <div className="flex flex-col">

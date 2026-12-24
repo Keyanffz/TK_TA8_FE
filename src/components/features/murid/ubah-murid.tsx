@@ -14,11 +14,11 @@ import { useDetailMurid, useUbahMurid } from "@/lib/api/murid";
 /** `keKonfirmasi`: dibuka dari tambah murid yang datanya belum lengkap, langsung di langkah Konfirmasi. */
 export function UbahMurid({ id, keKonfirmasi }: { id: number; keKonfirmasi: boolean }) {
   const router = useRouter();
-  const { data: murid, isPending, isError, error, refetch } = useDetailMurid(id);
+  const { data: murid, isPending, isLoadingError, error, refetch } = useDetailMurid(id);
   const ubah = useUbahMurid(id);
 
   if (isPending) return <Skeleton aria-label="Memuat data murid" className="h-96 rounded-xl" />;
-  if (isError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
+  if (isLoadingError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
 
   return (
     <FormMurid

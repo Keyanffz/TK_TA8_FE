@@ -46,7 +46,7 @@ export function KerangkaTanpaMenu({ namaSekolah, logoUrl, judul, keterangan, lan
               </p>
             ) : null}
             <h1 className="gerak-masuk-naik text-xl leading-tight font-extrabold">{judul}</h1>
-            <p className="mt-1 text-primary-foreground/95">{keterangan}</p>
+            <p className="mt-1 text-primary-foreground">{keterangan}</p>
           </div>
           <span className="gerak-masuk mb-2 hidden shrink-0 rounded-full bg-highlight p-3 sm:block">
             <IlustrasiWali className="w-24" />

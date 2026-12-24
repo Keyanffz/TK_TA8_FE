@@ -47,13 +47,13 @@ type DetailMuridProps = {
 
 export function DetailMurid({ id, bisaKelola, bisaKelolaWali, bisaIsiNis, tagihan }: DetailMuridProps) {
   const router = useRouter();
-  const { data: murid, isPending, isError, error, refetch } = useDetailMurid(id);
+  const { data: murid, isPending, isLoadingError, error, refetch } = useDetailMurid(id);
   const hapus = useHapusMurid();
   const ubahStatus = useUbahStatusMurid(id);
   const berkas = useBerkasMurid(id);
 
   if (isPending) return <Skeleton aria-label="Memuat data murid" className="h-96 rounded-xl" />;
-  if (isError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
+  if (isLoadingError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} judulUtama />;
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:items-start">

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { toast } from "sonner";
 
+import { DialogTautkanWali } from "@/components/features/murid/dialog-tautkan-wali";
 import { DialogKonfirmasi } from "@/components/shared/dialog-konfirmasi";
 import { EmptyState } from "@/components/shared/empty-state";
 import { StatusBadge } from "@/components/shared/status-badge";
@@ -35,7 +36,7 @@ function AksiWali({ murid, wali }: { murid: MuridDetail; wali: Wali }) {
             },
           );
         }}
-        className="h-10 rounded-md border border-input bg-card px-2 text-sm"
+        className="h-11 rounded-md border border-input bg-card px-2 text-sm md:h-10"
       >
         {HUBUNGAN.map((nilai) => (
           <option key={nilai} value={nilai}>
@@ -78,62 +79,65 @@ function AksiWali({ murid, wali }: { murid: MuridDetail; wali: Wali }) {
   );
 }
 
-/** Wali yang tertaut ke murid. Kepala Sekolah bisa mengubah hubungan, kontak utama, dan melepas tautan. */
+/** Wali yang tertaut ke murid. Kepala Sekolah bisa menautkan, mengubah hubungan dan kontak utama, dan melepas tautan. */
 export function WaliTertaut({ murid, bisaKelola }: { murid: MuridDetail; bisaKelola: boolean }) {
-  if (murid.wali.length === 0) {
-    return (
-      <EmptyState
-        ringkas
-        judul="Belum ada wali yang tertaut."
-        deskripsi={
-          murid.nis === null
-            ? "Akun wali dibuat setelah Kepala Sekolah mengisi NIS murid ini."
-            : "Wali bisa menambahkan anak ini dari akunnya dengan NIS dan tanggal lahir."
-        }
-      />
-    );
-  }
-
   return (
-    <ul className="flex flex-col gap-3">
-      {murid.wali.map((wali) => (
-        <li key={wali.id} className="rounded-xl border border-border bg-card p-4 shadow-sm">
-          <div className="flex flex-wrap items-start justify-between gap-2">
-            <div className="min-w-0">
-              {bisaKelola ? (
-                <Link href={`/mudarris/wali-murid/${wali.id}`} className="font-bold hover:underline">
-                  {wali.nama}
-                </Link>
-              ) : (
-                <p className="font-bold">{wali.nama}</p>
-              )}
-              <p className="text-sm text-muted-foreground">
-                {LABEL_HUBUNGAN[wali.hubungan]}
-                {wali.username ? (
-                  <>
-                    {" "}· username <span className="tabular-nums">{wali.username}</span>
-                  </>
-                ) : null}
+    <div className="flex flex-col items-start gap-3">
+      {murid.wali.length === 0 ? (
+        <EmptyState
+          ringkas
+          className="w-full"
+          judul="Belum ada wali yang tertaut."
+          deskripsi={
+            murid.nis === null
+              ? "Akun wali dibuat setelah Kepala Sekolah mengisi NIS murid ini."
+              : "Wali bisa menambahkan anak ini dari akunnya dengan NIS dan tanggal lahir."
+          }
+        />
+      ) : (
+        <ul className="flex w-full flex-col gap-3">
+          {murid.wali.map((wali) => (
+            <li key={wali.id} className="rounded-xl border border-border bg-card p-4 shadow-sm">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="min-w-0">
+                  {bisaKelola ? (
+                    <Link href={`/mudarris/wali-murid/${wali.id}`} className="max-md:inline-flex max-md:min-h-11 max-md:items-center font-bold hover:underline">
+                      {wali.nama}
+                    </Link>
+                  ) : (
+                    <p className="font-bold">{wali.nama}</p>
+                  )}
+                  <p className="text-sm text-muted-foreground">
+                    {LABEL_HUBUNGAN[wali.hubungan]}
+                    {wali.username ? (
+                      <>
+                        {" "}· username <span className="tabular-nums">{wali.username}</span>
+                      </>
+                    ) : null}
+                  </p>
+                </div>
+                {wali.is_kontak_utama ? <StatusBadge nada="sukses">Kontak utama</StatusBadge> : null}
+              </div>
+              <p className="mt-2 text-sm">
+                {wali.no_hp ? (
+                  <a href={`tel:${wali.no_hp}`} className="max-md:inline-flex max-md:min-h-11 max-md:items-center font-bold text-primary-strong tabular-nums hover:underline">
+                    {wali.no_hp}
+                  </a>
+                ) : (
+                  <span className="text-muted-foreground">Nomor HP belum diisi</span>
+                )}
               </p>
-            </div>
-            {wali.is_kontak_utama ? <StatusBadge nada="sukses">Kontak utama</StatusBadge> : null}
-          </div>
-          <p className="mt-2 text-sm">
-            {wali.no_hp ? (
-              <a href={`tel:${wali.no_hp}`} className="font-bold text-primary-strong tabular-nums hover:underline">
-                {wali.no_hp}
-              </a>
-            ) : (
-              <span className="text-muted-foreground">Nomor HP belum diisi</span>
-            )}
-          </p>
-          {bisaKelola ? (
-            <div className="mt-3">
-              <AksiWali murid={murid} wali={wali} />
-            </div>
-          ) : null}
-        </li>
-      ))}
-    </ul>
+              {bisaKelola ? (
+                <div className="mt-3">
+                  <AksiWali murid={murid} wali={wali} />
+                </div>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      )}
+      {/* Di luar daftar supaya dialog tidak ikut hilang saat wali pertama tertaut. */}
+      {bisaKelola ? <DialogTautkanWali murid={murid} /> : null}
+    </div>
   );
 }

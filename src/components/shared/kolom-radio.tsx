@@ -34,10 +34,10 @@ export function KolomRadio<T extends string>({ label, opsi, nilai, onUbah, error
         className={cn(adaKeterangan ? "grid gap-3 sm:grid-cols-2" : "flex flex-wrap gap-6", className)}
       >
         {opsi.map((item) => (
-          <Field key={item.nilai} orientation="horizontal" className={adaKeterangan ? "items-start" : "w-auto"}>
+          <Field key={item.nilai} orientation="horizontal" className={cn("relative min-h-11", adaKeterangan ? "items-start" : "w-auto")}>
             <RadioGroupItem value={item.nilai} id={`${id}-${item.nilai}`} className={adaKeterangan ? "mt-0.5" : undefined} />
             <div>
-              <FieldLabel htmlFor={`${id}-${item.nilai}`} className={adaKeterangan ? undefined : "font-normal"}>
+              <FieldLabel htmlFor={`${id}-${item.nilai}`} className={cn("cursor-pointer after:absolute after:inset-0", !adaKeterangan && "font-normal")}>
                 {item.label}
               </FieldLabel>
               {item.keterangan ? <FieldDescription>{item.keterangan}</FieldDescription> : null}

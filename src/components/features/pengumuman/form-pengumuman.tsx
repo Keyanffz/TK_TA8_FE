@@ -20,6 +20,7 @@ import { useSimpanPengumuman } from "@/lib/api/pengumuman";
 import { punyaIzin } from "@/lib/auth/role";
 import { useSession } from "@/lib/auth/use-session";
 import { teksDariHtml } from "@/lib/html";
+import { usePeringatanBelumDisimpan } from "@/lib/use-peringatan-belum-disimpan";
 import type { LampiranPengumuman, Pengumuman, TargetPengumuman } from "@/types/domain";
 
 const OPSI_SEMUA = [
@@ -77,7 +78,8 @@ export function FormPengumuman({ id, awal, sudahTerbit, lampiranTersimpan = null
   const bebasTarget = punyaIzin(useSession(), "pengumuman", "kelola");
   const simpan = useSimpanPengumuman(id);
   const form = useForm<NilaiPengumuman>({ resolver: zodResolver(skema), defaultValues: awal });
-  const { errors, isSubmitting } = form.formState;
+  const { errors, isSubmitting, isDirty } = form.formState;
+  usePeringatanBelumDisimpan(isDirty);
   const target = useWatch({ control: form.control, name: "target" });
   const hapusLampiran = useWatch({ control: form.control, name: "hapus_lampiran" });
 
@@ -96,6 +98,7 @@ export function FormPengumuman({ id, awal, sudahTerbit, lampiranTersimpan = null
           // File baru sudah menggantikan lampiran lama, jadi hapus_lampiran tidak dikirim bersamanya (backend menolak keduanya).
           ...(nilai.lampiran[0] ? { lampiran: nilai.lampiran[0] } : nilai.hapus_lampiran ? { hapus_lampiran: true } : {}),
         });
+        form.reset(nilai);
         toast.success(message);
         router.replace(`/mudarris/pengumuman/${data.id}`);
       } catch (error) {

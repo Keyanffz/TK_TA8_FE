@@ -48,7 +48,7 @@ function KartuStatus({ status }: { status: AbsensiHariIni }) {
   return (
     <section aria-labelledby="judul-status-absensi" className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
       <div className="bg-primary px-4 py-3 text-primary-foreground sm:px-5">
-        <p className="text-sm text-primary-foreground/90">Hari ini</p>
+        <p className="text-sm text-primary-foreground">Hari ini</p>
         <h2 id="judul-status-absensi" className="text-lg font-extrabold">
           {formatHariTanggal(status.tanggal)}
         </h2>
@@ -70,11 +70,11 @@ function RiwayatTerbaru({ hariIni }: { hariIni: string }) {
   const bulan = hariIni.slice(0, 7);
   const bulanIni = useRiwayatAbsensi(bulan, null);
   const hariBulanIni = kelompokkanPerHari(bulanIni.data ?? []).filter((hari) => hari.tanggal < hariIni);
-  const perluBulanLalu = bulanIni.isSuccess && hariBulanIni.length < JUMLAH_RIWAYAT_TERBARU;
+  const perluBulanLalu = bulanIni.data !== undefined && hariBulanIni.length < JUMLAH_RIWAYAT_TERBARU;
   const bulanLalu = useRiwayatAbsensi(geserBulan(bulan, -1), null, { aktif: perluBulanLalu });
 
   const memuat = bulanIni.isPending || (perluBulanLalu && bulanLalu.isPending);
-  const galat = bulanIni.error ?? (perluBulanLalu ? bulanLalu.error : null);
+  const galat = bulanIni.isLoadingError ? bulanIni.error : perluBulanLalu && bulanLalu.isLoadingError ? bulanLalu.error : null;
   const hari = [...hariBulanIni, ...(perluBulanLalu ? kelompokkanPerHari(bulanLalu.data ?? []) : [])].slice(0, JUMLAH_RIWAYAT_TERBARU);
 
   return (
@@ -90,7 +90,7 @@ function RiwayatTerbaru({ hariIni }: { hariIni: string }) {
         </div>
       ) : galat ? (
         <div className="p-4 sm:px-5">
-          <GalatMuat error={galat} onCobaLagi={() => void (bulanIni.isError ? bulanIni.refetch() : bulanLalu.refetch())} />
+          <GalatMuat error={galat} onCobaLagi={() => void (bulanIni.isLoadingError ? bulanIni.refetch() : bulanLalu.refetch())} />
         </div>
       ) : hari.length === 0 ? (
         <p className="px-4 py-3 text-sm text-muted-foreground sm:px-5">Belum ada absensi sebelum hari ini.</p>
@@ -127,12 +127,12 @@ function alurMasihBerlaku(mode: ModeAbsen, langkah: LangkahAbsen, status: Absens
 
 /** Halaman absen guru dan Kepala Sekolah (B4), dirancang untuk dipakai dari HP. */
 export function HalamanAbsensi({ kepalaSekolah, bisaLihatRekap }: { kepalaSekolah: boolean; bisaLihatRekap: boolean }) {
-  const { data, isPending, isError, error, refetch } = useAbsensiHariIni();
+  const { data, isPending, isLoadingError, error, refetch } = useAbsensiHariIni();
   const [alur, setAlur] = useState<ModeAbsen | null>(null);
   const [susulan, setSusulan] = useState<AksesAbsenSusulan | null>(null);
 
   if (isPending) return <Skeleton className="h-72 rounded-xl" />;
-  if (isError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
+  if (isLoadingError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
 
   const langkah = langkahAbsen(data, kepalaSekolah);
   // Kalau jamnya tutup saat alur masih terbuka, alur ditutup dan keterangan terbaru yang tampil.

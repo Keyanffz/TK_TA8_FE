@@ -24,7 +24,7 @@ export function JudulBagian({ id, judul, deskripsi, aksi, className, terang }: J
         </h2>
         <Sulur warnaBatang={terang ? "text-primary-foreground" : "text-primary"} />
         {deskripsi ? (
-          <p className={cn("mt-3 max-w-prose", terang ? "text-primary-foreground/90" : "text-muted-foreground")}>
+          <p className={cn("mt-3 max-w-prose", terang ? "text-primary-foreground" : "text-muted-foreground")}>
             {deskripsi}
           </p>
         ) : null}

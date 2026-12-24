@@ -13,13 +13,13 @@ import { useSession } from "@/lib/auth/use-session";
  * dicabut) dan 404 (data tidak ada atau bukan milik akun ini) tidak diberi tombol coba lagi karena hasilnya akan
  * sama; pesan 403 dari backend menyebut izin yang perlu diminta.
  */
-export function GalatMuat({ error, onCobaLagi, className }: { error: unknown; onCobaLagi: () => void; className?: string }) {
+export function GalatMuat({ error, onCobaLagi, className, judulUtama }: { error: unknown; onCobaLagi: () => void; className?: string; judulUtama?: boolean }) {
   const { beranda } = useSession();
 
   if (error instanceof ApiError && (error.code === "FORBIDDEN" || error.code === "NOT_FOUND")) {
     const tidakAda = error.code === "NOT_FOUND";
     return (
-      <KotakPesan nada="menunggu" judul={tidakAda ? "Data tidak ditemukan" : "Anda tidak punya akses ke data ini"} className={className}>
+      <KotakPesan nada="menunggu" judul={tidakAda ? "Data tidak ditemukan" : "Anda tidak punya akses ke data ini"} className={className} judulUtama={judulUtama}>
         <p>{tidakAda ? "Data ini tidak ada, sudah dihapus, atau bukan untuk akun Anda." : error.message}</p>
         <Button asChild variant="outline" size="sm" className="mt-3">
           <Link href={beranda}>
@@ -32,7 +32,7 @@ export function GalatMuat({ error, onCobaLagi, className }: { error: unknown; on
   }
 
   return (
-    <KotakPesan nada="bahaya" judul="Data belum bisa dimuat" className={className}>
+    <KotakPesan nada="bahaya" judul="Data belum bisa dimuat" className={className} judulUtama={judulUtama}>
       <p>{pesanError(error)}</p>
       <Button variant="outline" size="sm" className="mt-3" onClick={onCobaLagi}>
         <RotateCw aria-hidden="true" />

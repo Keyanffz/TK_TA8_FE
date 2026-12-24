@@ -51,7 +51,7 @@ export function TabelData<T>(props: TabelDataProps<T>) {
       </div>
     );
   }
-  if (galat || !data) return <GalatMuat error={galat} onCobaLagi={onCobaLagi} />;
+  if (!data) return <GalatMuat error={galat} onCobaLagi={onCobaLagi} />;
   if (data.data.length === 0) return kosong;
 
   return (

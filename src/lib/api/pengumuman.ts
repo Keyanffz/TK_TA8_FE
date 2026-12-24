@@ -44,7 +44,7 @@ function useSegarkanPengumuman() {
   return () =>
     Promise.all([
       queryClient.invalidateQueries({ queryKey: queryKeys.pengumuman.semua }),
-      queryClient.invalidateQueries({ queryKey: ["dashboard"] }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.dashboardSemua }),
       bebasTarget ? segarkanWebsite([TAG_PUBLIK.pengumuman]) : null,
     ]);
 }

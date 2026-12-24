@@ -17,6 +17,7 @@ const keFormDataPenuh: typeof keFormData = (body) => keFormData(body, { kirimKos
 export type BodyMurid = components["schemas"]["SimpanMuridRequest"];
 export type BodyUbahStatus = components["schemas"]["UbahStatusMuridRequest"];
 type BodyUbahStatusMassal = components["schemas"]["UbahStatusMassalRequest"];
+type BodyTautkanWali = components["schemas"]["TautkanWaliRequest"];
 export type FilterMurid = {
   search: string;
   halaman: number;
@@ -78,7 +79,7 @@ function useSegarkanMurid() {
       queryClient.invalidateQueries({ queryKey: queryKeys.murid.semua }),
       queryClient.invalidateQueries({ queryKey: queryKeys.kelas.semua }),
       queryClient.invalidateQueries({ queryKey: queryKeys.waliMurid.semua }),
-      queryClient.invalidateQueries({ queryKey: ["dashboard"] }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.dashboardSemua }),
     ]);
 }
 
@@ -139,6 +140,18 @@ export function useUbahStatusMassal() {
   return useMutation({
     mutationFn: (body: BodyUbahStatusMassal) => ambilData(api.POST("/murid/status-massal", { body })),
     onSuccess: segarkan,
+  });
+}
+
+export function useTautkanWali(muridId: number) {
+  const queryClient = useQueryClient();
+  const segarkan = useSegarkanMurid();
+  return useMutation({
+    mutationFn: (body: BodyTautkanWali) => ambilData(api.POST("/murid/{id}/wali", { params: { path: { id: muridId } }, body })),
+    onSuccess: async (hasil) => {
+      queryClient.setQueryData(queryKeys.murid.detail(muridId), hasil.data);
+      await segarkan();
+    },
   });
 }
 

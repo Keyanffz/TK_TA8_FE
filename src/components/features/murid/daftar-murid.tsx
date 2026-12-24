@@ -70,6 +70,8 @@ export function DaftarMurid({ bisaKelola }: { bisaKelola: boolean }) {
   const [kelengkapan, setKelengkapan] = useQueryState("lengkap", parseAsStringLiteral(KELENGKAPAN));
   const [halaman, setHalaman] = useQueryState("page", parseAsInteger.withDefault(1));
   const [dipilih, setDipilih] = useState<number[]>([]);
+  // KolomCari menyimpan ketikannya sendiri; dipasang ulang saat saringan dihapus supaya pencarian lama tidak kembali.
+  const [hapusKe, setHapusKe] = useState(0);
   const kelas = useDaftarKelas(null);
   const daftar = useDaftarMurid({ search: cari, halaman, kelasId, status, tingkat, dataLengkap: kelengkapan === null ? null : kelengkapan === "lengkap" });
   const massal = useUbahStatusMassal();
@@ -83,6 +85,16 @@ export function DaftarMurid({ bisaKelola }: { bisaKelola: boolean }) {
     ubah();
     setDipilih([]);
     void setHalaman(null);
+  };
+  const hapusSaringan = () => {
+    ubahFilter(() => {
+      void setCari(null);
+      void setKelasId(null);
+      void setStatus(null);
+      void setTingkat(null);
+      void setKelengkapan(null);
+    });
+    setHapusKe((ke) => ke + 1);
   };
   const centang = (id: number, aktif: boolean) => setDipilih(aktif ? [...dipilih, id] : dipilih.filter((nilai) => nilai !== id));
 
@@ -111,7 +123,7 @@ export function DaftarMurid({ bisaKelola }: { bisaKelola: boolean }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_auto_auto_auto_auto]">
-        <KolomCari nilai={cari} onUbah={(nilai) => ubahFilter(() => setCari(nilai || null))} label="Cari murid" placeholder="Cari nama atau NIS" />
+        <KolomCari key={hapusKe} autoFocus={hapusKe > 0} nilai={cari} onUbah={(nilai) => ubahFilter(() => setCari(nilai || null))} label="Cari murid" placeholder="Cari nama atau NIS" />
         <select aria-label="Saring kelas" className={KELAS_KONTROL_SARINGAN} value={kelasId ?? ""} onChange={(e) => ubahFilter(() => setKelasId(e.target.value ? Number(e.target.value) : null))}>
           <option value="">Semua kelas</option>
           {kelasTahunAktif.map((item) => (
@@ -194,17 +206,32 @@ export function DaftarMurid({ bisaKelola }: { bisaKelola: boolean }) {
           void setHalaman(nomor);
         }}
         kelasKolom={{ pilih: "w-10" }}
-        kosong={<EmptyState judul={adaFilter ? "Tidak ada murid yang cocok dengan saringan." : "Belum ada data murid."} />}
+        kosong={
+          adaFilter ? (
+            <EmptyState
+              judul="Tidak ada murid yang cocok dengan saringan."
+              aksi={
+                <Button variant="outline" onClick={hapusSaringan}>
+                  Hapus Saringan
+                </Button>
+              }
+            />
+          ) : (
+            <EmptyState judul="Belum ada data murid." />
+          )
+        }
         kartu={(murid) => (
           <div className="flex items-center gap-3 rounded-xl border border-border bg-card p-4 shadow-sm">
             {bisaKelola ? (
-              <input
-                type="checkbox"
-                aria-label={`Pilih ${murid.nama_lengkap}`}
-                className={KELAS_CENTANG}
-                checked={dipilih.includes(murid.id)}
-                onChange={(event) => centang(murid.id, event.target.checked)}
-              />
+              <label className="-m-3 flex size-11 shrink-0 cursor-pointer items-center justify-center">
+                <input
+                  type="checkbox"
+                  aria-label={`Pilih ${murid.nama_lengkap}`}
+                  className={KELAS_CENTANG}
+                  checked={dipilih.includes(murid.id)}
+                  onChange={(event) => centang(murid.id, event.target.checked)}
+                />
+              </label>
             ) : null}
             <div className="flex min-w-0 flex-1 flex-col gap-2">
               <Link href={`/mudarris/murid/${murid.id}`} className="flex min-w-0 items-center gap-3">

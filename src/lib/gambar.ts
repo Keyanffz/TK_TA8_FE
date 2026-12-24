@@ -2,6 +2,7 @@ import imageCompression from "browser-image-compression";
 
 // Backend menolak gambar di atas 5 MB (B5). Foto dari kamera HP dikecilkan di
 // browser dulu supaya unggahan cepat di koneksi seluler.
+// Tanpa web worker: worker browser-image-compression memuat skripnya dari cdn.jsdelivr.net.
 const UKURAN_MAKS_MB = 1;
 const SISI_MAKS_PX = 1600;
 export const TIPE_GAMBAR_DITERIMA = ["image/jpeg", "image/png", "image/webp"] as const;
@@ -17,7 +18,7 @@ export const TIPE_PDF = "application/pdf";
 // Hasil imageCompression kadang Blob biasa (bernama, tapi bukan File), jadi
 // dibungkus ulang supaya nama file terkirim dan validasi `instanceof File` lolos.
 export async function kompresGambar(file: File): Promise<File> {
-  const hasil: Blob = await imageCompression(file, { maxSizeMB: UKURAN_MAKS_MB, maxWidthOrHeight: SISI_MAKS_PX, useWebWorker: true });
+  const hasil: Blob = await imageCompression(file, { maxSizeMB: UKURAN_MAKS_MB, maxWidthOrHeight: SISI_MAKS_PX, useWebWorker: false });
   return hasil instanceof File ? hasil : new File([hasil], file.name, { type: hasil.type, lastModified: Date.now() });
 }
 
@@ -32,7 +33,7 @@ export async function kompresFotoAbsensi(file: File): Promise<File> {
     maxSizeMB: UKURAN_MAKS_FOTO_ABSENSI_MB,
     maxWidthOrHeight: SISI_MAKS_FOTO_ABSENSI_PX,
     fileType: "image/jpeg",
-    useWebWorker: true,
+    useWebWorker: false,
   });
   return new File([hasil], "swafoto.jpg", { type: "image/jpeg", lastModified: Date.now() });
 }

@@ -41,7 +41,7 @@ export function FormLoginStaff({ masuk, sedangMemeriksa, sisaJeda, nonaktif }: F
         <KolomTeks label="Email" type="email" autoComplete="email" inputMode="email" error={errors.email?.message} {...form.register("email")} />
         <KolomPassword label="Password" autoComplete="current-password" error={errors.password?.message} {...form.register("password")} />
         <div className="-mt-2 text-right">
-          <Link href={RUTE_AKUN_STAFF.lupaPassword} className="text-sm font-semibold text-primary-strong hover:underline">
+          <Link href={RUTE_AKUN_STAFF.lupaPassword} className="text-sm font-semibold text-primary-strong hover:underline max-md:inline-flex max-md:min-h-11 max-md:items-center">
             Lupa password?
           </Link>
         </div>

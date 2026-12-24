@@ -44,7 +44,7 @@ export function DaftarTanggalLibur({ tanggal, onUbah, error }: DaftarTanggalLibu
                 type="button"
                 aria-label={`Hapus ${formatHariTanggal(satu)} dari tanggal libur`}
                 onClick={() => onUbah(tanggal.filter((item) => item !== satu))}
-                className="flex size-8 items-center justify-center rounded-full hover:bg-card"
+                className="flex size-11 md:size-8 items-center justify-center rounded-full hover:bg-card"
               >
                 <X aria-hidden="true" className="size-4" />
               </button>

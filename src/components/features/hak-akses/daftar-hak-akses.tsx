@@ -49,7 +49,7 @@ export function DaftarHakAkses() {
   const daftar = useDaftarGuru({ status, search: cari, halaman });
 
   if (izin.isPending) return <Skeleton aria-label="Memuat daftar izin" className="h-72 rounded-xl" />;
-  if (izin.isError) return <GalatMuat error={izin.error} onCobaLagi={() => void izin.refetch()} />;
+  if (izin.isLoadingError) return <GalatMuat error={izin.error} onCobaLagi={() => void izin.refetch()} />;
 
   return (
     <div className="flex flex-col gap-4">

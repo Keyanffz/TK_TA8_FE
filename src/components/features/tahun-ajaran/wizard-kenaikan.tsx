@@ -60,7 +60,7 @@ export function WizardKenaikan() {
     );
   }
   if (tahunAjaran.isPending) return <Skeleton className="h-40 rounded-xl" />;
-  if (tahunAjaran.isError) return <GalatMuat error={tahunAjaran.error} onCobaLagi={() => void tahunAjaran.refetch()} />;
+  if (tahunAjaran.isLoadingError) return <GalatMuat error={tahunAjaran.error} onCobaLagi={() => void tahunAjaran.refetch()} />;
 
   if (!aktif) {
     return (
@@ -102,8 +102,8 @@ export function WizardKenaikan() {
         <p className="text-sm text-muted-foreground">Pilih tahun ajaran tujuan untuk mulai mengatur kenaikan kelas.</p>
       ) : kelasAsal.isPending || kelasTujuan.isPending || detail.some((query) => query.isPending) ? (
         <Skeleton className="h-60 rounded-xl" />
-      ) : kelasAsal.isError || kelasTujuan.isError ? (
-        <GalatMuat error={kelasAsal.error ?? kelasTujuan.error} onCobaLagi={() => void kelasAsal.refetch()} />
+      ) : kelasAsal.isLoadingError || kelasTujuan.isLoadingError ? (
+        <GalatMuat error={kelasAsal.error ?? kelasTujuan.error} onCobaLagi={() => void Promise.all([kelasAsal.refetch(), kelasTujuan.refetch()])} />
       ) : daftarTujuan.length === 0 ? (
         <EmptyState
           judul={`Belum ada kelas di Tahun Ajaran ${namaTujuan ?? ""}.`}

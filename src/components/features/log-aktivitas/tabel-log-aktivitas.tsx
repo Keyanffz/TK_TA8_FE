@@ -64,12 +64,21 @@ function Pelaku({ log }: { log: Log }) {
   );
 }
 
-function Subjek({ log }: { log: Log }) {
+function labelJenis(log: Log) {
+  const jenis = JENIS.find((item) => item === log.jenis);
+  return jenis ? LABEL_JENIS[jenis] : log.jenis;
+}
+
+function Subjek({ log, diTabel = false }: { log: Log; diTabel?: boolean }) {
   if (!log.subjek) return <span className="text-muted-foreground">-</span>;
   const halaman = HALAMAN_SUBJEK[log.subjek.tipe];
-  if (!halaman) return <span className="text-muted-foreground">{LABEL_SUBJEK[log.subjek.tipe] ?? log.subjek.tipe.replace(/_/g, " ")}</span>;
+  if (!halaman) {
+    const label = LABEL_SUBJEK[log.subjek.tipe] ?? log.subjek.tipe.replace(/_/g, " ");
+    // Di tabel, kolom Jenis sudah menyebutnya.
+    return <span className="text-muted-foreground">{diTabel && label === labelJenis(log) ? "-" : label}</span>;
+  }
   return (
-    <Link href={halaman.href(log.subjek.id)} className="font-bold text-primary-strong hover:underline">
+    <Link href={halaman.href(log.subjek.id)} className="max-md:inline-flex max-md:min-h-11 max-md:items-center font-bold text-primary-strong hover:underline">
       {halaman.label}
     </Link>
   );
@@ -81,13 +90,10 @@ const KOLOM: ColumnDef<Log>[] = [
   {
     id: "jenis",
     header: "Jenis",
-    cell: ({ row }) => {
-      const jenis = JENIS.find((item) => item === row.original.jenis);
-      return jenis ? LABEL_JENIS[jenis] : row.original.jenis;
-    },
+    cell: ({ row }) => labelJenis(row.original),
   },
   { id: "deskripsi", header: "Aktivitas", cell: ({ row }) => <span className="block max-w-md">{row.original.deskripsi}</span> },
-  { id: "subjek", header: "Data", cell: ({ row }) => <Subjek log={row.original} /> },
+  { id: "subjek", header: "Data", cell: ({ row }) => <Subjek log={row.original} diTabel /> },
 ];
 
 /** Log aktivitas (Kepala Sekolah): siapa melakukan apa, terbaru di atas. */

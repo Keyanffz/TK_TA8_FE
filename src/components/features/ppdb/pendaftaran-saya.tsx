@@ -35,13 +35,13 @@ function keterangan(pendaftaran: Pendaftaran): string {
 
 /** Pendaftaran PPDB milik wali yang masuk (`GET /pendaftaran` terbatas miliknya). */
 export function PendaftaranSaya() {
-  const { data, isPending, isError, error, refetch } = useQuery({
+  const { data, isPending, isLoadingError, error, refetch } = useQuery({
     queryKey: queryKeys.pendaftaranSaya,
     queryFn: async () => (await ambilData(api.GET("/pendaftaran", { params: { query: { per_page: 50 } } }))).data,
   });
 
   if (isPending) return <Skeleton aria-label="Memuat pendaftaran" className="h-32 rounded-xl" />;
-  if (isError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
+  if (isLoadingError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
   if (data.length === 0) {
     return <EmptyState judul="Belum ada pendaftaran." deskripsi="Pendaftaran kakak atau adik yang Anda kirim akan muncul di sini." />;
   }
@@ -52,7 +52,7 @@ export function PendaftaranSaya() {
         <li key={pendaftaran.id} className="rounded-xl border border-border bg-card p-5 shadow-sm">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <Link href={`/dashboard/ppdb/${pendaftaran.id}`} className="font-heading text-lg leading-tight font-extrabold hover:underline">
+              <Link href={`/dashboard/ppdb/${pendaftaran.id}`} className="max-md:inline-flex max-md:min-h-11 max-md:items-center font-heading text-lg leading-tight font-extrabold hover:underline">
                 {pendaftaran.nama_panggilan}
               </Link>
               <p className="text-sm text-muted-foreground tabular-nums">{pendaftaran.kode}</p>

@@ -27,12 +27,12 @@ export function SapaanBeranda({ nama, keterangan, children }: SapaanBerandaProps
       <PolaGeometri className="-z-10 text-primary-foreground/[0.07]" />
       <TaburanBintang bintang={BINTANG_SAPAAN} className="-z-10" />
       <div className="mx-auto max-w-6xl px-4 pt-6 pb-4 sm:px-6 lg:px-8 lg:pt-8">
-        <p className="gerak-masuk-naik text-sm text-primary-foreground/90">{formatTanggal(hariIniJakarta())}</p>
+        <p className="gerak-masuk-naik text-sm text-primary-foreground">{formatTanggal(hariIniJakarta())}</p>
         <h1 className="gerak-masuk-naik mt-1 text-xl leading-tight font-extrabold" style={{ "--i": 1 } as CSSProperties}>
           Assalamu&apos;alaikum, {nama}
         </h1>
         {keterangan ? (
-          <p className="gerak-masuk-naik mt-1 text-primary-foreground/95" style={{ "--i": 2 } as CSSProperties}>
+          <p className="gerak-masuk-naik mt-1 text-primary-foreground" style={{ "--i": 2 } as CSSProperties}>
             {keterangan}
           </p>
         ) : null}

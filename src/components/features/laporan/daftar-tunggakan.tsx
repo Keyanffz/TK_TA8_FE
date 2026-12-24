@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 export function DaftarTunggakan() {
   const [kelasId, setKelasId] = useQueryState("kelas", parseAsInteger);
   const kelas = useDaftarKelas(null);
-  const { data, isPending, isError, error, refetch, isPlaceholderData } = useLaporanTunggakan(kelasId);
+  const { data, isPending, isLoadingError, error, refetch, isPlaceholderData } = useLaporanTunggakan(kelasId);
 
   return (
     <div className="flex flex-col gap-5">
@@ -27,7 +27,7 @@ export function DaftarTunggakan() {
           <select
             value={kelasId ?? ""}
             onChange={(e) => void setKelasId(e.target.value ? Number(e.target.value) : null)}
-            className="h-10 rounded-md border border-input bg-card px-3 font-bold"
+            className="h-11 rounded-md border border-input bg-card px-3 font-bold md:h-10"
           >
             <option value="">Semua kelas</option>
             {(kelas.data ?? [])
@@ -56,7 +56,7 @@ export function DaftarTunggakan() {
       </div>
       {isPending ? (
         <Skeleton className="h-60 rounded-xl" />
-      ) : isError ? (
+      ) : isLoadingError ? (
         <GalatMuat error={error} onCobaLagi={() => void refetch()} />
       ) : data.murid.length === 0 ? (
         <EmptyState judul="Tidak ada tunggakan." deskripsi="Tagihan yang lewat jatuh tempo dan belum lunas akan muncul di sini." />

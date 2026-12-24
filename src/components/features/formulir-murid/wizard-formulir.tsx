@@ -3,7 +3,7 @@
 import { useRef, type ReactNode } from "react";
 
 import { JUDUL_LANGKAH_FORMULIR, LANGKAH } from "@/components/features/formulir-murid/label-field";
-import { PenandaLangkah } from "@/components/features/ppdb/penanda-langkah";
+import { PenandaLangkah } from "@/components/shared/penanda-langkah";
 import { Button } from "@/components/ui/button";
 
 type WizardFormulirProps = {

@@ -48,7 +48,7 @@ function useSegarkanGuru() {
   return () =>
     Promise.all([
       queryClient.invalidateQueries({ queryKey: queryKeys.guru.semua }),
-      queryClient.invalidateQueries({ queryKey: ["dashboard"] }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.dashboardSemua }),
       // Nama, jabatan, dan foto guru "tampil di landing" ada di halaman depan.
       segarkanWebsite([TAG_PUBLIK.guru]),
     ]);

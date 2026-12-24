@@ -5,7 +5,7 @@ import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { bulanPanjang, GrafikTagihanBulanan, keTanggalBulan } from "@/components/features/laporan/grafik-tagihan-bulanan";
+import { angkaRingkas, bulanPanjang, GrafikTagihanBulanan, keTanggalBulan } from "@/components/features/laporan/grafik-tagihan-bulanan";
 import { EmptyState } from "@/components/shared/empty-state";
 import { GalatMuat } from "@/components/shared/galat-muat";
 import { KolomPilih, KolomTeks } from "@/components/shared/kolom-teks";
@@ -27,7 +27,7 @@ function BatangPersen({ persen }: { persen: number }) {
       <div className="h-2 w-20 overflow-hidden rounded-full bg-primary-soft">
         <div className="h-full rounded-full bg-primary" style={{ width: `${Math.min(100, persen)}%` }} />
       </div>
-      <span className="tabular-nums">{persen}%</span>
+      <span className="tabular-nums">{angkaRingkas.format(persen)}%</span>
     </div>
   );
 }
@@ -35,9 +35,9 @@ function BatangPersen({ persen }: { persen: number }) {
 function Angka({ label, nilai, keterangan, tegas = false }: { label: string; nilai: string; keterangan?: string; tegas?: boolean }) {
   return (
     <div className={cn("rounded-xl border p-4 shadow-sm", tegas ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card")}>
-      <p className={cn("text-sm", tegas ? "text-primary-foreground/90" : "text-muted-foreground")}>{label}</p>
+      <p className={cn("text-sm", tegas ? "text-primary-foreground" : "text-muted-foreground")}>{label}</p>
       <p className="font-heading text-xl font-extrabold tabular-nums">{nilai}</p>
-      {keterangan ? <p className={cn("mt-1 text-xs", tegas ? "text-primary-foreground/90" : "text-muted-foreground")}>{keterangan}</p> : null}
+      {keterangan ? <p className={cn("mt-1 text-xs", tegas ? "text-primary-foreground" : "text-muted-foreground")}>{keterangan}</p> : null}
     </div>
   );
 }
@@ -90,14 +90,14 @@ export function LaporanKeuangan() {
 
       {laporan.isPending ? (
         <Skeleton className="h-96 rounded-xl" />
-      ) : laporan.isError ? (
+      ) : laporan.isLoadingError ? (
         <GalatMuat error={laporan.error} onCobaLagi={() => void laporan.refetch()} />
       ) : (
         <div className={cn("flex flex-col gap-6", laporan.isPlaceholderData && "opacity-60")}>
           <section aria-label="Ringkasan" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <Angka tegas label="Pemasukan" nilai={formatRupiah(laporan.data.ringkasan.pemasukan)} keterangan="Pembayaran diterima dalam rentang tanggal ini." />
             <Angka label="Total tagihan" nilai={formatRupiah(laporan.data.ringkasan.total_tagihan)} keterangan={`${laporan.data.ringkasan.jumlah_tagihan} tagihan jatuh tempo di rentang ini.`} />
-            <Angka label="Terbayar" nilai={formatRupiah(laporan.data.ringkasan.terbayar)} keterangan={`${laporan.data.ringkasan.persen_lunas}% lunas`} />
+            <Angka label="Terbayar" nilai={formatRupiah(laporan.data.ringkasan.terbayar)} keterangan={`${angkaRingkas.format(laporan.data.ringkasan.persen_lunas)}% lunas`} />
             <Angka label="Belum terbayar" nilai={formatRupiah(laporan.data.ringkasan.belum_terbayar)} />
           </section>
 

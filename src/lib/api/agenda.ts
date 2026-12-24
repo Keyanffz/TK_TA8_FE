@@ -25,7 +25,7 @@ function useSegarkanAgenda() {
   return () =>
     Promise.all([
       queryClient.invalidateQueries({ queryKey: queryKeys.agenda.semua }),
-      queryClient.invalidateQueries({ queryKey: ["dashboard"] }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.dashboardSemua }),
       segarkanWebsite([TAG_PUBLIK.agenda]),
     ]);
 }

@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { pesanError } from "@/lib/api/errors";
 import { useDaftarMurid, usePratinjauNisTabel, useSimpanNisTabel, type IsianNis } from "@/lib/api/murid";
 import { formatTanggal } from "@/lib/format";
+import { usePeringatanBelumDisimpan } from "@/lib/use-peringatan-belum-disimpan";
 import type { BarisNis, Murid, PratinjauNis } from "@/types/domain";
 
 /** Maksimal per permintaan backend; satu halaman berisi semua murid yang bisa disimpan sekaligus. */
@@ -73,6 +74,7 @@ export function TabelIsiNis() {
   const pratinjau = usePratinjauNisTabel();
   const simpan = useSimpanNisTabel();
   const items: IsianNis[] = Object.entries(isian).flatMap(([id, nis]) => (nis.trim() ? [{ murid_id: Number(id), nis }] : []));
+  usePeringatanBelumDisimpan(items.length > 0);
 
   const ubah = (muridId: number, nilai: string) => {
     setIsian({ ...isian, [muridId]: nilai });

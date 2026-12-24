@@ -53,7 +53,7 @@ export function FormTambahAnak() {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: queryKeys.me }),
         queryClient.invalidateQueries({ queryKey: queryKeys.anakWali }),
-        queryClient.invalidateQueries({ queryKey: ["dashboard"] }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.dashboardSemua }),
       ]);
     },
     onError: (error) => {

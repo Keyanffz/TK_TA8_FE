@@ -66,7 +66,7 @@ export function DaftarJenisTagihan() {
           <select
             value={taId ?? ""}
             onChange={(event) => void setTaDipilih(event.target.value ? Number(event.target.value) : null)}
-            className="h-10 rounded-md border border-input bg-card px-3 font-bold"
+            className="h-11 rounded-md border border-input bg-card px-3 font-bold md:h-10"
           >
             {(tahunAjaran.data ?? []).map((ta) => (
               <option key={ta.id} value={ta.id}>
@@ -80,7 +80,7 @@ export function DaftarJenisTagihan() {
       </div>
       {jenis.isPending ? (
         <Skeleton className="h-48 rounded-xl" />
-      ) : jenis.isError ? (
+      ) : jenis.isLoadingError ? (
         <GalatMuat error={jenis.error} onCobaLagi={() => void jenis.refetch()} />
       ) : jenis.data.length === 0 ? (
         <EmptyState judul="Belum ada jenis tagihan di tahun ajaran ini." deskripsi="Tambahkan SPP bulanan dan tagihan sekali bayar seperti uang pendidikan atau seragam." />

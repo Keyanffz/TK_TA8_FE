@@ -56,10 +56,10 @@ function AksiAkun({ wali }: { wali: WaliMuridDetail }) {
 }
 
 export function DetailWaliMurid({ id }: { id: number }) {
-  const { data: wali, isPending, isError, error, refetch } = useDetailWaliMurid(id);
+  const { data: wali, isPending, isLoadingError, error, refetch } = useDetailWaliMurid(id);
 
   if (isPending) return <Skeleton aria-label="Memuat data wali" className="h-96 rounded-xl" />;
-  if (isError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
+  if (isLoadingError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} judulUtama />;
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr] lg:items-start">

@@ -25,7 +25,7 @@ export function MenuPengguna() {
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={`Menu akun ${user.name}`}
-        className="rounded-full ring-2 ring-primary-foreground/60 transition-transform duration-150 hover:scale-105 lg:ring-primary-soft-strong"
+        className="flex size-11 items-center justify-center rounded-full ring-2 ring-primary-foreground/60 md:size-auto transition-transform duration-150 hover:scale-105 lg:ring-primary-soft-strong"
       >
         <FotoProfil nama={user.name} url={user.avatar_url} ukuran={40} className="size-10 text-sm" />
       </DropdownMenuTrigger>

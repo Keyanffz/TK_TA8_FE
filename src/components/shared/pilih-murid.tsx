@@ -43,13 +43,13 @@ export function PilihMurid({ dipilih, onUbah, maks = Infinity, alasanNonaktif, e
       {dipilih.length > 0 ? (
         <ul aria-label="Murid terpilih" className="flex flex-wrap gap-2">
           {dipilih.map((murid) => (
-            <li key={murid.id} className="inline-flex items-center gap-1 rounded-full bg-primary-soft py-1 pr-1 pl-3 text-sm font-bold text-primary-strong">
+            <li key={murid.id} className="inline-flex items-center gap-1 rounded-full bg-primary-soft py-1 pr-1 pl-3 max-md:py-0 text-sm font-bold text-primary-strong">
               {murid.nama_lengkap}
               <button
                 type="button"
                 onClick={() => onUbah(dipilih.filter((item) => item.id !== murid.id))}
                 aria-label={`Batal pilih ${murid.nama_lengkap}`}
-                className="flex size-7 items-center justify-center rounded-full hover:bg-primary-soft-strong"
+                className="flex size-11 md:size-7 items-center justify-center rounded-full hover:bg-primary-soft-strong"
               >
                 <X aria-hidden="true" className="size-3.5" />
               </button>
@@ -61,7 +61,7 @@ export function PilihMurid({ dipilih, onUbah, maks = Infinity, alasanNonaktif, e
       <div className="max-h-64 overflow-y-auto rounded-lg border border-border" aria-invalid={error ? true : undefined}>
         {hasil.isPending ? (
           <Skeleton className="m-2 h-20" />
-        ) : hasil.isError ? (
+        ) : hasil.isLoadingError ? (
           <p className="p-3 text-sm text-destructive">{pesanError(hasil.error)}</p>
         ) : hasil.data.data.length === 0 ? (
           <p className="p-3 text-sm text-muted-foreground">Tidak ada murid aktif yang cocok.</p>

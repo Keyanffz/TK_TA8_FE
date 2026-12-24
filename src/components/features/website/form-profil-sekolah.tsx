@@ -218,8 +218,8 @@ function FormIsi({ data, onUbahKotor }: { data: DataProfil; onUbahKotor: (kotor:
 }
 
 export function FormProfilSekolah({ onUbahKotor }: { onUbahKotor: (kotor: boolean) => void }) {
-  const { data, isPending, isError, error, refetch } = usePengaturan("profil", (mentah) => skemaProfilSekolah.parse(mentah));
+  const { data, isPending, isLoadingError, error, refetch } = usePengaturan("profil", (mentah) => skemaProfilSekolah.parse(mentah));
   if (isPending) return <Skeleton className="h-96 rounded-xl" />;
-  if (isError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
+  if (isLoadingError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
   return <FormIsi data={data} onUbahKotor={onUbahKotor} />;
 }

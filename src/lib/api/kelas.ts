@@ -46,7 +46,7 @@ function useSegarkanKelas() {
     Promise.all([
       queryClient.invalidateQueries({ queryKey: queryKeys.kelas.semua }),
       queryClient.invalidateQueries({ queryKey: queryKeys.murid.semua }),
-      queryClient.invalidateQueries({ queryKey: ["dashboard"] }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.dashboardSemua }),
     ]);
 }
 

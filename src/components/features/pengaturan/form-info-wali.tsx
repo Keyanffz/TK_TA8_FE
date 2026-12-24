@@ -137,9 +137,9 @@ function FormIsi({ awal, onUbahKotor }: { awal: InfoWali; onUbahKotor: (kotor: b
 
 /** Banner info sekolah di beranda wali (`beranda.info_wali`, A4). */
 export function FormInfoWali({ onUbahKotor }: { onUbahKotor: (kotor: boolean) => void }) {
-  const { data, isPending, isError, error, refetch } = usePengaturan("beranda", bacaInfoWali);
+  const { data, isPending, isLoadingError, error, refetch } = usePengaturan("beranda", bacaInfoWali);
 
   if (isPending) return <Skeleton className="h-80 rounded-xl" />;
-  if (isError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
+  if (isLoadingError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
   return <FormIsi awal={data} onUbahKotor={onUbahKotor} />;
 }

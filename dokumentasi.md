@@ -54,6 +54,12 @@ Website publik dan dashboard sistem informasi TK Tarbiyatul Athfal 8 (TK Muslima
 | Revisi tampilan formulir pendaftaran murid baru: nama panggilan satu kata, NIK hanya angka, keadaan ayah dan ibu di langkah Orang Tua (status yatim/piatu tidak ditanyakan lagi), latar halaman daftar (branch `fe/revisi-formulir-ppdb`) | Selesai, menunggu review. Lint, typecheck, build, `check:slop` bersih; belum dicek di browser. Kewarganegaraan sebagai teks bebas belum dikerjakan, menunggu perubahan backend (lihat "Keputusan revisi formulir pendaftaran") |
 | Revisi dari review landing dan PPDB 24 November: efek hover kartu baru, galeri landing berjalan, tautan Semua pengumuman di bawah, isian angka dan contoh isian di formulir, penegasan kontak utama dan berkas (branch `fe/revisi-review-landing-ppdb`) | Selesai, menunggu review. Lint, typecheck, build, `check:slop` bersih; belum dicek di browser (dicek pemilik repo) |
 | Import murid menerima Excel rekapan guru: agama dan tanggal masuk bawaan di langkah Unggah File, teks langkah Unduh Template (branch `fe/import-excel-guru`; backend `be/import-excel-guru`) | Selesai, menunggu review; lint, typecheck, build, `check:slop`; uji browser halaman import dengan backend lokal dan file gaya guru buatan |
+| Audit FE 2026-12-24, Fase 1: dependensi (T2, R5) | Selesai; lint, typecheck, build, `check:slop`, build image Docker, uji gambar galeri dan login di container; belum di-deploy |
+| Audit FE 2026-12-24, Fase 2: isian yang hilang (T1, T3, S6, S8) | Selesai; lint, typecheck, build, `check:slop`, uji browser; belum di-deploy |
+| Audit FE 2026-12-24, Fase 3: keamanan (T4, T5, R2, S5, R7, S3, S4) | Selesai; lint, typecheck, build, `check:slop`, uji lokal; belum di-deploy; HSTS masih perlu dipasang di Nginx |
+| Audit FE 2026-12-24, Fase 4: sesi habis dan wali kedua (T7, T6) | Selesai; lint, typecheck, build, `check:slop`, uji browser; belum di-deploy |
+| Audit FE 2026-12-24, Fase 5: tampilan dan aksesibilitas (S9, S10, R1, R8-R11, A7, A8) | Selesai; lint, typecheck, build, `check:slop`, ukur di browser 375 px dan cek 1280 px; belum di-deploy |
+| Audit FE 2026-12-24, Fase 6: kerapian (S7, R3, R4, R6) | Selesai; tes unit, lint, typecheck, build, `check:slop`; CI GitHub Actions baru; belum di-deploy |
 
 Mode mock tidak dipakai: `api.json` final dari backend sudah tersedia sejak Fase 1, jadi semua request memakai backend asli dan tipe hasil generate. Tidak ada endpoint mock.
 
@@ -62,17 +68,17 @@ Mode mock tidak dipakai: `api.json` final dari backend sudah tersedia sejak Fase
 | Paket | Versi | Catatan |
 |---|---|---|
 | Node.js | 24 LTS (`.nvmrc`) | `engines.node >= 24` |
-| next | 16.3.6 | App Router, Turbopack; route guard memakai `src/proxy.ts` (pengganti `middleware.ts` sejak Next 16) |
+| next | 16.5.3 | App Router, Turbopack; route guard memakai `src/proxy.ts` (pengganti `middleware.ts` sejak Next 16) |
 | react, react-dom | 19.3.0 | |
 | typescript | 5.9.3 | Bukan 7.x: typescript-eslint 8.70 butuh TS `<6.1`, openapi-typescript 7.13 punya peer `^5.x` |
 | tailwindcss, @tailwindcss/postcss | 4.3.3 | |
-| shadcn (CLI + `shadcn/tailwind.css`) | 4.21.0 | style `radix-nova`, komponen di `src/components/ui` |
+| shadcn (CLI + `shadcn/tailwind.css`) | 4.24.1 | devDependencies, hanya dipakai saat build; style `radix-nova`, komponen di `src/components/ui` |
 | radix-ui | 1.6.7 | primitive untuk komponen shadcn |
 | cn | 0.4.0 | pengganti clsx + tailwind-merge yang dipakai shadcn 4 |
 | tw-animate-css | 1.4.0 | animasi buka dan tutup komponen shadcn (dialog, sheet, popover), diimpor di `globals.css` |
 | @tanstack/react-query | 5.104.0 | |
 | @tanstack/react-table | 8.21.3 | Bukan 9.x: pola DataTable shadcn masih memakai API v8 |
-| react-hook-form, zod, @hookform/resolvers | 7.89.0, 4.6.5, 5.9.1 | |
+| react-hook-form, zod, @hookform/resolvers | 7.89.0, 4.6.7, 5.9.1 | |
 | recharts | 3.10.1 | |
 | nuqs | 2.10.1 | |
 | openapi-typescript, openapi-fetch | 7.13.0, 0.17.0 | |
@@ -82,7 +88,7 @@ Mode mock tidak dipakai: `api.json` final dari backend sudah tersedia sejak Fase
 | browser-image-compression | 2.0.2 | |
 | lucide-react | 1.48.0 | |
 | leaflet, @types/leaflet | 1.9.4, 1.9.22 | Peta lokasi sekolah di pengaturan absensi; tile dari `tile.openstreetmap.org` |
-| eslint, eslint-config-next | 9.39.5, 16.3.6 | |
+| eslint, eslint-config-next | 9.39.5, 16.5.3 | |
 | server-only | 0.0.1 | penanda modul yang hanya boleh diimpor di server |
 
 ## Instalasi dan menjalankan
@@ -97,7 +103,15 @@ npm run gen:api    # generate src/types/api.d.ts dari api.json backend
 npm run dev        # http://localhost:3000
 ```
 
+CI (`.github/workflows/ci.yml`) menjalankan lint, typecheck, test, `check:slop`, dan build pada setiap pull request dan push ke `main`.
+
 Untuk instalasi bersih dengan versi persis dari `package-lock.json` (misalnya di server deploy atau CI), pakai `npm ci`.
+
+Setelah mengubah dependensi, rapikan `package-lock.json` dengan npm yang dipakai image Docker. npm lokal 11.6 membuang entri `@emnapi/*` yang diwajibkan npm 11.21 di `node:24-bookworm-slim`, sehingga `npm ci` saat build image gagal.
+
+```bash
+docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD":/app -w /app node:24-bookworm-slim npm install --package-lock-only --ignore-scripts
+```
 
 Perintah lain:
 
@@ -106,6 +120,7 @@ Perintah lain:
 | `npm run build` / `npm start` | build dan jalankan mode produksi |
 | `npm run lint` | `eslint .` (Next 16 tidak punya `next lint` lagi) |
 | `npm run typecheck` | `next typegen && tsc --noEmit`; `next typegen` membuat tipe route (`LayoutProps`, `RouteContext`) tanpa build |
+| `npm test` | `node --test` untuk `src/**/*.test.ts`, tanpa dependensi tambahan |
 | `npm run gen:api` | `node --env-file-if-exists=.env.local scripts/gen-api.mjs`, membaca `API_SPEC_PATH` |
 | `npm run check:slop` | `scripts/check-slop.sh`, pemeriksaan Bagian C6 |
 
@@ -836,16 +851,76 @@ Usulan di luar desain saat ini, belum dibuat karena ditunda pemilik repo:
 
 ## Deploy
 
-Tempat deploy belum ditentukan. Syarat yang sudah pasti:
+Production berjalan dengan Docker sejak 2026-12-05 di VPS, di belakang Nginx dengan TLS dari certbot. Image dibangun dari `Dockerfile` repo ini dan dijalankan sebagai service `fe` di `deploy/compose.yaml` repo backend (jaringan host, hanya mendengar `127.0.0.1:3000`). `BE_API_URL` dan `NEXT_PUBLIC_GOOGLE_CLIENT_ID` dibaca saat build.
 
-1. **Reverse proxy di depan Next.js wajib**, dan harus menambahkan IP klien ke `X-Forwarded-For` (nginx: `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`). Next.js hanya mengisi header ini dari IP socket kalau request belum membawanya. Tanpa reverse proxy, pengunjung bisa mengirim `X-Forwarded-For` palsu yang lalu diteruskan ke backend, dan rate limit per IP bisa diakali. Laravel memakai IP paling kanan yang bukan proxy tepercaya, yaitu IP yang ditambahkan reverse proxy.
+Memperbarui FE di server:
+
+```bash
+git -C <folder FE> pull
+cd <folder deploy di repo BE>
+docker compose up -d --build fe
+```
+
+Syarat yang harus tetap dipenuhi:
+
+1. **Reverse proxy di depan Next.js wajib**, dan harus mengisi `X-Forwarded-For` dengan IP klien (vhost production: `proxy_set_header X-Forwarded-For $remote_addr;`) serta meneruskan `Host` asli, karena cek asal request memakai `Host`. Next.js hanya mengisi header ini dari IP socket kalau request belum membawanya. Tanpa reverse proxy, pengunjung bisa mengirim `X-Forwarded-For` palsu yang lalu diteruskan ke backend, dan rate limit per IP bisa diakali. Laravel memakai IP paling kanan yang bukan proxy tepercaya, yaitu IP yang ditambahkan reverse proxy.
 2. **`TRUSTED_PROXIES` di backend** wajib berisi IP server FE (Next.js), ditambah reverse proxy di depan backend kalau ada. Tanpa itu semua pengunjung dihitung sebagai satu IP (IP server FE).
 3. **`BE_API_URL`** harus alamat backend yang bisa dibuka browser (bukan hostname jaringan internal), karena host signed URL file private diambil dari request yang diterima backend.
-4. HTTPS di produksi: cookie sesi memakai flag `Secure` saat `NODE_ENV=production`. Absensi juga butuh HTTPS, karena browser hanya membuka kamera dan lokasi di secure context (https atau `localhost`).
+4. HTTPS di produksi: cookie sesi memakai flag `Secure` saat `NODE_ENV=production`, dan HSTS dipasang di reverse proxy. Absensi juga butuh HTTPS, karena browser hanya membuka kamera dan lokasi di secure context (https atau `localhost`).
 5. Batas body di reverse proxy minimal 55 MB (unggahan kegiatan 10 foto × 5 MB). PHP backend: `post_max_size` minimal `55M`, dan `upload_max_filesize` disamakan dengan `post_max_size` (misalnya `55M`). Batas 5 MB per file dijaga validasi backend. Kalau `upload_max_filesize` lebih kecil (misalnya tepat `5M`, atau `2M` bawaan), file di atasnya ditolak PHP lebih dulu dengan pesan dari batas `php.ini`, misalnya "Maaf, lampiran gagal diunggah karena ukurannya lebih dari 5 MB. Pilih file yang lebih kecil.", bukan "Ukuran lampiran maksimal 5 MB." dari aplikasi (temuan sesi backend `be/lampiran-pengumuman`; pesannya diperjelas di backend PR #19).
 6. **Masuk dengan Google**: `NEXT_PUBLIC_GOOGLE_CLIENT_ID` diisi sebelum `npm run build`, dan origin FE produksi (misalnya `https://tkta8.sch.id`) didaftarkan di Authorized JavaScript origins Client ID itu di Google Cloud Console. Backend memakai Client ID yang sama di `GOOGLE_CLIENT_ID`.
 
 ## Changelog
+
+### Audit 2026-12-24 Fase 6: tes, CI, dan kerapian (branch `fe/audit-001`)
+
+- S7: `npm test` menjalankan `node --test` bawaan Node 24 untuk `auth/redirect`, `tanggal`, dan `api/multipart` (8 tes). Impor berakhiran `.ts` butuh `allowImportingTsExtensions` di `tsconfig.json`. Workflow `.github/workflows/ci.yml` menjalankan lint, typecheck, test, `check:slop`, dan build.
+- R3: `penanda-langkah.tsx` pindah ke `components/shared/`, supaya `formulir-murid` dan `ppdb` tidak saling impor.
+- R4: key `["dashboard"]` yang ditulis manual di 12 tempat diganti `queryKeys.dashboardSemua`.
+- R6: bagian Deploy di `README.md` dan `dokumentasi.md` menulis production yang berjalan di Docker.
+
+### Audit 2026-12-24 Fase 5: tampilan dan aksesibilitas (branch `fe/audit-001`)
+
+- S9, kontras: teks di atas hijau tidak lagi memakai warna transparan (`/85`, `/90`, `/95`). Label hubungan di kartu anak dan pemilih anak memakai `bg-primary-strong`, hover di atas hijau jadi `bg-primary-strong`.
+- S10, target sentuh: semua kontrol minimal 44 px di layar di bawah 768 px (tombol, tab, menu, radio, switch, pilihan tanggal, chip, tautan nama, zoom peta). Di desktop ukurannya tidak berubah. Aturan zoom Leaflet ada di luar `@layer` karena CSS bawaan Leaflet tidak berlapis.
+- R1: pilihan status absensi murid dan pemilih ikon website memakai `RadioGroup`, jadi Tab pindah antar murid dan panah mengganti status, dengan cincin fokus.
+- R8: pesan yang menggantikan seluruh halaman (galat muat, data tidak ditemukan) memakai `h1` (`KotakPesan` prop `judulUtama`); tingkat judul yang terlompat diberi `h2`, sebagian `sr-only`.
+- R9: semua persen memakai koma (`angkaRingkas`). R10: kolom Data di log aktivitas menulis "-" kalau isinya sama dengan kolom Jenis. R11: `select` memakai kursor pointer.
+- A7: daftar murid tanpa hasil punya tombol "Hapus Saringan". A8: beranda wali tidak mengulang jumlah kalau hanya ada satu tagihan.
+- Test: build + `next start` terhadap backend lokal. Skrip ukur di 375 x 812 (kontras teks, tingkat judul, target di bawah 44 px, luapan) pada halaman publik, login dan lupa password, portal wali, dan area staf (Kepala Sekolah dan guru): kontras lolos, satu `h1` per halaman tanpa lompatan, tanpa luapan, tidak ada target di bawah 44 px pada halaman yang diukur. Di 1280 px tombol tetap 40 px dan centang 20 px. Keyboard di absensi (Tab, panah) dan pemilih ikon diuji, absensi tersimpan; "Hapus Saringan" mengosongkan pencarian dan saringan; laporan menulis "82,7% lunas".
+
+### Audit 2026-12-24 Fase 4: sesi habis staf dan tombol Tautkan Wali (branch `fe/audit-001`)
+
+- T7: staf yang sesinya habis saat halaman terbuka diarahkan ke `/mudarris/login?next=...`, bukan ke login wali. Area staf dikenali dari path, karena cookie `tk_role` sudah dihapus proxy dan cache user bisa kosong. Query yang ditolak sesudah pindah ke halaman login tidak mengalihkan lagi, supaya `?next=` pertama tidak tertimpa.
+- T6: Kepala Sekolah bisa menautkan akun wali yang sudah ada dari detail murid (`POST /murid/{id}/wali`), misalnya ayah setelah ibu. Dialog berisi pencarian nama, NIS, atau nomor HP (20 hasil pertama), akun yang sudah tertaut tidak bisa dipilih, dan hubungan wajib dipilih. Tombolnya juga tampil saat belum ada wali; wali pertama otomatis kontak utama. Guru tidak melihat tombol ini. Komponen baru `murid/dialog-tautkan-wali.tsx`, hook `useTautkanWali`.
+- Test: build + `next start` terhadap backend lokal. Token dicabut saat halaman terbuka: staf di `/mudarris/tagihan` dan wali di `/dashboard/tagihan` ke login masing-masing dengan `?next=`, lalu kembali ke halaman itu sesudah masuk. Tautkan wali kedua dan wali pertama (notifikasi muncul, fokus kembali ke tombol); akun yang sudah tertaut tampil nonaktif dan API menjawab 422 "... sudah tertaut ke ..."; guru tidak melihat tombol; 375 px tanpa meluber, `Escape` menutup dialog.
+
+### Audit 2026-12-24 Fase 3: pengerasan keamanan (branch `fe/audit-001`)
+
+- T4: kompres gambar berjalan tanpa web worker (`useWebWorker: false`). Worker milik `browser-image-compression` memuat skripnya dari `cdn.jsdelivr.net`, jadi skrip pihak ketiga jalan di browser guru dan wali. Foto JPEG 12 MP (9,7 MB) jadi 1008 KB dalam kurang dari 1 detik di laptop; di HP lama UI bisa terasa berhenti sebentar.
+- T5: `poweredByHeader: false` dan empat header untuk semua path: `X-Content-Type-Options`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy`, `Permissions-Policy` (kamera dan lokasi hanya untuk situs ini, mikrofon mati). CSP tidak dipasang. HSTS tugas Nginx.
+- R2: optimizer gambar hanya menerima `/logo-tk.png` dari path lokal (`images.localPatterns`); path lokal lain dijawab 400. Gambar `/storage` backend tidak berubah.
+- S5: `/api/auth/sesi-habis` memeriksa token ke backend dulu. Sesi yang masih berlaku, atau yang tidak bisa diperiksa karena backend mati, tidak dikeluarkan lewat tautan dari situs lain.
+- R7: `amankanTujuan` menolak `?next=` yang path-nya menjadi `//...` sesudah titik dinormalkan (misalnya `/.//situs`).
+- S3: tidak ada perubahan kode. Vhost FE di VPS menimpa `X-Forwarded-For` dengan `$remote_addr`, jadi nilai kiriman klien tidak sampai ke backend.
+- S4: cek asal request hanya memakai `Host`. Reverse proxy wajib meneruskan `Host` asli (vhost VPS dan `tkta8-fe.test` sudah `Host $host`).
+- Test: build + `next start` terhadap backend lokal. `curl` untuk header, optimizer (200 untuk logo dan `/storage`, 400 untuk path lokal lain), sesi habis (token berlaku, token ditolak, backend mati, `next` jahat), dan cek origin (403 untuk origin asing, juga dengan `X-Forwarded-Host` palsu); 13 kasus `?next=`; unggah foto di Catat Kegiatan tanpa `Worker` dan tanpa request ke host luar. Peta hanya bisa dicek di production (data uji tanpa peta).
+
+### Audit 2026-12-24 Fase 2: isian yang belum disimpan tidak lagi hilang (branch `fe/audit-001`)
+
+- T1, absensi murid: isian dibuat ulang hanya kalau catatan dari server berubah (`key` dibentuk dari isi data, bukan `dataUpdatedAt`). Sebelumnya tanda Sakit atau Izin yang belum disimpan kembali ke Hadir saat guru balik ke tab sesudah lebih dari 60 detik.
+- T3, muat ulang gagal: semua cek `isError` milik query diganti `isLoadingError` (54 file) dan `TabelData` memakai `!data`, jadi galat hanya menggantikan halaman kalau datanya belum pernah termuat. Riwayat absen terbaru tetap mengambil bulan lalu sesudah muat ulang gagal, `retry: false` di `useDetailRapor` dibuang, dan `isError` milik mutation tidak diubah. Akibat yang disengaja: kalau muat ulang di latar gagal, data lama tetap tampil tanpa pemberitahuan.
+- S6, peringatan keluar: `usePeringatanBelumDisimpan` dipasang di editor rapor, form pengumuman, form data murid, isian NIS massal, dan absensi murid. Belum ditangkap: tombol Kembali browser, pindah tab di dalam halaman (misalnya Absensi ke Murid), dan ganti tanggal absensi.
+- S8, unggah: file yang ditolak (format, PDF lebih dari 5 MB, gagal diproses, lewat batas) tidak lagi membatalkan file lain, dan namanya disebut di pesan. Daftar file disalin sebelum `await`, karena mengosongkan input juga mengosongkan `FileList` yang sama.
+- Test: `next build` + `next start`, backend `a2b873a` (SQLite sementara + `DemoSeeder`), akun uji lewat token. Sakit bertahan sesudah muat ulang (`Date.now` dimajukan 61 detik), simpan dan ganti tanggal jalan; editor rapor mempertahankan teks saat backend dimatikan, tab yang dibuka saat backend mati menampilkan `GalatMuat`; konfirmasi muncul di absensi, rapor, dan data murid yang diubah, tidak muncul sesudah disimpan atau pada form yang tidak disentuh; 2 foto + 1 `.txt` di Catat Kegiatan memasukkan 2 foto, batas 10 foto memberi pesan, tanpa meluber di 375 px.
+
+### Dependensi: Next 16.5.3 dan sharp 0.35.6 (branch `fe/audit-001`)
+
+- `package.json`: `next` dan `eslint-config-next` 16.3.6 ke 16.5.3 (celah critical Image Optimization di Next 16.3.6 dan sharp 0.35.4). `sharp` ikut naik ke 0.35.6 lewat `next`.
+- `package.json`: `shadcn` 4.21.0 di `dependencies` menjadi 4.24.1 di `devDependencies`, karena hanya `shadcn/tailwind.css` yang dipakai saat build. Perubahan CSS di versi ini hanya utility `shimmer`, yang tidak dipakai.
+- `package-lock.json`: `npm audit fix` tanpa `--force`. Sisa satu temuan dibereskan dengan `zod` 4.6.5 ke 4.6.7 (dependensi langsung yang versinya dipaku, jadi tidak ikut `npm audit fix`). `npm audit` dari 27 temuan (2 critical, 9 high) menjadi 0.
+- `next.config.ts` tidak berubah; `dangerouslyAllowLocalIP` dan `remotePatterns` masih berlaku di 16.5.3.
+- Test: `npm ci`, `npm run lint`, `npm run typecheck`, `npm run check:slop`, `npm run build`, `docker build`. Container hasil build dengan backend `a2b873a` (SQLite sementara + `DemoSeeder`, host `be.localhost` diarahkan ke `127.0.0.1` seperti VPS): 120 URL `/_next/image` foto galeri dan 6 lainnya 200, URL di luar pola 400; login Kepala Sekolah, penjaga route, proxy, logout; beranda, pengaturan absensi (peta), dan album galeri di browser tanpa error console. Sesudah `zod` naik, `npm ci`, lint, typecheck, `check:slop`, build, dan `docker build` diulang; di container, validasi form kosong (login wali, ganti password, PPDB langkah 1) menampilkan pesannya dan login wali dengan akun demo sampai ke Ganti Password. Belum: deploy ke VPS.
 
 ### Galeri berjalan di landing: semua foto membesar, jeda hanya di atas foto (branch `fe/galeri-berjalan-hover`)
 

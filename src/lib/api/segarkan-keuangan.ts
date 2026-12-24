@@ -12,7 +12,7 @@ export function useSegarkanKeuangan() {
   const queryClient = useQueryClient();
   return () =>
     Promise.all(
-      [queryKeys.tagihan.semua, queryKeys.pembayaran.semua, ["laporan"], ["dashboard"]].map((queryKey) =>
+      [queryKeys.tagihan.semua, queryKeys.pembayaran.semua, ["laporan"], queryKeys.dashboardSemua].map((queryKey) =>
         queryClient.invalidateQueries({ queryKey }),
       ),
     );

@@ -25,7 +25,7 @@ export function useLengkapiDataAnak(muridId: number) {
     mutationFn: (body: BodyLengkapiAnak) => ambilData(api.PATCH("/wali/anak/{id}", { params: { path: { id: muridId } }, body })),
     onSuccess: async (hasil) => {
       queryClient.setQueryData(queryKeys.murid.detail(muridId), hasil.data);
-      await Promise.all([queryClient.invalidateQueries({ queryKey: queryKeys.anakWali }), queryClient.invalidateQueries({ queryKey: ["dashboard"] })]);
+      await Promise.all([queryClient.invalidateQueries({ queryKey: queryKeys.anakWali }), queryClient.invalidateQueries({ queryKey: queryKeys.dashboardSemua })]);
     },
   });
 }

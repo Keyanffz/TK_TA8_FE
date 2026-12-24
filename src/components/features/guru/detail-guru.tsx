@@ -61,11 +61,11 @@ function ResetTautanGoogle({ guru }: { guru: Guru }) {
 }
 
 export function DetailGuru({ id }: { id: number }) {
-  const { data: guru, isPending, isError, error, refetch } = useDetailGuru(id);
+  const { data: guru, isPending, isLoadingError, error, refetch } = useDetailGuru(id);
   const ubah = useUbahGuru(id);
 
   if (isPending) return <Skeleton aria-label="Memuat data guru" className="h-96 rounded-xl" />;
-  if (isError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
+  if (isLoadingError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
 
   return (
     <div className="grid gap-6 lg:grid-cols-[320px_1fr] lg:items-start">
@@ -105,7 +105,7 @@ export function DetailGuru({ id }: { id: number }) {
                   return level ? [`${LABEL_MODUL_IZIN[modul]} (${LABEL_LEVEL_IZIN[level].toLowerCase()})`] : [];
                 }).join(", ") || "Tanpa izin tambahan"}
               </dd>
-              <Link href="/mudarris/hak-akses" className="text-sm font-bold text-primary-strong hover:underline">
+              <Link href="/mudarris/hak-akses" className="text-sm font-bold text-primary-strong hover:underline max-md:inline-flex max-md:min-h-11 max-md:items-center">
                 Atur di Hak Akses Guru
               </Link>
             </div>

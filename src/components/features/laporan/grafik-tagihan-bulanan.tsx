@@ -14,7 +14,7 @@ const SERI = [
 
 const bulanPendek = new Intl.DateTimeFormat("id-ID", { month: "short", year: "2-digit", timeZone: "UTC" });
 export const bulanPanjang = new Intl.DateTimeFormat("id-ID", { month: "long", year: "numeric", timeZone: "UTC" });
-const angkaRingkas = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 1 });
+export const angkaRingkas = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 1 });
 
 export function keTanggalBulan(bulan: string): Date {
   return new Date(`${bulan}-01T00:00:00Z`);
@@ -40,7 +40,7 @@ function IsiTooltip({ active, payload, data }: TooltipContentProps & { data: rea
           <span className="ml-auto font-bold tabular-nums">{formatRupiah(titik[seri.kunci])}</span>
         </p>
       ))}
-      <p className="mt-1 text-muted-foreground">{titik.persen_lunas}% lunas</p>
+      <p className="mt-1 text-muted-foreground">{angkaRingkas.format(titik.persen_lunas)}% lunas</p>
     </div>
   );
 }

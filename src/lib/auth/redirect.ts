@@ -11,7 +11,9 @@ export function amankanTujuan(next: string | null | undefined, cadangan = "/dash
     return cadangan;
   }
   try {
-    if (new URL(next, ORIGIN_UJI).origin !== ORIGIN_UJI) {
+    const hasil = new URL(next, ORIGIN_UJI);
+    // "/.//situs-lain.com" lolos cek origin, tetapi setelah titik dinormalkan path-nya "//situs-lain.com".
+    if (hasil.origin !== ORIGIN_UJI || hasil.pathname.startsWith("//")) {
       return cadangan;
     }
   } catch {

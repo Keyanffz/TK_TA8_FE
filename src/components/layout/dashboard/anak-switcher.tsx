@@ -24,7 +24,7 @@ export function AnakSwitcher() {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="flex min-h-11 items-center gap-2 rounded-full bg-primary-foreground/15 py-1 pr-3 pl-1 font-heading text-sm font-bold transition-colors hover:bg-primary-foreground/25 lg:bg-primary-soft lg:text-primary-strong lg:hover:bg-primary-soft-strong">
+      <DropdownMenuTrigger className="flex min-h-11 items-center gap-2 rounded-full bg-primary-strong py-1 pr-3 pl-1 font-heading text-sm font-bold transition-colors hover:bg-primary-deep lg:bg-primary-soft lg:text-primary-strong lg:hover:bg-primary-soft-strong">
         <FotoProfil nama={anakAktif.nama_panggilan} url={anakAktif.foto_url} ukuran={32} className="size-8 text-xs" />
         <span className="max-w-28 truncate">
           <span className="sr-only">Anak aktif: </span>

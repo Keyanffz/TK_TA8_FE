@@ -19,14 +19,14 @@ import { formatTanggal } from "@/lib/format";
 /** Tanpa izin kelola konten website album hanya bisa dilihat (A2.13). */
 export function DetailAlbum({ id, bisaKelola }: { id: number; bisaKelola: boolean }) {
   const router = useRouter();
-  const { data: album, isPending, isError, error, refetch } = useDetailAlbum(id);
+  const { data: album, isPending, isLoadingError, error, refetch } = useDetailAlbum(id);
   const hapus = useHapusAlbum();
   const tambah = useTambahFotoAlbum(id);
   const ubah = useUbahFotoGaleri();
   const hapusFoto = useHapusFotoGaleri();
 
   if (isPending) return <Skeleton aria-label="Memuat album" className="h-96 rounded-xl" />;
-  if (isError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
+  if (isLoadingError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} judulUtama />;
 
   return (
     <div className="flex flex-col gap-6">

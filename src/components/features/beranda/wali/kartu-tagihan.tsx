@@ -84,7 +84,7 @@ export function KartuTagihan({ namaAnak, tagihan, totalBelumBayar }: KartuTagiha
                   <span className="block text-xs text-muted-foreground">Jatuh tempo {formatTanggal(item.jatuh_tempo)}</span>
                 </span>
                 <span className="text-right">
-                  <span className="block text-sm font-bold tabular-nums">{formatRupiah(item.sisa)}</span>
+                  {tagihan.length > 1 || item.sisa !== totalBelumBayar ? <span className="block text-sm font-bold tabular-nums">{formatRupiah(item.sisa)}</span> : null}
                   <StatusBadge nada={NADA_STATUS_TAGIHAN[item.status]}>{LABEL_STATUS_TAGIHAN[item.status]}</StatusBadge>
                 </span>
               </Link>

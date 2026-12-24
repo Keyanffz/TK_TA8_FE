@@ -36,11 +36,11 @@ export function KartuAnak({ namaPanggilan, namaLengkap, kelas, fotoUrl, hubungan
       </div>
       <div className="min-w-0">
         <p className="font-heading text-2xl leading-none font-extrabold">{namaPanggilan}</p>
-        {namaLengkap ? <p className="mt-1 truncate text-sm text-primary-foreground/90">{namaLengkap}</p> : null}
+        {namaLengkap ? <p className="mt-1 truncate text-sm text-primary-foreground">{namaLengkap}</p> : null}
         <p className="mt-2 flex flex-wrap gap-2 text-xs font-bold">
           <span className="rounded-full bg-highlight px-2.5 py-0.5 text-highlight-foreground">{kelas ?? "Belum ada kelas"}</span>
           {hubungan ? (
-            <span className="rounded-full bg-primary-foreground/15 px-2.5 py-0.5">Anda: {LABEL_HUBUNGAN[hubungan]}</span>
+            <span className="rounded-full bg-primary-strong px-2.5 py-0.5">Anda: {LABEL_HUBUNGAN[hubungan]}</span>
           ) : null}
         </p>
       </div>

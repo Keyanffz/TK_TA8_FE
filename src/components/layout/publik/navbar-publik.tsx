@@ -12,7 +12,7 @@ export function NavbarPublik({ namaSekolah, logoUrl }: NavbarPublikProps) {
   return (
     <header className="sticky top-0 z-40 bg-primary text-primary-foreground shadow-sm">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:gap-4 sm:px-6">
-        <Link href="/" className="group flex min-w-0 items-center gap-2 sm:gap-3">
+        <Link href="/" className="group flex min-w-0 items-center max-md:min-h-11 gap-2 sm:gap-3">
           <span className="rounded-full bg-card p-0.5 transition-[rotate] duration-200 group-hover:-rotate-12">
             <LogoSekolah logoUrl={logoUrl} namaSekolah={namaSekolah} ukuran={40} prioritas className="size-9 sm:size-10" />
           </span>
@@ -24,7 +24,7 @@ export function NavbarPublik({ namaSekolah, logoUrl }: NavbarPublikProps) {
             <Link
               key={tautan.href}
               href={tautan.href}
-              className="rounded-md px-3 py-2 text-sm font-bold transition-colors duration-150 hover:bg-primary-foreground/15"
+              className="rounded-md px-3 py-2 text-sm font-bold transition-colors duration-150 hover:bg-primary-strong"
             >
               {tautan.label}
             </Link>

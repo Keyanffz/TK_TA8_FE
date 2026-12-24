@@ -29,7 +29,7 @@ export function FeedPengumuman({ penulis, beranda }: { penulis: boolean; beranda
   const [tab, setTab] = useQueryState("tab", parseAsStringLiteral(TAB).withDefault("semua"));
   const [cari, setCari] = useQueryState("cari", parseAsString.withDefault(""));
   const [halaman, setHalaman] = useQueryState("page", parseAsInteger.withDefault(1));
-  const { data, isPending, isError, error, refetch, isPlaceholderData } = useDaftarPengumuman({
+  const { data, isPending, isLoadingError, error, refetch, isPlaceholderData } = useDaftarPengumuman({
     halaman,
     search: cari,
     terbit: tab === "semua" ? null : tab === "terbit",
@@ -62,7 +62,7 @@ export function FeedPengumuman({ penulis, beranda }: { penulis: boolean; beranda
       ) : null}
       {isPending ? (
         <Skeleton aria-label="Memuat pengumuman" className="h-60 rounded-xl" />
-      ) : isError ? (
+      ) : isLoadingError ? (
         <GalatMuat error={error} onCobaLagi={() => void refetch()} />
       ) : data.data.length === 0 ? (
         <EmptyState

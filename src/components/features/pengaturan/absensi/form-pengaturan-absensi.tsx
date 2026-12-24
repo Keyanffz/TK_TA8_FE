@@ -216,9 +216,9 @@ function FormIsi({ awal }: { awal: PengaturanAbsensi }) {
 
 /** Pengaturan absensi (grup `absensi`, A4), hanya untuk Kepala Sekolah. */
 export function FormPengaturanAbsensi() {
-  const { data, isPending, isError, error, refetch } = usePengaturan("absensi", (mentah) => skemaAbsensi.parse(mentah));
+  const { data, isPending, isLoadingError, error, refetch } = usePengaturan("absensi", (mentah) => skemaAbsensi.parse(mentah));
 
   if (isPending) return <Skeleton className="h-96 rounded-xl" />;
-  if (isError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
+  if (isLoadingError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
   return <FormIsi awal={data} />;
 }

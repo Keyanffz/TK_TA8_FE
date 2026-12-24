@@ -25,7 +25,7 @@ export function JudulHalaman({ judul, deskripsi, warnaTepi = "text-background" }
       <TaburanBintang bintang={BINTANG_JUDUL} className="-z-10" />
       <div className="mx-auto max-w-6xl px-4 pt-10 pb-6 sm:px-6 md:pt-14">
         <h1 className="gerak-masuk-naik text-xl font-extrabold md:text-2xl">{judul}</h1>
-        {deskripsi ? <div className="mt-3 max-w-prose text-primary-foreground/95">{deskripsi}</div> : null}
+        {deskripsi ? <div className="mt-3 max-w-prose text-primary-foreground">{deskripsi}</div> : null}
       </div>
       <TepiBergelombang className={warnaTepi} />
     </div>

@@ -114,11 +114,11 @@ function DialogElemen({ elemen, urutanBaru, pemicu }: { elemen: ElemenPenilaian 
 
 /** Elemen penilaian rapor Kurikulum Merdeka PAUD (A2.8), dikelola Kepala Sekolah. */
 export function ElemenPenilaianSekolah() {
-  const { data, isPending, isError, error, refetch } = useElemenPenilaian();
+  const { data, isPending, isLoadingError, error, refetch } = useElemenPenilaian();
   const hapus = useHapusElemen();
 
   if (isPending) return <Skeleton className="h-60 rounded-xl" />;
-  if (isError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
+  if (isLoadingError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
   const urutanBaru = Math.max(0, ...data.map((item) => item.urutan)) + 1;
 
   return (
