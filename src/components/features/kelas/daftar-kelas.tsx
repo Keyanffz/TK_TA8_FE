@@ -106,7 +106,7 @@ export function DaftarKelas({ bisaKelola }: { bisaKelola: boolean }) {
             <select
               value={taId ?? ""}
               onChange={(event) => void setTaDipilih(event.target.value ? Number(event.target.value) : null)}
-              className="h-11 rounded-md border border-input bg-card px-3 font-bold md:h-10"
+              className="h-11 rounded-md border border-input bg-card px-3 font-bold md:h-10 pointer-coarse:min-h-11"
             >
               {(tahunAjaran.data ?? []).map((ta) => (
                 <option key={ta.id} value={ta.id}>

@@ -27,7 +27,7 @@ export function DaftarTunggakan() {
           <select
             value={kelasId ?? ""}
             onChange={(e) => void setKelasId(e.target.value ? Number(e.target.value) : null)}
-            className="h-11 rounded-md border border-input bg-card px-3 font-bold md:h-10"
+            className="h-11 rounded-md border border-input bg-card px-3 font-bold md:h-10 pointer-coarse:min-h-11"
           >
             <option value="">Semua kelas</option>
             {(kelas.data ?? [])

@@ -85,7 +85,7 @@ function FormTautkanWali({ murid, onSelesai }: { murid: MuridDetail; onSelesai: 
         <select
           value={hubungan ?? ""}
           onChange={(event) => setHubungan(HUBUNGAN.find((nilai) => nilai === event.target.value) ?? null)}
-          className="h-11 rounded-md border border-input bg-card px-2 font-normal md:h-10"
+          className="h-11 rounded-md border border-input bg-card px-2 font-normal md:h-10 pointer-coarse:min-h-11"
         >
           <option value="" disabled>
             Pilih hubungan

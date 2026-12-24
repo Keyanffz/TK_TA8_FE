@@ -60,7 +60,7 @@ export function UnggahGambarCms({ label, nilai, onUbah, deskripsi, error, rasio 
         <div className="flex flex-wrap gap-2">
           <label
             htmlFor={id}
-            className="inline-flex min-h-11 md:min-h-10 cursor-pointer items-center gap-2 rounded-md border border-input bg-card px-3 font-heading text-sm font-bold text-primary-strong hover:bg-primary-soft has-focus-visible:ring-2 has-focus-visible:ring-ring"
+            className="inline-flex min-h-11 md:min-h-10 pointer-coarse:min-h-11 cursor-pointer items-center gap-2 rounded-md border border-input bg-card px-3 font-heading text-sm font-bold text-primary-strong hover:bg-primary-soft has-focus-visible:ring-2 has-focus-visible:ring-ring"
           >
             <ImagePlus aria-hidden="true" className="size-4" />
             {unggah.isPending ? "Mengunggah..." : nilai.url ? "Ganti gambar" : "Pilih gambar"}
