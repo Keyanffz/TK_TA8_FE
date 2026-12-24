@@ -30,6 +30,17 @@ function KontakUtama({ baris }: { baris: BarisImportMurid }) {
   );
 }
 
+function Hasil({ baris }: { baris: BarisImportMurid }) {
+  if (baris.valid) return <StatusBadge nada="sukses">Siap diimpor</StatusBadge>;
+  return (
+    <ul className="flex list-disc flex-col gap-0.5 pl-4 text-sm text-status-bahaya">
+      {baris.alasan.map((alasan) => (
+        <li key={alasan}>{alasan}</li>
+      ))}
+    </ul>
+  );
+}
+
 /** Hasil pemeriksaan per baris; baris invalid ditandai beserta alasannya. Baris valid boleh disembunyikan. */
 export function TabelPratinjau({ pratinjau }: { pratinjau: PratinjauImportMurid }) {
   const [hanyaBermasalah, setHanyaBermasalah] = useState(pratinjau.ringkasan.invalid > 0);
@@ -59,14 +70,22 @@ export function TabelPratinjau({ pratinjau }: { pratinjau: PratinjauImportMurid 
               <TableHead>NISN</TableHead>
               <TableHead>Status</TableHead>
               <TableHead>Kontak utama</TableHead>
-              <TableHead>Hasil pemeriksaan</TableHead>
+              <TableHead className="max-md:hidden">Hasil pemeriksaan</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {baris.map((item) => (
               <TableRow key={item.nomor} className={item.valid ? undefined : "bg-status-bahaya-soft/40"}>
                 <TableCell className="tabular-nums">{item.nomor}</TableCell>
-                <TableCell className="font-bold">{item.data.nama_lengkap ?? "-"}</TableCell>
+                <TableCell>
+                  {/* Di layar kecil kolom paling kanan baru terlihat sesudah digeser, jadi hasilnya ikut di bawah nama. */}
+                  <div className="min-w-48">
+                    <p className="font-bold">{item.data.nama_lengkap ?? "-"}</p>
+                    <div className="mt-1 md:hidden">
+                      <Hasil baris={item} />
+                    </div>
+                  </div>
+                </TableCell>
                 <TableCell className="tabular-nums">{item.data.nisn ?? "-"}</TableCell>
                 <TableCell className="capitalize">
                   <Keterangan baris={item} />
@@ -74,16 +93,8 @@ export function TabelPratinjau({ pratinjau }: { pratinjau: PratinjauImportMurid 
                 <TableCell>
                   <KontakUtama baris={item} />
                 </TableCell>
-                <TableCell>
-                  {item.valid ? (
-                    <StatusBadge nada="sukses">Siap diimpor</StatusBadge>
-                  ) : (
-                    <ul className="flex list-disc flex-col gap-0.5 pl-4 text-sm text-status-bahaya">
-                      {item.alasan.map((alasan) => (
-                        <li key={alasan}>{alasan}</li>
-                      ))}
-                    </ul>
-                  )}
+                <TableCell className="max-md:hidden">
+                  <Hasil baris={item} />
                 </TableCell>
               </TableRow>
             ))}
