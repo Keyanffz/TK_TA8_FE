@@ -19,9 +19,9 @@ type Tab = (typeof TAB)[number];
 const TAB_KONTEN = ["beranda"] as const satisfies readonly Tab[];
 const LABEL_TAB: Record<Tab, string> = { tagihan: "Tagihan", ppdb: "PPDB", beranda: "Beranda Wali", elemen: "Elemen Penilaian" };
 
-function Muat<T>({ hasil, children }: { hasil: { data: T | undefined; isPending: boolean; isError: boolean; error: unknown; refetch: () => unknown }; children: (data: T) => ReactNode }) {
+function Muat<T>({ hasil, children }: { hasil: { data: T | undefined; isPending: boolean; error: unknown; refetch: () => unknown }; children: (data: T) => ReactNode }) {
   if (hasil.isPending) return <Skeleton className="h-72 rounded-xl" />;
-  if (hasil.isError || hasil.data === undefined) return <GalatMuat error={hasil.error} onCobaLagi={() => void hasil.refetch()} />;
+  if (hasil.data === undefined) return <GalatMuat error={hasil.error} onCobaLagi={() => void hasil.refetch()} />;
   return children(hasil.data);
 }
 

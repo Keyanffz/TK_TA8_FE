@@ -20,7 +20,7 @@ function kataCariMurid(murid: { nis: string | null; nama_lengkap: string } | und
 
 /** Tagihan terbaru di detail murid (B4); daftar lengkap lewat halaman Tagihan. */
 export function TagihanMurid({ muridId }: { muridId: number }) {
-  const { data, isPending, isError, error, refetch } = useDaftarTagihan({ halaman: 1, muridId, perHalaman: JUMLAH_TAMPIL });
+  const { data, isPending, isLoadingError, error, refetch } = useDaftarTagihan({ halaman: 1, muridId, perHalaman: JUMLAH_TAMPIL });
 
   return (
     <section aria-labelledby="judul-tagihan-murid" className="rounded-xl border border-border bg-card p-5 shadow-sm">
@@ -36,7 +36,7 @@ export function TagihanMurid({ muridId }: { muridId: number }) {
       </div>
       {isPending ? (
         <Skeleton className="h-32" />
-      ) : isError ? (
+      ) : isLoadingError ? (
         <GalatMuat error={error} onCobaLagi={() => void refetch()} />
       ) : data.data.length === 0 ? (
         <p className="text-sm text-muted-foreground">Belum ada tagihan untuk murid ini.</p>

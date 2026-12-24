@@ -11,6 +11,7 @@ import { KolomArea, KolomTeks } from "@/components/shared/kolom-teks";
 import { Button } from "@/components/ui/button";
 import { ApiError, pesanError, terapkanErrorValidasi } from "@/lib/api/errors";
 import { useIsiRapor } from "@/lib/api/rapor";
+import { usePeringatanBelumDisimpan } from "@/lib/use-peringatan-belum-disimpan";
 import type { RaporDetail } from "@/types/domain";
 
 const MAKS_TEKS = 3000;
@@ -63,6 +64,7 @@ export function EditorRapor({ rapor, bolehUnggahFoto, labelSimpan, onUbahBelumTe
   const { errors, isDirty, isSubmitting } = form.formState;
 
   useEffect(() => onUbahBelumTersimpan(isDirty), [isDirty, onUbahBelumTersimpan]);
+  usePeringatanBelumDisimpan(isDirty);
 
   const simpan = form.handleSubmit(async (nilai) => {
     try {

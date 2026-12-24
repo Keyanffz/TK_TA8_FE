@@ -61,11 +61,11 @@ function ResetTautanGoogle({ guru }: { guru: Guru }) {
 }
 
 export function DetailGuru({ id }: { id: number }) {
-  const { data: guru, isPending, isError, error, refetch } = useDetailGuru(id);
+  const { data: guru, isPending, isLoadingError, error, refetch } = useDetailGuru(id);
   const ubah = useUbahGuru(id);
 
   if (isPending) return <Skeleton aria-label="Memuat data guru" className="h-96 rounded-xl" />;
-  if (isError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
+  if (isLoadingError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
 
   return (
     <div className="grid gap-6 lg:grid-cols-[320px_1fr] lg:items-start">

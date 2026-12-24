@@ -52,7 +52,6 @@ export function useDetailRapor(id: number) {
   return useQuery({
     queryKey: queryKeys.rapor.detail(id),
     queryFn: async () => (await ambilData(api.GET("/rapor/{id}", { params: { path: { id } } }))).data,
-    retry: false,
   });
 }
 

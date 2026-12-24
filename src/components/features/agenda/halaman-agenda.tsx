@@ -75,7 +75,7 @@ export function HalamanAgenda({ kelola }: { kelola: boolean }) {
   const [bulanUrl, setBulan] = useQueryState("bulan", parseAsString);
   const [hari, setHari] = useQueryState("hari", parseAsString);
   const bulan = bulanUrl && POLA_BULAN.test(bulanUrl) ? bulanUrl : bulanJakarta();
-  const { data, isPending, isError, error, refetch, isPlaceholderData } = useAgendaBulan(bulan);
+  const { data, isPending, isLoadingError, error, refetch, isPlaceholderData } = useAgendaBulan(bulan);
   const hariDipilih = hari?.startsWith(bulan) ? hari : null;
   const daftar = (data ?? []).filter((item) => !hariDipilih || (item.tanggal_mulai <= hariDipilih && item.tanggal_selesai >= hariDipilih));
 
@@ -126,7 +126,7 @@ export function HalamanAgenda({ kelola }: { kelola: boolean }) {
 
       {isPending ? (
         <Skeleton aria-label="Memuat agenda" className="h-96 rounded-xl" />
-      ) : isError ? (
+      ) : isLoadingError ? (
         <GalatMuat error={error} onCobaLagi={() => void refetch()} />
       ) : (
         <div className={cn("grid gap-5 lg:grid-cols-[1fr_22rem] lg:items-start", isPlaceholderData && "opacity-60")}>

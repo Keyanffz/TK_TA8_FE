@@ -20,10 +20,10 @@ import { cn } from "@/lib/utils";
 /** Riwayat pembayaran semua anak wali yang dicatat sekolah, dengan kwitansi untuk yang diterima. */
 export function PembayaranWali() {
   const [halaman, setHalaman] = useQueryState("page", parseAsInteger.withDefault(1));
-  const { data, isPending, isError, error, refetch, isPlaceholderData } = useDaftarPembayaran({ halaman });
+  const { data, isPending, isLoadingError, error, refetch, isPlaceholderData } = useDaftarPembayaran({ halaman });
 
   if (isPending) return <Skeleton aria-label="Memuat pembayaran" className="h-60 rounded-xl" />;
-  if (isError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
+  if (isLoadingError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
   if (data.data.length === 0) {
     return <EmptyState judul="Belum ada pembayaran." deskripsi="Pembayaran tunai yang dicatat sekolah muncul di sini beserta kwitansinya." />;
   }

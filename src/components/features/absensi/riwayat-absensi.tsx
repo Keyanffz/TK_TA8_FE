@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 /** Riwayat absensi milik pengguna yang login, per bulan. */
 export function RiwayatAbsensi() {
   const { bulan, bulanIni, setBulan } = useBulanDipilih();
-  const { data, isPending, isError, error, refetch, isPlaceholderData } = useRiwayatAbsensi(bulan, null);
+  const { data, isPending, isLoadingError, error, refetch, isPlaceholderData } = useRiwayatAbsensi(bulan, null);
 
   return (
     <div className="flex flex-col gap-4">
@@ -22,7 +22,7 @@ export function RiwayatAbsensi() {
 
       {isPending ? (
         <Skeleton className="h-64 rounded-xl" />
-      ) : isError ? (
+      ) : isLoadingError ? (
         <GalatMuat error={error} onCobaLagi={() => void refetch()} />
       ) : data.length === 0 ? (
         <EmptyState judul={`Belum ada absensi di ${formatBulan(bulan)}.`} deskripsi="Absensi muncul di sini setelah Anda absen masuk atau pulang." />

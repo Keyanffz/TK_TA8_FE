@@ -23,6 +23,7 @@ import { pesanError, terapkanErrorValidasi } from "@/lib/api/errors";
 import type { BodyMurid } from "@/lib/api/murid";
 import { formatTanggal } from "@/lib/format";
 import { hariIniJakarta } from "@/lib/tanggal";
+import { usePeringatanBelumDisimpan } from "@/lib/use-peringatan-belum-disimpan";
 import type { MuridDetail } from "@/types/domain";
 
 // Staf boleh menyimpan formulir yang belum lengkap (A2.16): yang wajib hanya data diri lama dan tanggal masuk.
@@ -77,7 +78,8 @@ type FormMuridProps = {
 export function FormMurid({ murid, kirim, labelSimpan, langkahAwal = LANGKAH.dataAnak, sesudahSimpan }: FormMuridProps) {
   const [langkah, setLangkah] = useState(langkahAwal);
   const form = useForm<NilaiMurid>({ resolver: zodResolver(skemaMurid), defaultValues: nilaiAwal(murid), shouldUnregister: false });
-  const { errors, isSubmitting } = form.formState;
+  const { errors, isSubmitting, isDirty } = form.formState;
+  usePeringatanBelumDisimpan(isDirty);
 
   const keLangkahError = () => setLangkah(langkahDenganError((field) => form.getFieldState(field).invalid, FIELD_TAMBAHAN) ?? LANGKAH.konfirmasi);
 

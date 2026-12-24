@@ -28,10 +28,10 @@ const SEMESTER = [1, 2] as const;
 /** Antrean rapor berstatus diajukan, yang paling lama menunggu di atas. */
 export function AntreanReviewRapor() {
   const [halaman, setHalaman] = useQueryState("page", parseAsInteger.withDefault(1));
-  const { data, isPending, isError, error, refetch, isPlaceholderData } = useDaftarRapor({ halaman, status: "diajukan", sort: "diajukan_at" });
+  const { data, isPending, isLoadingError, error, refetch, isPlaceholderData } = useDaftarRapor({ halaman, status: "diajukan", sort: "diajukan_at" });
 
   if (isPending) return <Skeleton aria-label="Memuat antrean rapor" className="h-60 rounded-xl" />;
-  if (isError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
+  if (isLoadingError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
   if (data.data.length === 0) {
     return <EmptyState judul="Tidak ada rapor yang menunggu review." deskripsi="Rapor yang diajukan guru akan muncul di sini." />;
   }

@@ -29,7 +29,7 @@ export function BerandaWali({ namaWali }: { namaWali: string }) {
 }
 
 function BerandaAnak({ namaWali, anak }: { namaWali: string; anak: AnakRingkas }) {
-  const { data, isPending, isError, error, refetch } = useDashboardWali(anak.id);
+  const { data, isPending, isLoadingError, error, refetch } = useDashboardWali(anak.id);
 
   return (
     <>
@@ -45,7 +45,7 @@ function BerandaAnak({ namaWali, anak }: { namaWali: string; anak: AnakRingkas }
       <div className={`${KELAS_ISI} masuk-bergiliran mt-2 flex flex-col gap-6`}>
         {isPending ? (
           <KerangkaBeranda />
-        ) : isError ? (
+        ) : isLoadingError ? (
           <GalatMuat error={error} onCobaLagi={() => void refetch()} />
         ) : (
           <>

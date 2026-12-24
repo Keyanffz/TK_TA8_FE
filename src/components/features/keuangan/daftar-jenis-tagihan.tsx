@@ -80,7 +80,7 @@ export function DaftarJenisTagihan() {
       </div>
       {jenis.isPending ? (
         <Skeleton className="h-48 rounded-xl" />
-      ) : jenis.isError ? (
+      ) : jenis.isLoadingError ? (
         <GalatMuat error={jenis.error} onCobaLagi={() => void jenis.refetch()} />
       ) : jenis.data.length === 0 ? (
         <EmptyState judul="Belum ada jenis tagihan di tahun ajaran ini." deskripsi="Tambahkan SPP bulanan dan tagihan sekali bayar seperti uang pendidikan atau seragam." />

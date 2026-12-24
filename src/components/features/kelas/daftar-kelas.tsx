@@ -125,7 +125,7 @@ export function DaftarKelas({ bisaKelola }: { bisaKelola: boolean }) {
             <Skeleton key={indeks} className="h-48 rounded-xl" />
           ))}
         </div>
-      ) : kelas.isError ? (
+      ) : kelas.isLoadingError ? (
         <GalatMuat error={kelas.error} onCobaLagi={() => void kelas.refetch()} />
       ) : kelas.data.length === 0 ? (
         <EmptyState

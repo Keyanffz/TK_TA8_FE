@@ -17,10 +17,10 @@ import { cn } from "@/lib/utils";
 /** Semua album galeri, termasuk yang belum tampil di website. */
 export function DaftarAlbum() {
   const [halaman, setHalaman] = useQueryState("page", parseAsInteger.withDefault(1));
-  const { data, isPending, isError, error, refetch, isPlaceholderData } = useDaftarAlbum(halaman);
+  const { data, isPending, isLoadingError, error, refetch, isPlaceholderData } = useDaftarAlbum(halaman);
 
   if (isPending) return <Skeleton aria-label="Memuat album" className="h-72 rounded-xl" />;
-  if (isError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
+  if (isLoadingError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
   if (data.data.length === 0) return <EmptyState judul="Belum ada album galeri." deskripsi="Buat album untuk kegiatan sekolah yang fotonya boleh dilihat umum." />;
 
   return (

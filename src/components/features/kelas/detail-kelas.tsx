@@ -83,11 +83,11 @@ function bisaAbsensiMurid(kelas: KelasDetail, kepalaSekolah: boolean, guruId: nu
 
 /** `bisaKelola` = Kepala Sekolah. `guruId` = profil guru pengguna yang login. */
 export function DetailKelas({ id, bisaKelola, guruId }: { id: number; bisaKelola: boolean; guruId: number | null }) {
-  const { data: kelas, isPending, isError, error, refetch } = useDetailKelas(id);
+  const { data: kelas, isPending, isLoadingError, error, refetch } = useDetailKelas(id);
   const [tab, setTab] = useQueryState("tab", parseAsStringLiteral(TAB).withDefault("murid"));
 
   if (isPending) return <Skeleton aria-label="Memuat kelas" className="h-80 rounded-xl" />;
-  if (isError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
+  if (isLoadingError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
 
   const bagianMurid = (
     <section aria-labelledby="judul-murid-kelas">

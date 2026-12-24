@@ -18,7 +18,7 @@ import { formatRupiah } from "@/lib/format";
 const KELAS_ISI = "mx-auto max-w-6xl px-4 sm:px-6 lg:px-8";
 
 export function BerandaKepalaSekolah({ nama }: { nama: string }) {
-  const { data, isPending, isError, error, refetch } = useDashboardKepalaSekolah();
+  const { data, isPending, isLoadingError, error, refetch } = useDashboardKepalaSekolah();
 
   return (
     <>
@@ -28,7 +28,7 @@ export function BerandaKepalaSekolah({ nama }: { nama: string }) {
       <div className={`${KELAS_ISI} mt-2`}>
         {isPending ? (
           <Skeleton aria-label="Memuat beranda" className="h-96 rounded-xl" />
-        ) : isError ? (
+        ) : isLoadingError ? (
           <GalatMuat error={error} onCobaLagi={() => void refetch()} />
         ) : (
           <div className="flex flex-col gap-6">

@@ -15,12 +15,12 @@ import { rentangTanggal } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export function DaftarTahunAjaran() {
-  const { data, isPending, isError, error, refetch } = useDaftarTahunAjaran();
+  const { data, isPending, isLoadingError, error, refetch } = useDaftarTahunAjaran();
   const aktifkan = useAktifkanTahunAjaran();
   const hapus = useHapusTahunAjaran();
 
   if (isPending) return <Skeleton aria-label="Memuat tahun ajaran" className="h-40 rounded-xl" />;
-  if (isError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
+  if (isLoadingError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
   if (data.length === 0) {
     return (
       <EmptyState

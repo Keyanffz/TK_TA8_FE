@@ -55,6 +55,7 @@ Website publik dan dashboard sistem informasi TK Tarbiyatul Athfal 8 (TK Muslima
 | Revisi dari review landing dan PPDB 24 November: efek hover kartu baru, galeri landing berjalan, tautan Semua pengumuman di bawah, isian angka dan contoh isian di formulir, penegasan kontak utama dan berkas (branch `fe/revisi-review-landing-ppdb`) | Selesai, menunggu review. Lint, typecheck, build, `check:slop` bersih; belum dicek di browser (dicek pemilik repo) |
 | Import murid menerima Excel rekapan guru: agama dan tanggal masuk bawaan di langkah Unggah File, teks langkah Unduh Template (branch `fe/import-excel-guru`; backend `be/import-excel-guru`) | Selesai, menunggu review; lint, typecheck, build, `check:slop`; uji browser halaman import dengan backend lokal dan file gaya guru buatan |
 | Audit FE 2026-12-24, Fase 1: dependensi (T2, R5) | Selesai; lint, typecheck, build, `check:slop`, build image Docker, uji gambar galeri dan login di container; belum di-deploy |
+| Audit FE 2026-12-24, Fase 2: isian yang hilang (T1, T3, S6, S8) | Selesai; lint, typecheck, build, `check:slop`, uji browser; belum di-deploy |
 
 Mode mock tidak dipakai: `api.json` final dari backend sudah tersedia sejak Fase 1, jadi semua request memakai backend asli dan tipe hasil generate. Tidak ada endpoint mock.
 
@@ -853,6 +854,14 @@ Tempat deploy belum ditentukan. Syarat yang sudah pasti:
 6. **Masuk dengan Google**: `NEXT_PUBLIC_GOOGLE_CLIENT_ID` diisi sebelum `npm run build`, dan origin FE produksi (misalnya `https://tkta8.sch.id`) didaftarkan di Authorized JavaScript origins Client ID itu di Google Cloud Console. Backend memakai Client ID yang sama di `GOOGLE_CLIENT_ID`.
 
 ## Changelog
+
+### Audit 2026-12-24 Fase 2: isian yang belum disimpan tidak lagi hilang (branch `fe/audit-001`)
+
+- T1, absensi murid: isian dibuat ulang hanya kalau catatan dari server berubah (`key` dibentuk dari isi data, bukan `dataUpdatedAt`). Sebelumnya tanda Sakit atau Izin yang belum disimpan kembali ke Hadir saat guru balik ke tab sesudah lebih dari 60 detik.
+- T3, muat ulang gagal: semua cek `isError` milik query diganti `isLoadingError` (54 file) dan `TabelData` memakai `!data`, jadi galat hanya menggantikan halaman kalau datanya belum pernah termuat. Riwayat absen terbaru tetap mengambil bulan lalu sesudah muat ulang gagal, `retry: false` di `useDetailRapor` dibuang, dan `isError` milik mutation tidak diubah. Akibat yang disengaja: kalau muat ulang di latar gagal, data lama tetap tampil tanpa pemberitahuan.
+- S6, peringatan keluar: `usePeringatanBelumDisimpan` dipasang di editor rapor, form pengumuman, form data murid, isian NIS massal, dan absensi murid. Belum ditangkap: tombol Kembali browser, pindah tab di dalam halaman (misalnya Absensi ke Murid), dan ganti tanggal absensi.
+- S8, unggah: file yang ditolak (format, PDF lebih dari 5 MB, gagal diproses, lewat batas) tidak lagi membatalkan file lain, dan namanya disebut di pesan. Daftar file disalin sebelum `await`, karena mengosongkan input juga mengosongkan `FileList` yang sama.
+- Test: `next build` + `next start`, backend `a2b873a` (SQLite sementara + `DemoSeeder`), akun uji lewat token. Sakit bertahan sesudah muat ulang (`Date.now` dimajukan 61 detik), simpan dan ganti tanggal jalan; editor rapor mempertahankan teks saat backend dimatikan, tab yang dibuka saat backend mati menampilkan `GalatMuat`; konfirmasi muncul di absensi, rapor, dan data murid yang diubah, tidak muncul sesudah disimpan atau pada form yang tidak disentuh; 2 foto + 1 `.txt` di Catat Kegiatan memasukkan 2 foto, batas 10 foto memberi pesan, tanpa meluber di 375 px.
 
 ### Dependensi: Next 16.5.3 dan sharp 0.35.6 (branch `fe/audit-001`)
 

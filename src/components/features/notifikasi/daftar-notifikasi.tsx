@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 export function DaftarNotifikasi() {
   const [halaman, setHalaman] = useQueryState("page", parseAsInteger.withDefault(1));
   const [hanyaBelum, setHanyaBelum] = useQueryState("belum", parseAsBoolean.withDefault(false));
-  const { data, isPending, isError, error, refetch, isPlaceholderData } = useDaftarNotifikasi(halaman, hanyaBelum);
+  const { data, isPending, isLoadingError, error, refetch, isPlaceholderData } = useDaftarNotifikasi(halaman, hanyaBelum);
   const { data: jumlahBelum = 0 } = useJumlahBelumDibaca();
   const bacaSemua = useBacaSemuaNotifikasi();
 
@@ -60,7 +60,7 @@ export function DaftarNotifikasi() {
           <Skeleton className="h-20" />
           <Skeleton className="h-20" />
         </div>
-      ) : isError ? (
+      ) : isLoadingError ? (
         <GalatMuat error={error} onCobaLagi={() => void refetch()} />
       ) : data.data.length === 0 ? (
         <EmptyState

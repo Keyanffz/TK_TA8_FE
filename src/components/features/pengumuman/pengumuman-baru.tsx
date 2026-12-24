@@ -38,7 +38,7 @@ function PengumumanTunggakan({ kelasId }: { kelasId: number | null }) {
   const tunggakan = useLaporanTunggakan(kelasId);
 
   if (tunggakan.isPending) return <Skeleton aria-label="Memuat daftar tunggakan" className="h-96 rounded-xl" />;
-  if (tunggakan.isError) return <GalatMuat error={tunggakan.error} onCobaLagi={() => void tunggakan.refetch()} />;
+  if (tunggakan.isLoadingError) return <GalatMuat error={tunggakan.error} onCobaLagi={() => void tunggakan.refetch()} />;
 
   const kelasDiampu = new Set((sesi.user?.guru?.kelas_diampu ?? []).map((kelas) => kelas.id));
   const murid = tunggakan.data.murid.filter((item) => bebasTarget || (item.kelas !== null && kelasDiampu.has(item.kelas.id)));

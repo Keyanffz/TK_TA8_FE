@@ -59,7 +59,7 @@ export function NotifikasiBell() {
               <Skeleton className="h-14" />
               <Skeleton className="h-14" />
             </div>
-          ) : terbaru.isError ? (
+          ) : terbaru.isLoadingError ? (
             <p className="p-4 text-sm text-muted-foreground">{pesanError(terbaru.error)}</p>
           ) : terbaru.data.length === 0 ? (
             <p className="p-4 text-sm text-muted-foreground">Belum ada notifikasi.</p>

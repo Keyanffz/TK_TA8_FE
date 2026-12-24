@@ -89,7 +89,7 @@ function Ringkasan({ peserta }: { peserta: AbsensiPerTanggal["peserta"] }) {
  */
 export function RekapHarian({ hak, pemberiSusulanId }: { hak: HakKoreksi; pemberiSusulanId: number | null }) {
   const { tanggal, hariIni, setTanggal } = useTanggalDipilih();
-  const { data, isPending, isError, error, refetch, isPlaceholderData } = useAbsensiHarian(tanggal);
+  const { data, isPending, isLoadingError, error, refetch, isPlaceholderData } = useAbsensiHarian(tanggal);
 
   const pesanTanpaAbsen = data ? pesanTanpaAbsensi(data) : null;
   // Di luar hari absensi hanya peserta yang ternyata punya baris absensi yang ditampilkan.
@@ -106,7 +106,7 @@ export function RekapHarian({ hak, pemberiSusulanId }: { hak: HakKoreksi; pember
 
       {isPending ? (
         <Skeleton className="h-64 rounded-xl" />
-      ) : isError ? (
+      ) : isLoadingError ? (
         <GalatMuat error={error} onCobaLagi={() => void refetch()} />
       ) : (
         <div className={cn("flex flex-col gap-4", isPlaceholderData && "opacity-60")}>

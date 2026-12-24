@@ -75,36 +75,35 @@ export function ZonaUnggah({ label, deskripsi, error, nilai, onUbah, terimaPdf =
   const tambah = async (daftar: FileList | null) => {
     setGalat(null);
     if (!daftar || daftar.length === 0) return;
-    const dipilih = [...daftar].slice(0, maks - nilai.length);
+    // Disalin sebelum await pertama: onChange mengosongkan input, dan FileList ikut kosong.
+    const dipilih = [...daftar];
+    const kuota = maks - nilai.length;
     const hasil: File[] = [];
+    const tidakIkut = new Map<string, string[]>();
+    const tolak = (alasan: string, nama: string) => tidakIkut.set(alasan, [...(tidakIkut.get(alasan) ?? []), nama]);
     setMemproses(true);
-    try {
-      for (const file of dipilih) {
-        if (terimaPdf && file.type === TIPE_PDF) {
-          if (file.size > UKURAN_MAKS_UNGGAH_BYTE) {
-            setGalat(`${file.name} lebih dari 5 MB. Perkecil file PDF-nya atau kirim foto dokumen.`);
-            return;
-          }
-          hasil.push(file);
-        } else if (tipeGambarDiterima(file)) {
+    for (const file of dipilih) {
+      if (hasil.length === kuota) {
+        tolak(`tidak ditambahkan karena batasnya ${maks} file.`, file.name);
+      } else if (terimaPdf && file.type === TIPE_PDF) {
+        if (file.size > UKURAN_MAKS_UNGGAH_BYTE) tolak("tidak ditambahkan karena lebih dari 5 MB. Perkecil file PDF-nya atau kirim foto dokumen.", file.name);
+        else hasil.push(file);
+      } else if (tipeGambarDiterima(file)) {
+        try {
           hasil.push(await kompresGambar(file));
-        } else {
-          setGalat(
-            terimaPdf
-              ? `${file.name} tidak bisa diunggah. Pilih foto (JPG, PNG, WebP) atau PDF.`
-              : `${file.name} tidak bisa diunggah. Pilih foto berformat JPG, PNG, atau WebP.`,
-          );
-          return;
+        } catch (penyebab) {
+          console.error("Memproses file gagal:", penyebab);
+          tolak("tidak bisa diproses. Coba file lain.", file.name);
         }
+      } else {
+        tolak(`tidak ditambahkan karena formatnya tidak didukung. Pilih foto (JPG, PNG, WebP)${terimaPdf ? " atau PDF" : ""}.`, file.name);
       }
-      perubahanTerakhir.current = "tambah";
-      onUbah([...nilai, ...hasil]);
-    } catch (penyebab) {
-      console.error("Memproses file gagal:", penyebab);
-      setGalat("File tidak bisa diproses. Coba file lain.");
-    } finally {
-      setMemproses(false);
     }
+    setMemproses(false);
+    setGalat([...tidakIkut].map(([alasan, nama]) => `${nama.join(", ")} ${alasan}`).join(" ") || null);
+    if (hasil.length === 0) return;
+    perubahanTerakhir.current = "tambah";
+    onUbah([...nilai, ...hasil]);
   };
 
   const jatuhkan = (event: DragEvent<HTMLLabelElement>) => {
@@ -163,7 +162,7 @@ export function ZonaUnggah({ label, deskripsi, error, nilai, onUbah, terimaPdf =
         </label>
       )}
       {deskripsi ? <FieldDescription>{deskripsi}</FieldDescription> : null}
-      {pesan ? <FieldError>{pesan}</FieldError> : null}
+      {pesan ? <FieldError className="wrap-anywhere">{pesan}</FieldError> : null}
     </Field>
   );
 }

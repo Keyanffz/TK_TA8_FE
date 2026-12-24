@@ -14,6 +14,7 @@ import { useAbsensiMuridHarian, useSimpanAbsensiMurid, type BarisAbsensiMurid } 
 import { pesanError } from "@/lib/api/errors";
 import { LABEL_STATUS_ABSENSI_MURID } from "@/lib/constants/label";
 import { formatHariTanggal, formatNis } from "@/lib/format";
+import { usePeringatanBelumDisimpan } from "@/lib/use-peringatan-belum-disimpan";
 import { cn } from "@/lib/utils";
 import type { StatusAbsensiMurid } from "@/types/domain";
 
@@ -51,6 +52,11 @@ function FormHarian({ kelasId, data }: { kelasId: number; data: DataHarian }) {
   );
   const simpan = useSimpanAbsensiMurid(kelasId);
   const sudahDicatat = data.murid.some(({ status }) => status !== null);
+  const berubah = data.murid.some(({ murid, status, keterangan }) => {
+    const baris = isian.find(({ murid_id }) => murid_id === murid.id);
+    return !!baris && (baris.status !== (status ?? "hadir") || (baris.status !== "hadir" && (baris.keterangan ?? "") !== (keterangan ?? "")));
+  });
+  usePeringatanBelumDisimpan(berubah);
   const ubah = (muridId: number, perubahan: Partial<BarisAbsensiMurid>) =>
     setIsian((sebelum) => sebelum.map((baris) => (baris.murid_id === muridId ? { ...baris, ...perubahan } : baris)));
 
@@ -110,7 +116,7 @@ function FormHarian({ kelasId, data }: { kelasId: number; data: DataHarian }) {
 /** Absensi harian murid satu kelas: pilih tanggal, isi status tiap murid, simpan sekaligus. */
 export function IsianAbsensiMurid({ kelasId }: { kelasId: number }) {
   const { tanggal, hariIni, setTanggal } = useTanggalDipilih();
-  const { data, isPending, isError, error, refetch, isPlaceholderData, dataUpdatedAt } = useAbsensiMuridHarian(kelasId, tanggal);
+  const { data, isPending, isLoadingError, error, refetch, isPlaceholderData } = useAbsensiMuridHarian(kelasId, tanggal);
 
   return (
     <div className="flex flex-col gap-4">
@@ -122,13 +128,18 @@ export function IsianAbsensiMurid({ kelasId }: { kelasId: number }) {
       </div>
       {isPending || isPlaceholderData ? (
         <Skeleton className="h-64 rounded-xl" />
-      ) : isError ? (
+      ) : isLoadingError ? (
         <GalatMuat error={error} onCobaLagi={() => void refetch()} />
       ) : data.murid.length === 0 ? (
         <EmptyState judul="Belum ada murid di kelas ini." />
       ) : (
-        // Isian dimulai ulang setiap data tanggal itu dimuat ulang, termasuk setelah disimpan.
-        <FormHarian key={`${data.tanggal}-${dataUpdatedAt}`} kelasId={kelasId} data={data} />
+        // Isian dimulai ulang hanya kalau catatan di server berubah (setelah disimpan atau dicatat guru lain).
+        // Muat ulang dengan isi yang sama tidak menghapus isian yang belum disimpan.
+        <FormHarian
+          key={JSON.stringify([data.tanggal, data.murid.map(({ murid, status, keterangan }) => [murid.id, status, keterangan])])}
+          kelasId={kelasId}
+          data={data}
+        />
       )}
     </div>
   );

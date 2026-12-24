@@ -38,7 +38,7 @@ function PilihKelasAktif({ value, onChange, error }: { value: string; onChange: 
       value={value}
       onChange={(e) => onChange(e.target.value)}
       disabled={kelas.isPending}
-      error={error ?? (kelas.isError ? pesanError(kelas.error) : undefined)}
+      error={error ?? (kelas.isLoadingError ? pesanError(kelas.error) : undefined)}
     >
       <option value="">{kelas.isPending ? "Memuat kelas..." : "Pilih kelas"}</option>
       {kelasAktif.map((item) => (

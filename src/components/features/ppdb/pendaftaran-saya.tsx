@@ -35,13 +35,13 @@ function keterangan(pendaftaran: Pendaftaran): string {
 
 /** Pendaftaran PPDB milik wali yang masuk (`GET /pendaftaran` terbatas miliknya). */
 export function PendaftaranSaya() {
-  const { data, isPending, isError, error, refetch } = useQuery({
+  const { data, isPending, isLoadingError, error, refetch } = useQuery({
     queryKey: queryKeys.pendaftaranSaya,
     queryFn: async () => (await ambilData(api.GET("/pendaftaran", { params: { query: { per_page: 50 } } }))).data,
   });
 
   if (isPending) return <Skeleton aria-label="Memuat pendaftaran" className="h-32 rounded-xl" />;
-  if (isError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
+  if (isLoadingError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
   if (data.length === 0) {
     return <EmptyState judul="Belum ada pendaftaran." deskripsi="Pendaftaran kakak atau adik yang Anda kirim akan muncul di sini." />;
   }

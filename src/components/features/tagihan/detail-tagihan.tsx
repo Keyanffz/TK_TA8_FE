@@ -42,11 +42,11 @@ function Bagian({ judul, children }: { judul: string; children: ReactNode }) {
 }
 
 export function DetailTagihan({ id, peran }: { id: number; peran: PeranTagihan }) {
-  const { data: tagihan, isPending, isError, error, refetch } = useDetailTagihan(id);
+  const { data: tagihan, isPending, isLoadingError, error, refetch } = useDetailTagihan(id);
   const waliKelas = useWaliKelasMurid(tagihan?.murid.kelas?.id ?? null, peran === "guru" || peran === "keuangan-lihat");
 
   if (isPending) return <Skeleton aria-label="Memuat tagihan" className="h-96 rounded-xl" />;
-  if (isError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
+  if (isLoadingError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
 
   const petugas = peran === "keuangan" || peran === "kepala-sekolah";
   const terlambat = tagihan.status === "terlambat";

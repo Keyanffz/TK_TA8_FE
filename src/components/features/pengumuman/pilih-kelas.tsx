@@ -13,7 +13,7 @@ export function PilihKelas({ dipilih, onUbah, error }: { dipilih: readonly numbe
       <legend className="mb-2 text-sm font-bold">Kelas penerima</legend>
       {kelas.isPending ? (
         <Skeleton className="h-12" />
-      ) : kelas.isError ? (
+      ) : kelas.isLoadingError ? (
         <p className="text-sm text-destructive">{pesanError(kelas.error)}</p>
       ) : (
         <div className="flex flex-wrap gap-2">

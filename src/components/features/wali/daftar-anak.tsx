@@ -20,10 +20,10 @@ import { cn } from "@/lib/utils";
 
 export function DaftarAnak() {
   const { anakAktif, daftarAnak, pilih } = useAnakAktif();
-  const { data, isPending, isError, error, refetch } = useAnakWali();
+  const { data, isPending, isLoadingError, error, refetch } = useAnakWali();
 
   if (isPending) return <Skeleton aria-label="Memuat data anak" className="h-44 rounded-xl" />;
-  if (isError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
+  if (isLoadingError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
   if (data.length === 0) {
     return (
       <EmptyState

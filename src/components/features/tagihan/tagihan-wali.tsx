@@ -56,14 +56,14 @@ function KartuTagihanWali({ tagihan }: { tagihan: Tagihan }) {
 export function TagihanWali() {
   const { anakAktif } = useAnakAktif();
   const [tab, setTab] = useQueryState("tab", parseAsStringLiteral(TAB).withDefault("belum"));
-  const { data, isPending, isError, error, refetch } = useDaftarTagihan(
+  const { data, isPending, isLoadingError, error, refetch } = useDaftarTagihan(
     { halaman: 1, muridId: anakAktif?.id ?? null, perHalaman: TAGIHAN_SEKALIGUS },
     anakAktif !== null,
   );
 
   if (!anakAktif) return <EmptyState judul="Belum ada anak yang tertaut." deskripsi="Tambahkan anak dari menu Anak Saya." />;
   if (isPending) return <Skeleton aria-label="Memuat tagihan" className="h-60 rounded-xl" />;
-  if (isError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
+  if (isLoadingError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
 
   const belumLunas = data.data.filter((item) => tagihanTerbuka(item.status)).sort((a, b) => a.jatuh_tempo.localeCompare(b.jatuh_tempo));
   const lunas = data.data.filter((item) => item.status === "lunas");

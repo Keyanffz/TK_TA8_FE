@@ -61,7 +61,7 @@ export function PilihMurid({ dipilih, onUbah, maks = Infinity, alasanNonaktif, e
       <div className="max-h-64 overflow-y-auto rounded-lg border border-border" aria-invalid={error ? true : undefined}>
         {hasil.isPending ? (
           <Skeleton className="m-2 h-20" />
-        ) : hasil.isError ? (
+        ) : hasil.isLoadingError ? (
           <p className="p-3 text-sm text-destructive">{pesanError(hasil.error)}</p>
         ) : hasil.data.data.length === 0 ? (
           <p className="p-3 text-sm text-muted-foreground">Tidak ada murid aktif yang cocok.</p>

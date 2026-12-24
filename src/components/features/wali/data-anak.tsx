@@ -16,11 +16,11 @@ import { useDetailMurid } from "@/lib/api/murid";
 
 /** Data formulir anak untuk wali murid (`GET /murid/{id}`), dengan aksi Lengkapi Data untuk isian yang masih kosong. */
 export function DataAnak({ id }: { id: number }) {
-  const { data: murid, isPending, isError, error, refetch } = useDetailMurid(id);
+  const { data: murid, isPending, isLoadingError, error, refetch } = useDetailMurid(id);
   const [melengkapi, setMelengkapi] = useState(false);
 
   if (isPending) return <Skeleton aria-label="Memuat data anak" className="h-96 rounded-xl" />;
-  if (isError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
+  if (isLoadingError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
 
   return (
     <div className="flex flex-col gap-6">

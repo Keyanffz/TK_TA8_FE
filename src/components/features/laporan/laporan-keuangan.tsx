@@ -90,7 +90,7 @@ export function LaporanKeuangan() {
 
       {laporan.isPending ? (
         <Skeleton className="h-96 rounded-xl" />
-      ) : laporan.isError ? (
+      ) : laporan.isLoadingError ? (
         <GalatMuat error={laporan.error} onCobaLagi={() => void laporan.refetch()} />
       ) : (
         <div className={cn("flex flex-col gap-6", laporan.isPlaceholderData && "opacity-60")}>

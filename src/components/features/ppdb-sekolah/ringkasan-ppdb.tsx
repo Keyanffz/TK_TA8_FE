@@ -11,10 +11,10 @@ import { cn } from "@/lib/utils";
 
 /** Status PPDB saat ini untuk Kepala Sekolah, dengan tautan ke pengaturan PPDB. */
 export function RingkasanPpdb() {
-  const { data, isPending, isError, error, refetch } = useStatusPpdb();
+  const { data, isPending, isLoadingError, error, refetch } = useStatusPpdb();
 
   if (isPending) return <Skeleton className="h-28 rounded-xl" />;
-  if (isError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
+  if (isLoadingError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
 
   const jadwal = data.tanggal_buka && data.tanggal_tutup ? `${formatTanggal(data.tanggal_buka)} – ${formatTanggal(data.tanggal_tutup)}` : "Jadwal belum diatur";
 

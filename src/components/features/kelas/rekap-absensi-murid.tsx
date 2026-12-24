@@ -30,7 +30,7 @@ const EKSPOR = [
 /** Jumlah hadir, izin, sakit, dan alpa per murid dalam satu bulan, dengan ekspor Excel dan PDF. */
 export function RekapAbsensiMurid({ kelasId, namaKelas }: { kelasId: number; namaKelas: string }) {
   const { bulan, bulanIni, setBulan } = useBulanDipilih();
-  const { data, isPending, isError, error, refetch, isPlaceholderData } = useRekapAbsensiMurid(kelasId, bulan);
+  const { data, isPending, isLoadingError, error, refetch, isPlaceholderData } = useRekapAbsensiMurid(kelasId, bulan);
   const [mengunduh, setMengunduh] = useState<"xlsx" | "pdf" | null>(null);
 
   const unduh = async (format: "xlsx" | "pdf") => {
@@ -59,7 +59,7 @@ export function RekapAbsensiMurid({ kelasId, namaKelas }: { kelasId: number; nam
       </div>
       {isPending ? (
         <Skeleton className="h-48 rounded-xl" />
-      ) : isError ? (
+      ) : isLoadingError ? (
         <GalatMuat error={error} onCobaLagi={() => void refetch()} />
       ) : data.murid.length === 0 ? (
         <EmptyState judul="Belum ada murid di kelas ini." />

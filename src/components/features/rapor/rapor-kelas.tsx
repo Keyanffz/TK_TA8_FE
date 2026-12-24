@@ -74,7 +74,7 @@ function DaftarMuridKelas({ kelasId, semester }: { kelasId: number; semester: 1 
   const rapor = useDaftarRapor({ halaman: 1, kelasId, semester, perHalaman: RAPOR_SATU_KELAS });
 
   if (kelas.isPending || rapor.isPending) return <Skeleton aria-label="Memuat murid" className="h-80 rounded-xl" />;
-  if (kelas.isError || rapor.isError) {
+  if (kelas.isLoadingError || rapor.isLoadingError) {
     return <GalatMuat error={kelas.error ?? rapor.error} onCobaLagi={() => void Promise.all([kelas.refetch(), rapor.refetch()])} />;
   }
 
@@ -113,7 +113,7 @@ export function RaporKelas({ kelasDiampu }: { kelasDiampu?: { id: number; nama: 
   const [semesterPilihan, setSemester] = useQueryState("semester", parseAsNumberLiteral(SEMESTER));
 
   if (!kelasDiampu && kelas.isPending) return <Skeleton aria-label="Memuat kelas" className="h-60 rounded-xl" />;
-  if (!kelasDiampu && kelas.isError) return <GalatMuat error={kelas.error} onCobaLagi={() => void kelas.refetch()} />;
+  if (!kelasDiampu && kelas.isLoadingError) return <GalatMuat error={kelas.error} onCobaLagi={() => void kelas.refetch()} />;
   const daftarKelas = kelasDiampu ?? kelas.data ?? [];
   if (daftarKelas.length === 0) {
     return <EmptyState judul="Anda belum mengampu kelas di tahun ajaran aktif." deskripsi="Rapor hanya bisa dibuat untuk murid di kelas yang Anda ampu." />;

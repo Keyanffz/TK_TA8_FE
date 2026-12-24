@@ -65,7 +65,7 @@ function formatRentang(bulan: string, jumlahBulan: JumlahBulanRekap): string {
 }
 
 function DetailPeserta({ peserta, bulan, jumlahBulan, hak }: { peserta: BarisRekap["user"]; bulan: string; jumlahBulan: JumlahBulanRekap; hak: HakKoreksi }) {
-  const { data, isPending, isError, error, refetch } = useRiwayatAbsensi(bulan, peserta.id, { jumlahBulan });
+  const { data, isPending, isLoadingError, error, refetch } = useRiwayatAbsensi(bulan, peserta.id, { jumlahBulan });
 
   return (
     <section aria-labelledby="judul-detail-peserta" className="flex flex-col gap-3">
@@ -74,7 +74,7 @@ function DetailPeserta({ peserta, bulan, jumlahBulan, hak }: { peserta: BarisRek
       </h2>
       {isPending ? (
         <Skeleton className="h-48 rounded-xl" />
-      ) : isError ? (
+      ) : isLoadingError ? (
         <GalatMuat error={error} onCobaLagi={() => void refetch()} />
       ) : data.length === 0 ? (
         <EmptyState ringkas judul="Belum ada absensi di rentang ini." />
@@ -134,7 +134,7 @@ function RekapBulanan({ hak }: { hak: HakKoreksi }) {
   const [jumlahBulan, setJumlahBulan] = useQueryState("rentang", parseAsNumberLiteral(JUMLAH_BULAN_REKAP).withDefault(1));
   const [pesertaId, setPesertaId] = useQueryState("peserta", parseAsInteger);
   const [mengunduh, setMengunduh] = useState<FormatEksporRekap | null>(null);
-  const { data, isPending, isError, error, refetch, isPlaceholderData } = useRekapAbsensi(bulan, jumlahBulan);
+  const { data, isPending, isLoadingError, error, refetch, isPlaceholderData } = useRekapAbsensi(bulan, jumlahBulan);
   const dipilih = data?.find((baris) => baris.user.id === pesertaId) ?? null;
   const duaKolom = useDuaKolom();
   // Di HP detail dibuka di bawah kartu yang dipilih; di layar lebar di kolom kanan, sejajar daftar peserta.
@@ -188,7 +188,7 @@ function RekapBulanan({ hak }: { hak: HakKoreksi }) {
 
       {isPending ? (
         <Skeleton className="h-64 rounded-xl" />
-      ) : isError ? (
+      ) : isLoadingError ? (
         <GalatMuat error={error} onCobaLagi={() => void refetch()} />
       ) : data.length === 0 ? (
         <EmptyState judul="Belum ada guru aktif." deskripsi="Rekap terisi setelah guru ditambahkan di menu Guru." />
