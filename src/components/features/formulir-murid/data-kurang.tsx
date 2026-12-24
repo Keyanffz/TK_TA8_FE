@@ -69,7 +69,7 @@ export function DataKurang({ field, judul = "Data belum lengkap", keLangkah, aks
                       <button
                         type="button"
                         onClick={() => keLangkah(langkah)}
-                        className="inline-flex min-h-8 items-center font-bold text-primary-strong underline-offset-4 hover:underline"
+                        className="inline-flex min-h-11 md:min-h-8 items-center font-bold text-primary-strong underline-offset-4 hover:underline"
                       >
                         {label}
                       </button>

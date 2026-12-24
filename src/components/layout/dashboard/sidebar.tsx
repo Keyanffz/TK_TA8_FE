@@ -51,7 +51,7 @@ export function Sidebar({ namaSekolah, logoUrl, ciut, onUbahCiut }: SidebarProps
         onClick={onUbahCiut}
         aria-label={ciut ? "Lebarkan menu" : "Ciutkan menu"}
         className={cn(
-          "flex min-h-12 shrink-0 items-center gap-3 border-t border-primary-foreground/20 px-6 font-heading text-sm font-bold hover:bg-primary-foreground/15",
+          "flex min-h-12 shrink-0 items-center gap-3 border-t border-primary-foreground/20 px-6 font-heading text-sm font-bold hover:bg-primary-strong",
           ciut && "justify-center px-0",
         )}
       >

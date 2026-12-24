@@ -39,7 +39,7 @@ function DaftarMuridKelas({ kelas, bisaKelola }: { kelas: KelasDetail; bisaKelol
         <li key={murid.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
           <FotoProfil nama={murid.nama_lengkap} url={murid.foto_url} ukuran={40} className="size-10 text-sm" />
           <div className="min-w-0 flex-1">
-            <Link href={`/mudarris/murid/${murid.id}`} className="block truncate font-bold hover:underline">
+            <Link href={`/mudarris/murid/${murid.id}`} className="block truncate font-bold hover:underline max-md:py-3">
               {murid.nama_lengkap}
             </Link>
             <p className="text-xs text-muted-foreground">
@@ -87,7 +87,7 @@ export function DetailKelas({ id, bisaKelola, guruId }: { id: number; bisaKelola
   const [tab, setTab] = useQueryState("tab", parseAsStringLiteral(TAB).withDefault("murid"));
 
   if (isPending) return <Skeleton aria-label="Memuat kelas" className="h-80 rounded-xl" />;
-  if (isLoadingError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
+  if (isLoadingError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} judulUtama />;
 
   const bagianMurid = (
     <section aria-labelledby="judul-murid-kelas">
@@ -105,7 +105,7 @@ export function DetailKelas({ id, bisaKelola, guruId }: { id: number; bisaKelola
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-4 rounded-xl bg-primary p-5 text-primary-foreground">
         <div>
-          <p className="text-sm text-primary-foreground/90">
+          <p className="text-sm text-primary-foreground">
             {LABEL_TINGKAT[kelas.tingkat]} · Tahun Ajaran {kelas.tahun_ajaran.nama}
           </p>
           <h1 className="font-heading text-2xl leading-tight font-extrabold">{kelas.nama}</h1>
@@ -120,7 +120,7 @@ export function DetailKelas({ id, bisaKelola, guruId }: { id: number; bisaKelola
         </div>
         <p className="font-heading text-xl font-extrabold tabular-nums">
           {kelas.jumlah_murid}
-          <span className="text-base font-bold text-primary-foreground/90"> / {kelas.kapasitas} murid</span>
+          <span className="text-base font-bold text-primary-foreground"> / {kelas.kapasitas} murid</span>
         </p>
       </div>
       {bisaAbsensiMurid(kelas, bisaKelola, guruId) ? (

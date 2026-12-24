@@ -46,7 +46,7 @@ export function DetailTagihan({ id, peran }: { id: number; peran: PeranTagihan }
   const waliKelas = useWaliKelasMurid(tagihan?.murid.kelas?.id ?? null, peran === "guru" || peran === "keuangan-lihat");
 
   if (isPending) return <Skeleton aria-label="Memuat tagihan" className="h-96 rounded-xl" />;
-  if (isLoadingError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
+  if (isLoadingError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} judulUtama />;
 
   const petugas = peran === "keuangan" || peran === "kepala-sekolah";
   const terlambat = tagihan.status === "terlambat";

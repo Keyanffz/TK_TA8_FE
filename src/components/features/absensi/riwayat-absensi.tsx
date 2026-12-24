@@ -36,6 +36,7 @@ export function RiwayatAbsensi() {
               </div>
             ))}
           </dl>
+          <h2 className="sr-only">Catatan per hari</h2>
           <DaftarAbsensiHarian hari={kelompokkanPerHari(data)} />
         </div>
       )}

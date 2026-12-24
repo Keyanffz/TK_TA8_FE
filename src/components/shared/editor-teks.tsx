@@ -29,7 +29,7 @@ function TombolAlat({ label, ikon: Ikon, aktif, onClick, disabled }: { label: st
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        "flex size-9 items-center justify-center rounded-md transition-colors duration-150 disabled:opacity-40",
+        "flex size-11 md:size-9 items-center justify-center rounded-md transition-colors duration-150 disabled:opacity-40",
         aktif ? "bg-primary text-primary-foreground" : "hover:bg-muted",
       )}
     >
@@ -115,7 +115,7 @@ export function EditorTeks({ label, nilai, onUbah, deskripsi, error }: EditorTek
                 aria-label="Tautan"
                 title="Tautan"
                 aria-pressed={status?.tautan}
-                className={cn("flex size-9 items-center justify-center rounded-md", status?.tautan ? "bg-primary text-primary-foreground" : "hover:bg-muted")}
+                className={cn("flex size-11 md:size-9 items-center justify-center rounded-md", status?.tautan ? "bg-primary text-primary-foreground" : "hover:bg-muted")}
               >
                 <Link2 aria-hidden="true" className="size-4" />
               </button>

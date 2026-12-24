@@ -23,7 +23,7 @@ export function DetailRapor({ id }: { id: number }) {
   const [adaPerubahan, setAdaPerubahan] = useState(false);
 
   if (isPending) return <Skeleton aria-label="Memuat rapor" className="h-96 rounded-xl" />;
-  if (isLoadingError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
+  if (isLoadingError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} judulUtama />;
 
   const pembuat = user?.guru?.id !== undefined && user.guru.id === rapor.pembuat.id;
   const bolehIsi = (pembuat && (rapor.status === "draft" || rapor.status === "revisi")) || (isSuperAdmin && rapor.status === "diajukan");

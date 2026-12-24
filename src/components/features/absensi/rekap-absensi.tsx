@@ -103,7 +103,7 @@ function KartuPeserta({ baris, dipilih, onPilih, detail }: KartuPesertaProps) {
     <li className={cn("rounded-xl border bg-card p-4 shadow-sm", dipilih ? "border-primary" : "border-border")}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h3 className="font-heading font-bold">{baris.user.nama}</h3>
+          <h2 className="font-heading font-bold">{baris.user.nama}</h2>
           {baris.user.jabatan ? <p className="text-sm text-muted-foreground">{baris.user.jabatan}</p> : null}
         </div>
         <Button size="sm" variant={dipilih ? "secondary" : "outline"} aria-pressed={dipilih} onClick={onPilih}>

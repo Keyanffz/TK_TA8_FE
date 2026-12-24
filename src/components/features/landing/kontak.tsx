@@ -34,7 +34,7 @@ export function BagianKontak({ profil }: { profil: ProfilSekolah }) {
           <Muncul as="dl" efek="pop" className={cn("grid gap-6", !peta && "md:grid-cols-3")}>
             {profil.alamat ? (
               <div className="relative pl-8">
-                <dt className="text-sm text-primary-foreground/85">
+                <dt className="text-sm text-primary-foreground">
                   <MapPin aria-hidden="true" className="absolute top-0.5 left-0 size-5 text-bintang" />
                   Alamat
                 </dt>
@@ -43,12 +43,12 @@ export function BagianKontak({ profil }: { profil: ProfilSekolah }) {
             ) : null}
             {profil.telepon ? (
               <div className="relative pl-8">
-                <dt className="text-sm text-primary-foreground/85">
+                <dt className="text-sm text-primary-foreground">
                   <Phone aria-hidden="true" className="absolute top-0.5 left-0 size-5 text-bintang" />
                   Telepon
                 </dt>
                 <dd>
-                  <a href={`tel:${telepon}`} className="font-bold underline-offset-4 hover:underline">
+                  <a href={`tel:${telepon}`} className="font-bold underline-offset-4 max-md:inline-flex max-md:min-h-11 max-md:min-w-11 max-md:items-center hover:underline">
                     {profil.telepon}
                   </a>
                 </dd>
@@ -56,12 +56,12 @@ export function BagianKontak({ profil }: { profil: ProfilSekolah }) {
             ) : null}
             {profil.email ? (
               <div className="relative pl-8">
-                <dt className="text-sm text-primary-foreground/85">
+                <dt className="text-sm text-primary-foreground">
                   <Mail aria-hidden="true" className="absolute top-0.5 left-0 size-5 text-bintang" />
                   Email
                 </dt>
                 <dd>
-                  <a href={`mailto:${profil.email}`} className="font-bold underline-offset-4 hover:underline">
+                  <a href={`mailto:${profil.email}`} className="font-bold underline-offset-4 max-md:inline-flex max-md:min-h-11 max-md:min-w-11 max-md:items-center hover:underline">
                     {profil.email}
                   </a>
                 </dd>

@@ -23,16 +23,16 @@ export function FooterPublik({ profil }: { profil: ProfilSekolah }) {
           </div>
         </div>
         <nav aria-label="Tautan footer">
-          <ul className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
+          <ul className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm max-md:gap-y-0">
             {TAUTAN_PUBLIK.map((tautan) => (
               <li key={tautan.href}>
-                <Link href={tautan.href} className="hover:underline">
+                <Link href={tautan.href} className="max-md:inline-flex max-md:min-h-11 max-md:min-w-11 max-md:items-center hover:underline">
                   {tautan.label}
                 </Link>
               </li>
             ))}
             <li>
-              <Link href={RUTE_LOGIN.wali} className="hover:underline">
+              <Link href={RUTE_LOGIN.wali} className="max-md:inline-flex max-md:min-h-11 max-md:min-w-11 max-md:items-center hover:underline">
                 Masuk
               </Link>
             </li>
@@ -44,7 +44,7 @@ export function FooterPublik({ profil }: { profil: ProfilSekolah }) {
           <p>
             © {tahun} {profil.namaSekolah}
           </p>
-          <Link href={RUTE_LOGIN.staff} className="hover:underline">
+          <Link href={RUTE_LOGIN.staff} className="max-md:inline-flex max-md:min-h-11 max-md:min-w-11 max-md:items-center hover:underline">
             Masuk guru
           </Link>
         </div>

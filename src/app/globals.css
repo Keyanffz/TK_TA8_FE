@@ -170,6 +170,7 @@
     }
   }
   button:not(:disabled),
+  select:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;
   }
@@ -631,5 +632,14 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Tombol zoom peta 44 px di HP. Di luar @layer karena CSS bawaan Leaflet tidak berlapis. */
+@media (width < 48rem) {
+  .leaflet-container.leaflet-touch .leaflet-bar a {
+    width: 44px;
+    height: 44px;
+    line-height: 44px;
   }
 }

@@ -26,7 +26,7 @@ export function DetailAlbum({ id, bisaKelola }: { id: number; bisaKelola: boolea
   const hapusFoto = useHapusFotoGaleri();
 
   if (isPending) return <Skeleton aria-label="Memuat album" className="h-96 rounded-xl" />;
-  if (isLoadingError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
+  if (isLoadingError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} judulUtama />;
 
   return (
     <div className="flex flex-col gap-6">

@@ -60,7 +60,7 @@ export function BerkasFisik({ berkas, ubah, keterangan }: BerkasFisikProps) {
           return (
             <li key={kunci}>
               {ubah ? (
-                <label className="flex cursor-pointer items-start gap-3">
+                <label className="flex min-h-11 cursor-pointer items-start gap-3">
                   <input
                     type="checkbox"
                     className="mt-0.5 size-5 shrink-0 accent-primary disabled:cursor-not-allowed"

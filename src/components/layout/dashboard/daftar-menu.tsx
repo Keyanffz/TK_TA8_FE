@@ -44,7 +44,7 @@ export function DaftarMenu({ ciut = false, onPilih }: DaftarMenuProps) {
                     title={ciut ? item.label : undefined}
                     className={cn(
                       "relative flex min-h-11 items-center gap-3 rounded-md px-3 font-heading text-sm font-bold transition-colors duration-150",
-                      terpilih ? "bg-highlight text-highlight-foreground" : "hover:bg-primary-foreground/15",
+                      terpilih ? "bg-highlight text-highlight-foreground" : "hover:bg-primary-strong",
                       ciut && "justify-center px-0",
                     )}
                   >

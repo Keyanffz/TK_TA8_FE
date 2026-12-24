@@ -105,7 +105,7 @@ export function DetailGuru({ id }: { id: number }) {
                   return level ? [`${LABEL_MODUL_IZIN[modul]} (${LABEL_LEVEL_IZIN[level].toLowerCase()})`] : [];
                 }).join(", ") || "Tanpa izin tambahan"}
               </dd>
-              <Link href="/mudarris/hak-akses" className="text-sm font-bold text-primary-strong hover:underline">
+              <Link href="/mudarris/hak-akses" className="text-sm font-bold text-primary-strong hover:underline max-md:inline-flex max-md:min-h-11 max-md:items-center">
                 Atur di Hak Akses Guru
               </Link>
             </div>

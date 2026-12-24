@@ -32,7 +32,7 @@ export function GaleriTerbaru({ foto }: { foto: FotoGaleriTerbaru[] }) {
           judul="Galeri Kegiatan"
           className="mb-4"
           aksi={
-            <Link href="/galeri" className="group inline-flex items-center gap-1 font-heading font-bold text-primary-strong hover:underline">
+            <Link href="/galeri" className="group inline-flex items-center gap-1 max-md:min-h-11 font-heading font-bold text-primary-strong hover:underline">
               Lihat semua album
               <ArrowRight aria-hidden="true" className="panah-melesat size-4" />
             </Link>

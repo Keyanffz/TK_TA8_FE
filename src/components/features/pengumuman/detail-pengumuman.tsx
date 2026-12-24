@@ -25,7 +25,7 @@ export function DetailPengumuman({ id }: { id: number }) {
   const hapus = useHapusPengumuman();
 
   if (isPending) return <Skeleton aria-label="Memuat pengumuman" className="h-80 rounded-xl" />;
-  if (isLoadingError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
+  if (isLoadingError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} judulUtama />;
 
   const bolehKelola = punyaIzin(sesi, "pengumuman", "kelola") || sesi.user?.id === pengumuman.penulis.id;
 

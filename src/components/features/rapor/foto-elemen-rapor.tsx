@@ -46,7 +46,7 @@ export function FotoElemenRapor({ raporId, detailId, namaElemen, url, bolehUngga
       {bolehUnggah ? (
         <label
           htmlFor={id}
-          className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-md border border-input bg-card px-3 font-heading text-sm font-bold text-primary-strong hover:bg-primary-soft has-focus-visible:ring-2 has-focus-visible:ring-ring"
+          className="inline-flex min-h-11 md:min-h-10 cursor-pointer items-center gap-2 rounded-md border border-input bg-card px-3 font-heading text-sm font-bold text-primary-strong hover:bg-primary-soft has-focus-visible:ring-2 has-focus-visible:ring-ring"
         >
           <ImagePlus aria-hidden="true" className="size-4" />
           {memproses ? "Mengunggah..." : url ? "Ganti foto" : "Tambah foto"}

@@ -46,7 +46,7 @@ export function DetailPendaftaran({ id, kepalaSekolah }: { id: number; kepalaSek
   const berkas = useBerkasPendaftaran(id);
 
   if (isPending) return <Skeleton aria-label="Memuat pendaftaran" className="h-96 rounded-xl" />;
-  if (isLoadingError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
+  if (isLoadingError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} judulUtama />;
 
   const masihProses = pendaftaran.status === "diajukan" || pendaftaran.status === "diverifikasi";
 
@@ -60,6 +60,7 @@ export function DetailPendaftaran({ id, kepalaSekolah }: { id: number; kepalaSek
             {LABEL_TINGKAT[pendaftaran.tingkat_tujuan]} · Tahun Ajaran {pendaftaran.tahun_ajaran.nama}
           </p>
         </header>
+        <h2 className="sr-only">Formulir pendaftaran</h2>
         <RingkasanFormulir isian={isianDariData(pendaftaran)} tampilkanNik />
         {!kepalaSekolah && pendaftaran.status === "diajukan" ? <BerkasDibawa className="rounded-xl p-5 shadow-sm" /> : null}
       </div>

@@ -45,11 +45,11 @@ export function Hero({ profil, warnaTepi }: HeroProps) {
           <h1 className="gerak-masuk-naik text-2xl leading-[1.1] font-extrabold" style={urutan(0)}>
             {hero.judul ?? profil.namaSekolah}
           </h1>
-          <p className="gerak-masuk-naik mt-2 font-heading font-bold text-primary-foreground/90" style={urutan(1)}>
+          <p className="gerak-masuk-naik mt-2 font-heading font-bold text-primary-foreground" style={urutan(1)}>
             {NAUNGAN_SEKOLAH}
           </p>
           {hero.subjudul ? (
-            <p className="gerak-masuk-naik mt-4 max-w-prose text-lg text-primary-foreground/95" style={urutan(2)}>
+            <p className="gerak-masuk-naik mt-4 max-w-prose text-lg text-primary-foreground" style={urutan(2)}>
               {hero.subjudul}
             </p>
           ) : null}

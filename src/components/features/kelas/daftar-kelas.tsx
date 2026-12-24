@@ -26,7 +26,7 @@ function KartuKelas({ kelas, bisaKelola }: { kelas: Kelas; bisaKelola: boolean }
     <div className="flex h-full flex-col gap-3 rounded-xl border border-border bg-card p-5 shadow-sm">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <Link href={`/mudarris/kelas/${kelas.id}`} className="font-heading text-lg font-extrabold hover:underline">
+          <Link href={`/mudarris/kelas/${kelas.id}`} className="max-md:inline-flex max-md:min-h-11 max-md:items-center font-heading text-lg font-extrabold hover:underline">
             {kelas.nama}
           </Link>
           <p className="text-sm text-muted-foreground">{LABEL_TINGKAT[kelas.tingkat]}</p>
@@ -106,7 +106,7 @@ export function DaftarKelas({ bisaKelola }: { bisaKelola: boolean }) {
             <select
               value={taId ?? ""}
               onChange={(event) => void setTaDipilih(event.target.value ? Number(event.target.value) : null)}
-              className="h-10 rounded-md border border-input bg-card px-3 font-bold"
+              className="h-11 rounded-md border border-input bg-card px-3 font-bold md:h-10"
             >
               {(tahunAjaran.data ?? []).map((ta) => (
                 <option key={ta.id} value={ta.id}>

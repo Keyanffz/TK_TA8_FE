@@ -58,6 +58,7 @@ Website publik dan dashboard sistem informasi TK Tarbiyatul Athfal 8 (TK Muslima
 | Audit FE 2026-12-24, Fase 2: isian yang hilang (T1, T3, S6, S8) | Selesai; lint, typecheck, build, `check:slop`, uji browser; belum di-deploy |
 | Audit FE 2026-12-24, Fase 3: keamanan (T4, T5, R2, S5, R7, S3, S4) | Selesai; lint, typecheck, build, `check:slop`, uji lokal; belum di-deploy; HSTS masih perlu dipasang di Nginx |
 | Audit FE 2026-12-24, Fase 4: sesi habis dan wali kedua (T7, T6) | Selesai; lint, typecheck, build, `check:slop`, uji browser; belum di-deploy |
+| Audit FE 2026-12-24, Fase 5: tampilan dan aksesibilitas (S9, S10, R1, R8-R11, A7, A8) | Selesai; lint, typecheck, build, `check:slop`, ukur di browser 375 px dan cek 1280 px; belum di-deploy |
 
 Mode mock tidak dipakai: `api.json` final dari backend sudah tersedia sejak Fase 1, jadi semua request memakai backend asli dan tipe hasil generate. Tidak ada endpoint mock.
 
@@ -856,6 +857,16 @@ Tempat deploy belum ditentukan. Syarat yang sudah pasti:
 6. **Masuk dengan Google**: `NEXT_PUBLIC_GOOGLE_CLIENT_ID` diisi sebelum `npm run build`, dan origin FE produksi (misalnya `https://tkta8.sch.id`) didaftarkan di Authorized JavaScript origins Client ID itu di Google Cloud Console. Backend memakai Client ID yang sama di `GOOGLE_CLIENT_ID`.
 
 ## Changelog
+
+### Audit 2026-12-24 Fase 5: tampilan dan aksesibilitas (branch `fe/audit-001`)
+
+- S9, kontras: teks di atas hijau tidak lagi memakai warna transparan (`/85`, `/90`, `/95`). Label hubungan di kartu anak dan pemilih anak memakai `bg-primary-strong`, hover di atas hijau jadi `bg-primary-strong`.
+- S10, target sentuh: semua kontrol minimal 44 px di layar di bawah 768 px (tombol, tab, menu, radio, switch, pilihan tanggal, chip, tautan nama, zoom peta). Di desktop ukurannya tidak berubah. Aturan zoom Leaflet ada di luar `@layer` karena CSS bawaan Leaflet tidak berlapis.
+- R1: pilihan status absensi murid dan pemilih ikon website memakai `RadioGroup`, jadi Tab pindah antar murid dan panah mengganti status, dengan cincin fokus.
+- R8: pesan yang menggantikan seluruh halaman (galat muat, data tidak ditemukan) memakai `h1` (`KotakPesan` prop `judulUtama`); tingkat judul yang terlompat diberi `h2`, sebagian `sr-only`.
+- R9: semua persen memakai koma (`angkaRingkas`). R10: kolom Data di log aktivitas menulis "-" kalau isinya sama dengan kolom Jenis. R11: `select` memakai kursor pointer.
+- A7: daftar murid tanpa hasil punya tombol "Hapus Saringan". A8: beranda wali tidak mengulang jumlah kalau hanya ada satu tagihan.
+- Test: build + `next start` terhadap backend lokal. Skrip ukur di 375 x 812 (kontras teks, tingkat judul, target di bawah 44 px, luapan) pada halaman publik, login dan lupa password, portal wali, dan area staf (Kepala Sekolah dan guru): kontras lolos, satu `h1` per halaman tanpa lompatan, tanpa luapan, tidak ada target di bawah 44 px pada halaman yang diukur. Di 1280 px tombol tetap 40 px dan centang 20 px. Keyboard di absensi (Tab, panah) dan pemilih ikon diuji, absensi tersimpan; "Hapus Saringan" mengosongkan pencarian dan saringan; laporan menulis "82,7% lunas".
 
 ### Audit 2026-12-24 Fase 4: sesi habis staf dan tombol Tautkan Wali (branch `fe/audit-001`)
 

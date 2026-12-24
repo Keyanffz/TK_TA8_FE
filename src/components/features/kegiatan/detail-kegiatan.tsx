@@ -45,7 +45,7 @@ export function DetailKegiatan({ id }: { id: number }) {
   const [mengubah, setMengubah] = useState(false);
 
   if (isPending) return <Skeleton aria-label="Memuat kegiatan" className="h-96 rounded-xl" />;
-  if (isLoadingError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} />;
+  if (isLoadingError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} judulUtama />;
 
   const bolehKelola = isSuperAdmin || (user?.guru?.id !== undefined && user.guru.id === kegiatan.guru.id);
 

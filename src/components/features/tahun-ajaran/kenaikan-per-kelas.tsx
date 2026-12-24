@@ -13,7 +13,7 @@ import type { Kelas, KelasDetail } from "@/types/domain";
 
 const LABEL_STATUS: Record<StatusKenaikan, string> = { naik: "Naik kelas", tinggal: "Tinggal kelas", lulus: "Lulus" };
 const KELAS_SELECT =
-  "h-10 w-full rounded-md border border-input bg-card px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/40 aria-invalid:border-destructive";
+  "h-11 md:h-10 w-full rounded-md border border-input bg-card px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/40 aria-invalid:border-destructive";
 
 type KenaikanPerKelasProps = {
   kelas: KelasDetail;
@@ -46,7 +46,7 @@ export function KenaikanPerKelas({ kelas, kelasTujuan, penempatan, onUbah }: Ken
               key={status}
               type="button"
               onClick={() => murid.forEach((item) => ubahStatus(item.id, status))}
-              className="min-h-10 rounded-full border border-input px-3 font-heading font-bold hover:bg-primary-soft"
+              className="min-h-11 md:min-h-10 rounded-full border border-input px-3 font-heading font-bold hover:bg-primary-soft"
             >
               {LABEL_STATUS[status]}
             </button>

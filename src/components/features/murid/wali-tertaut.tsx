@@ -36,7 +36,7 @@ function AksiWali({ murid, wali }: { murid: MuridDetail; wali: Wali }) {
             },
           );
         }}
-        className="h-10 rounded-md border border-input bg-card px-2 text-sm"
+        className="h-11 rounded-md border border-input bg-card px-2 text-sm md:h-10"
       >
         {HUBUNGAN.map((nilai) => (
           <option key={nilai} value={nilai}>
@@ -101,7 +101,7 @@ export function WaliTertaut({ murid, bisaKelola }: { murid: MuridDetail; bisaKel
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
                   {bisaKelola ? (
-                    <Link href={`/mudarris/wali-murid/${wali.id}`} className="font-bold hover:underline">
+                    <Link href={`/mudarris/wali-murid/${wali.id}`} className="max-md:inline-flex max-md:min-h-11 max-md:items-center font-bold hover:underline">
                       {wali.nama}
                     </Link>
                   ) : (
@@ -120,7 +120,7 @@ export function WaliTertaut({ murid, bisaKelola }: { murid: MuridDetail; bisaKel
               </div>
               <p className="mt-2 text-sm">
                 {wali.no_hp ? (
-                  <a href={`tel:${wali.no_hp}`} className="font-bold text-primary-strong tabular-nums hover:underline">
+                  <a href={`tel:${wali.no_hp}`} className="max-md:inline-flex max-md:min-h-11 max-md:items-center font-bold text-primary-strong tabular-nums hover:underline">
                     {wali.no_hp}
                   </a>
                 ) : (

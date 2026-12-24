@@ -48,7 +48,7 @@ function KartuStatus({ status }: { status: AbsensiHariIni }) {
   return (
     <section aria-labelledby="judul-status-absensi" className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
       <div className="bg-primary px-4 py-3 text-primary-foreground sm:px-5">
-        <p className="text-sm text-primary-foreground/90">Hari ini</p>
+        <p className="text-sm text-primary-foreground">Hari ini</p>
         <h2 id="judul-status-absensi" className="text-lg font-extrabold">
           {formatHariTanggal(status.tanggal)}
         </h2>

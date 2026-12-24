@@ -1,5 +1,6 @@
 "use client";
 
+import { RadioGroup as RadioGroupPrimitive } from "radix-ui";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -9,6 +10,7 @@ import { GalatMuat } from "@/components/shared/galat-muat";
 import { KotakPesan } from "@/components/shared/kotak-pesan";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { RadioGroup } from "@/components/ui/radio-group";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAbsensiMuridHarian, useSimpanAbsensiMurid, type BarisAbsensiMurid } from "@/lib/api/absensi-murid";
 import { pesanError } from "@/lib/api/errors";
@@ -24,24 +26,29 @@ type DataHarian = NonNullable<ReturnType<typeof useAbsensiMuridHarian>["data"]>;
 
 function PilihStatus({ nama, nilai, onUbah, nonaktif }: { nama: string; nilai: StatusAbsensiMurid; onUbah: (status: StatusAbsensiMurid) => void; nonaktif: boolean }) {
   return (
-    <div role="radiogroup" aria-label={`Status ${nama}`} className="grid grid-cols-4 gap-1">
+    <RadioGroup
+      aria-label={`Status ${nama}`}
+      value={nilai}
+      onValueChange={(pilihan) => {
+        const cocok = STATUS.find((status) => status === pilihan);
+        if (cocok) onUbah(cocok);
+      }}
+      disabled={nonaktif}
+      className="grid-cols-4 gap-1"
+    >
       {STATUS.map((status) => (
-        <button
+        <RadioGroupPrimitive.Item
           key={status}
-          type="button"
-          role="radio"
-          aria-checked={nilai === status}
-          disabled={nonaktif}
-          onClick={() => onUbah(status)}
+          value={status}
           className={cn(
-            "min-h-11 rounded-md border px-2 text-sm font-bold transition-colors disabled:opacity-60",
+            "min-h-11 rounded-md border px-2 text-sm font-bold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-60",
             nilai === status ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:bg-muted",
           )}
         >
           {LABEL_STATUS_ABSENSI_MURID[status]}
-        </button>
+        </RadioGroupPrimitive.Item>
       ))}
-    </div>
+    </RadioGroup>
   );
 }
 
