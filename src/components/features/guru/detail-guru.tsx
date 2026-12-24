@@ -124,7 +124,8 @@ export function DetailGuru({ id }: { id: number }) {
           labelSimpan="Simpan Perubahan"
           kirim={async (body) => {
             await ubah.mutateAsync(body);
-            toast.success("Data guru tersimpan.");
+            // Saat email sendiri diganti, useUbahGuru membuka halaman login yang sudah menjelaskannya.
+            if (!body.current_password) toast.success("Data guru tersimpan.");
           }}
         />
       </section>

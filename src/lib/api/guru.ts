@@ -7,6 +7,7 @@ import { api } from "@/lib/api/client";
 import { keFormData } from "@/lib/api/multipart";
 import { queryKeys } from "@/lib/api/query-keys";
 import { segarkanWebsite } from "@/lib/api/website";
+import { RUTE_LOGIN } from "@/lib/auth/rute-login";
 import { TAG_PUBLIK } from "@/lib/constants/sekolah";
 import type { components } from "@/types/api";
 import type { StatusAkun } from "@/types/domain";
@@ -66,7 +67,13 @@ export function useUbahGuru(id: number) {
   const segarkan = useSegarkanGuru();
   return useMutation({
     mutationFn: (body: BodyGuru) => ambilData(api.PUT("/guru/{id}", { params: { path: { id } }, body, bodySerializer: keFormData })),
-    onSuccess: segarkan,
+    // current_password hanya dikirim saat Kepala Sekolah mengganti emailnya sendiri, dan BE lalu mencabut semua sesinya.
+    // Tidak ada yang bisa diambil ulang: cookie dibuang lalu login dimuat penuh, supaya penangan 401 tidak menimpa pesannya.
+    onSuccess: async (_data, body) => {
+      if (!body.current_password) return segarkan();
+      await fetch("/api/auth/logout", { method: "POST" }).catch(() => undefined);
+      window.location.replace(`${RUTE_LOGIN.staff}?email=diganti`);
+    },
   });
 }
 
