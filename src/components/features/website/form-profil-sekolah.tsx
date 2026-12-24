@@ -18,6 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { pesanError } from "@/lib/api/errors";
 import { pesanErrorPengaturan, skemaProfilSekolah, usePengaturan, useSimpanPengaturan } from "@/lib/api/pengaturan-dashboard";
+import { POLA_SEMATAN_PETA } from "@/lib/constants/sekolah";
 import { teksDariHtml } from "@/lib/html";
 
 const MAKS_MISI = 20;
@@ -31,7 +32,7 @@ const skema = z.object({
   maps_embed_url: z
     .string()
     .trim()
-    .refine((nilai) => nilai === "" || /^https:\/\/(www\.google\.com|maps\.google\.com)\//.test(nilai), "Tempel alamat peta dari Google Maps (diawali https://www.google.com/maps/embed)."),
+    .refine((nilai) => nilai === "" || POLA_SEMATAN_PETA.test(nilai), "Tempel alamat peta dari Google Maps (diawali https://www.google.com/maps/embed)."),
   logo: z.object({ path: z.string().nullable(), url: z.string().nullable() }),
   visi: z.string().trim().max(1000, "Visi maksimal 1000 karakter."),
   misi: z.array(z.object({ teks: z.string().trim().min(1, "Isi misi atau hapus barisnya.").max(500, "Misi maksimal 500 karakter.") })).max(MAKS_MISI),

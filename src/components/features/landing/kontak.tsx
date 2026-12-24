@@ -5,23 +5,12 @@ import { Muncul } from "@/components/shared/muncul";
 import { PolaGeometri } from "@/components/shared/ornamen/pola-geometri";
 import { TepiBergelombang } from "@/components/shared/ornamen/tepi-bergelombang";
 import type { ProfilSekolah } from "@/lib/api/pengaturan";
+import { POLA_SEMATAN_PETA } from "@/lib/constants/sekolah";
 import { cn } from "@/lib/utils";
 
-const HOST_PETA_DIIZINKAN = ["www.google.com", "maps.google.com"];
-
-// Backend hanya memastikan https; di sini dibatasi ke embed Google Maps (B7).
-function urlPetaAman(url: string | null): string | null {
-  if (!url) return null;
-  try {
-    const parsed = new URL(url);
-    return parsed.protocol === "https:" && HOST_PETA_DIIZINKAN.includes(parsed.hostname) ? url : null;
-  } catch {
-    return null;
-  }
-}
-
 export function BagianKontak({ profil }: { profil: ProfilSekolah }) {
-  const peta = urlPetaAman(profil.mapsEmbedUrl);
+  // Dicek lagi di sini untuk alamat yang tersimpan sebelum BE membatasinya.
+  const peta = profil.mapsEmbedUrl && POLA_SEMATAN_PETA.test(profil.mapsEmbedUrl) ? profil.mapsEmbedUrl : null;
   const telepon = profil.telepon?.replace(/[^\d+]/g, "");
 
   return (
