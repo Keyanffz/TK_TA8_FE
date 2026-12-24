@@ -19,6 +19,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useDetailKelas, useKeluarkanMurid } from "@/lib/api/kelas";
 import { LABEL_JENIS_KELAMIN, LABEL_STATUS_KELAS_MURID, LABEL_TINGKAT } from "@/lib/constants/label";
 import { formatNis } from "@/lib/format";
+import { bolehTinggalkanIsian } from "@/lib/use-peringatan-belum-disimpan";
 import type { KelasDetail } from "@/types/domain";
 
 // status_kelas bertipe string di api.json (enum StatusKelasMurid tidak diekspor).
@@ -86,6 +87,10 @@ export function DetailKelas({ id, bisaKelola, guruId }: { id: number; bisaKelola
   const { data: kelas, isPending, isLoadingError, error, refetch } = useDetailKelas(id);
   const [tab, setTab] = useQueryState("tab", parseAsStringLiteral(TAB).withDefault("murid"));
 
+  const pindahTab = (nilai: string) => {
+    if (bolehTinggalkanIsian()) void setTab(TAB.find((satu) => satu === nilai && satu !== "murid") ?? null);
+  };
+
   if (isPending) return <Skeleton aria-label="Memuat kelas" className="h-80 rounded-xl" />;
   if (isLoadingError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} judulUtama />;
 
@@ -124,7 +129,8 @@ export function DetailKelas({ id, bisaKelola, guruId }: { id: number; bisaKelola
         </p>
       </div>
       {bisaAbsensiMurid(kelas, bisaKelola, guruId) ? (
-        <Tabs value={tab} onValueChange={(nilai) => void setTab(TAB.find((satu) => satu === nilai && satu !== "murid") ?? null)} className="gap-5">
+        // activationMode manual: lihat HalamanWebsite (konfirmasi berulang saat fokus kembali ke tombol tab).
+        <Tabs value={tab} onValueChange={pindahTab} activationMode="manual" className="gap-5">
           <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
             <TabsList aria-label="Bagian kelas">
               <TabsTrigger value="murid" className="px-4">
