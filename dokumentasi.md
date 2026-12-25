@@ -60,6 +60,7 @@ Website publik dan dashboard sistem informasi TK Tarbiyatul Athfal 8 (TK Muslima
 | Audit FE 2026-12-24, Fase 4: sesi habis dan wali kedua (T7, T6) | Selesai; lint, typecheck, build, `check:slop`, uji browser; di-deploy 2026-12-24 |
 | Audit FE 2026-12-24, Fase 5: tampilan dan aksesibilitas (S9, S10, R1, R8-R11, A7, A8) | Selesai; lint, typecheck, build, `check:slop`, ukur di browser 375 px dan cek 1280 px; di-deploy 2026-12-24 |
 | Audit FE 2026-12-24, Fase 6: kerapian (S7, R3, R4, R6) | Selesai; tes unit, lint, typecheck, build, `check:slop`; CI GitHub Actions baru; di-deploy 2026-12-24 |
+| Sisa temuan audit Desember: teks kode kartu akun, password awal setelah reset, laporan gagal import .xlsx (branch `fe/temuan-sisa-desember`; backend `be/temuan-sisa-desember`) | Selesai, menunggu review; lint, typecheck, test, build, `check:slop`, uji browser lokal |
 
 Mode mock tidak dipakai: `api.json` final dari backend sudah tersedia sejak Fase 1, jadi semua request memakai backend asli dan tipe hasil generate. Tidak ada endpoint mock.
 
@@ -786,7 +787,7 @@ Andika hanya punya bobot 400 dan 700, jadi `font-semibold` tampil sebagai 700.
 | `/mudarris/login` | publik (sudah masuk → beranda role) | Guru dan Kepala Sekolah: satu form, email + password Kepala Sekolah dan tautan lupa password, pemisah "atau", tombol Google selebar form. Hanya ditautkan kecil dari footer landing ("Masuk guru") dan dari halaman lupa/reset password |
 | `/mudarris/lupa-password`, `/mudarris/reset-password?token=&email=` | publik | Reset password Kepala Sekolah; setelah berhasil ke `/mudarris/login` |
 | `/dashboard` (W); `/mudarris` (SA, G) | SA, G, W | Beranda per role (B5): SA panel Perlu Tindakan, statistik, keuangan bulan ini, grafik pemasukan; G kelas diampu, progres rapor, tagihan kelas; W kartu anak, kartu tagihan, rapor terbaru, kegiatan, pengumuman, agenda |
-| `/dashboard/ganti-password` | pengguna dengan `wajib_ganti_password` | Ganti password awal (tanggal lahir anak). Tanpa menu, dengan tombol Keluar; yang tidak wajib diarahkan ke beranda |
+| `/dashboard/ganti-password` | pengguna dengan `wajib_ganti_password` | Ganti password awal (kode di kartu akun). Tanpa menu, dengan tombol Keluar; yang tidak wajib diarahkan ke beranda |
 | `/dashboard/onboarding` | W (profil belum lengkap) | Lengkapi nama, nomor HP, alamat, pekerjaan, NIK opsional. Tanpa menu; wali yang sudah lengkap diarahkan ke beranda |
 | `/dashboard/anak` | W | Kartu anak tertaut (badge Data belum lengkap, Lihat/Lengkapi Data) + form Tambah Anak (NIS, tanggal lahir, hubungan) |
 | `/dashboard/anak/[id]` | W | Formulir data anak dan Lengkapi Data untuk isian yang masih kosong |
@@ -871,6 +872,19 @@ Syarat yang harus tetap dipenuhi:
 6. **Masuk dengan Google**: `NEXT_PUBLIC_GOOGLE_CLIENT_ID` diisi sebelum `npm run build`, dan origin FE produksi (misalnya `https://tkta8.sch.id`) didaftarkan di Authorized JavaScript origins Client ID itu di Google Cloud Console. Backend memakai Client ID yang sama di `GOOGLE_CLIENT_ID`.
 
 ## Changelog
+
+### Sisa temuan audit Desember (branch `fe/temuan-sisa-desember`; backend `be/temuan-sisa-desember`)
+
+Dirilis bersama backend, karena password awal wali berubah dari tanggal lahir anak menjadi kode di kartu akun.
+
+- Semua teks yang menyebut tanggal lahir sebagai password awal diganti: `/login`, ganti password awal, tambah murid, Murid Menunggu NIS (tabel, Excel, dan dialog), kartu akun, dan wali tertaut. Keterangan "tanggal lahir berubah, password ikut berubah" di ubah murid dihapus karena sudah tidak berlaku.
+- Detail wali: setelah Reset Password, password awalnya (`password_awal`) tampil dengan tombol salin sampai halaman ditinggalkan. Dialognya menyebut anak yang sama dengan backend (NIS yang menjadi username didahulukan).
+- Hasil import murid: laporan baris gagal diunduh sebagai .xlsx dari `laporan_gagal`, bukan CSV buatan browser.
+- `KolomPassword`: tanpa huruf besar otomatis, koreksi otomatis, dan pemeriksa ejaan saat password ditampilkan.
+- Formulir guru meminta alamat Gmail, karena login Google pertama hanya diterima untuk Gmail dan Google Workspace.
+- `api.d.ts`, Bagian A `PROMPT_FE_TK.md`, dan `docs/kontrak-api-fitur-baru.md` disamakan dengan backend.
+- Detail murid tidak lagi lebih lebar dari layar HP: nama tagihan boleh turun baris, dan statusnya di bawah nominal di layar kecil. Detail wali juga pas di 320 px.
+- Pengecekan: lint, typecheck, 9 test, build, `check:slop`; browser lokal di 375, 768, dan 1322 px dengan backend uji (SQLite sementara, DemoSeeder): login wali, ganti password awal, reset password, dan import dengan baris gagal. Belum diuji sebagai guru, di HP sungguhan, Safari, dan Firefox.
 
 ### Tabel import di HP dan tombol di layar sentuh (branch `fe/peringatan-isian`)
 
