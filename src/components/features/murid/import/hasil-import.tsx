@@ -6,24 +6,18 @@ import Link from "next/link";
 import { KotakPesan } from "@/components/shared/kotak-pesan";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { simpanBlob } from "@/lib/api/unduh";
-import type { BarisImportMurid, HasilImportMurid } from "@/types/domain";
+import type { HasilImportMurid } from "@/types/domain";
 
-function selCsv(nilai: string): string {
-  return /[",\r\n]/.test(nilai) ? `"${nilai.replaceAll('"', '""')}"` : nilai;
-}
+const TIPE_XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
-/**
- * Baris gagal dengan kolom yang sama seperti template ditambah kolom `alasan`. Import mengabaikan kolom di luar
- * template, jadi file ini bisa diperbaiki lalu diunggah ulang. BOM supaya Excel membacanya sebagai UTF-8.
- */
-function laporanCsv(gagal: BarisImportMurid[]): Blob {
-  const kolom = Object.keys(gagal[0]?.data ?? {});
-  const baris = gagal.map((item) => [...kolom.map((nama) => item.data[nama as keyof typeof item.data] ?? ""), item.alasan.join("; ")].map(selCsv).join(","));
-  return new Blob([`﻿${[[...kolom, "alasan"].join(","), ...baris].join("\r\n")}`], { type: "text/csv;charset=utf-8" });
+/** Laporan dibuat backend dalam format template (kolom NIK dan nomor HP berupa teks), dikirim sebagai base64. */
+function laporanXlsx(base64: string): Blob {
+  return new Blob([Uint8Array.from(atob(base64), (huruf) => huruf.charCodeAt(0))], { type: TIPE_XLSX });
 }
 
 export function HasilImport({ hasil, namaFile, onUlang }: { hasil: HasilImportMurid; namaFile: string; onUlang: () => void }) {
   const jumlahGagal = hasil.gagal.length;
+  const laporan = hasil.laporan_gagal;
 
   return (
     <div className="flex flex-col gap-4">
@@ -34,10 +28,12 @@ export function HasilImport({ hasil, namaFile, onUlang }: { hasil: HasilImportMu
       {jumlahGagal > 0 ? (
         <KotakPesan nada="bahaya" judul={`${jumlahGagal} baris tidak diimpor`}>
           <p>Unduh laporannya, perbaiki baris sesuai kolom alasan, lalu impor ulang file laporan itu.</p>
-          <Button variant="outline" size="sm" className="mt-3" onClick={() => simpanBlob(laporanCsv(hasil.gagal), `gagal-${namaFile.replace(/\.[^.]+$/, "")}.csv`)}>
-            <Download aria-hidden="true" />
-            Unduh Laporan Baris Gagal
-          </Button>
+          {laporan ? (
+            <Button variant="outline" size="sm" className="mt-3" onClick={() => simpanBlob(laporanXlsx(laporan), `gagal-${namaFile.replace(/\.[^.]+$/, "")}.xlsx`)}>
+              <Download aria-hidden="true" />
+              Unduh Laporan Baris Gagal
+            </Button>
+          ) : null}
         </KotakPesan>
       ) : null}
       <div className="flex flex-wrap gap-2">
