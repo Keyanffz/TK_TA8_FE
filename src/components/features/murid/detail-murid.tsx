@@ -57,7 +57,7 @@ export function DetailMurid({ id, bisaKelola, bisaKelolaWali, bisaIsiNis, tagiha
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:items-start">
-      <div className="flex flex-col gap-6">
+      <div className="flex min-w-0 flex-col gap-6">
         <section className="rounded-xl border border-border bg-card p-5 shadow-sm">
           <div className="flex flex-wrap items-center gap-4">
             <FotoProfil nama={murid.nama_lengkap} url={murid.foto_url} ukuran={80} className="size-20 text-xl" />

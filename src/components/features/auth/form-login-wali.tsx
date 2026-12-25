@@ -45,7 +45,6 @@ export function FormLoginWali() {
           autoCapitalize="characters"
           spellCheck={false}
           placeholder="Contoh: TA20260001"
-          deskripsi="Tertulis di kartu akun dari sekolah."
           className="font-heading tracking-wider uppercase placeholder:font-sans placeholder:tracking-normal placeholder:normal-case"
           error={errors.username?.message}
           {...form.register("username")}

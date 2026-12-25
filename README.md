@@ -50,7 +50,7 @@ Build tidak membutuhkan backend. Kalau backend tidak bisa dihubungi saat `npm ru
 - Halaman login terpisah: wali murid di `/login`, guru dan Kepala Sekolah di `/mudarris/login`. Lupa dan reset password hanya untuk Kepala Sekolah.
 
 **Wali Murid**
-- Login dengan NIS anak + password. Password awal adalah tanggal lahir anak (DDMMYYYY) dan wajib diganti saat pertama masuk, lalu melengkapi profil.
+- Login dengan NIS anak + password. Password awal tertulis di kartu akun dan wajib diganti saat pertama masuk, lalu melengkapi profil.
 - Menambahkan kakak/adik dengan NIS + tanggal lahir anak, dan memilih anak aktif.
 - Beranda dengan info dari sekolah, tagihan yang belum dibayar, kegiatan, pengumuman, dan agenda.
 - Tagihan anak beserta sisanya, riwayat pembayaran tunai yang dicatat sekolah, dan kwitansi.

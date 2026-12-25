@@ -133,8 +133,7 @@ export function ImportNis() {
           </p>
           <TabelPratinjauNis baris={pratinjau.baris} label="Pratinjau NIS dari file" />
           <KotakPesan nada="proses">
-            Hanya baris valid yang disimpan, semuanya sekaligus. {pratinjau.ringkasan.akun_wali} akun wali akan dibuat dengan username NIS dan password
-            awal tanggal lahir anak.
+            Hanya baris valid yang disimpan, semuanya sekaligus. {pratinjau.ringkasan.akun_wali} akun wali akan dibuat dengan username NIS.
           </KotakPesan>
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" onClick={ulang} disabled={simpan.isPending}>

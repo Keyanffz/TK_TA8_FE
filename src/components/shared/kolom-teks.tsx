@@ -55,6 +55,9 @@ export function KolomPassword(props: Omit<KolomTeksProps, "type" | "akhiran">) {
   const [terlihat, setTerlihat] = useState(false);
   return (
     <KolomTeks
+      autoCapitalize="none"
+      autoCorrect="off"
+      spellCheck={false}
       {...props}
       type={terlihat ? "text" : "password"}
       akhiran={

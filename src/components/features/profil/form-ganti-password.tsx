@@ -68,8 +68,7 @@ export function FormGantiPassword({ wajib = false }: { wajib?: boolean }) {
         <KolomPassword
           label={wajib ? "Password awal" : "Password lama"}
           autoComplete="current-password"
-          inputMode={wajib ? "numeric" : undefined}
-          deskripsi={wajib ? "Tanggal lahir anak, 8 angka (DDMMYYYY). Contoh: 05112021." : undefined}
+          deskripsi={wajib ? "Kode 8 karakter di kartu akun, huruf kecil semua." : undefined}
           error={errors.current_password?.message}
           {...form.register("current_password")}
         />

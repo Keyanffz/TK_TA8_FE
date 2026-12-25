@@ -488,7 +488,7 @@ export interface paths {
         /**
          * Login wali murid dengan NIS anak sebagai `username` dan password
          * @description Role dikirim di `user.role` (selalu `wali_murid`). NIS yang tidak terdaftar, password salah, dan akun selain
-         *     wali murid mendapat balasan yang sama. Password awal akun wali adalah tanggal lahir anak (DDMMYYYY). Selama
+         *     wali murid mendapat balasan yang sama. Password awal akun wali tertulis di kartu akun. Selama
          *     `user.wajib_ganti_password` bernilai `true`, token hanya bisa dipakai untuk `GET /auth/me`,
          *     `PUT /auth/password`, dan `POST /auth/logout`; endpoint lain membalas 403 `PASSWORD_WAJIB_DIGANTI`.
          *     Dibatasi 5 percobaan per menit per NIS dan IP, 20 percobaan per menit per IP, serta 10 kegagalan per jam dan 30
@@ -894,7 +894,9 @@ export interface paths {
         put?: never;
         /**
          * Memeriksa ulang file yang sama, lalu menyimpan semua baris valid dalam satu transaksi; baris invalid dilewati
-         *     dan dikembalikan di `gagal` dengan bentuk yang sama seperti pratinjau. Murid disimpan tanpa NIS; akun wali murid
+         *     dan dikembalikan di `gagal` dengan bentuk yang sama seperti pratinjau. `laporan_gagal` berisi baris yang sama
+         *     sebagai file .xlsx dalam base64 (null kalau tidak ada yang gagal): template import dengan kolom `alasan` di depan,
+         *     supaya bisa diperbaiki lalu diimpor ulang. Murid disimpan tanpa NIS; akun wali murid
          *     aktif dibuat saat Kepala Sekolah mengisi NIS. Murid aktif ditempatkan di `kelas` kalau diisi. Murid lulus,
          *     pindah, dan keluar tidak ikut generate tagihan. Dicatat di log aktivitas `murid` (event `diimpor`)
          */
@@ -1115,7 +1117,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Detail kelas beserta murid di dalamnya */
+        /**
+         * Detail kelas beserta murid di dalamnya. Murid yang sudah pindah atau keluar dari kelas ini hanya tampil untuk Kepala
+         *     Sekolah dan pemegang izin lihat data murid
+         */
         get: operations["kelas.show"];
         /**
          * Mengubah data kelas. Kapasitas tidak bisa di bawah jumlah murid aktif, dan tahun ajaran tidak bisa
@@ -1330,7 +1335,7 @@ export interface paths {
         /**
          * Menambah murid (status aktif) tanpa NIS. Kirim sebagai `multipart/form-data` jika menyertakan foto
          * @description NIS diisi Kepala Sekolah lewat `PATCH /murid/{id}/nis` atau pengisian massal; saat itu murid dibuatkan akun wali
-         *     (username NIS, password awal tanggal lahir anak DDMMYYYY yang wajib diganti; nama, hubungan, dan nomor HP dari
+         *     (username NIS, password awal di kartu akun yang wajib diganti; nama, hubungan, dan nomor HP dari
          *     kontak utama formulir). Sampai NIS diisi, `nis` null dan `wali` kosong.
          */
         post: operations["murid.store"];
@@ -1352,8 +1357,6 @@ export interface paths {
         /**
          * Mengubah data murid. Status diubah lewat `PATCH /murid/{id}/status`; `status` dan `tanggal_keluar` di sini
          *     ditolak 422 `VALIDATION_ERROR`
-         * @description Kalau `tanggal_lahir` berubah dan akun wali otomatis murid ini belum pernah dipakai (password awal belum
-         *     diganti), password awalnya ikut diganti ke tanggal lahir baru (DDMMYYYY).
          */
         put: operations["murid.update"];
         post?: never;
@@ -1375,9 +1378,10 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Kartu akun wali murid (PDF A6) untuk dicetak dan dibagikan: nama anak, kelas, NIS sebagai username, keterangan
-         *     password awal, dan alamat website. Password tidak ditulis. Ditolak 422 `BUSINESS_RULE` kalau NIS belum diisi
-         *     atau tidak ada akun wali aktif dengan username NIS ini. Karakter NIS yang tidak aman untuk nama file (misalnya
+         * Kartu akun wali murid (PDF A6) untuk dicetak dan dibagikan: nama anak, kelas, NIS sebagai username, password
+         *     awal, dan alamat website. Password awal berupa kode acak yang tetap sama setiap kartu diunduh; wali wajib
+         *     menggantinya saat login pertama, dan kodenya berlaku lagi setelah password direset. Ditolak 422 `BUSINESS_RULE`
+         *     kalau NIS belum diisi atau tidak ada akun wali aktif dengan username NIS ini. Karakter NIS yang tidak aman untuk nama file (misalnya
          *     garis miring) diganti `-` di nama file
          */
         get: operations["murid.kartuAkun"];
@@ -1422,8 +1426,8 @@ export interface paths {
         /**
          * Mengisi atau mengubah NIS satu murid. NIS disimpan huruf besar tanpa spasi: huruf, angka, titik, strip, dan
          *     garis miring, maksimal 20 karakter, unik di antara NIS murid (termasuk yang dihapus) dan username akun.
-         *     Mengisi NIS murid aktif yang belum punya wali membuat akun wali otomatis (username NIS, password awal tanggal
-         *     lahir DDMMYYYY, wajib diganti); murid dari PPDB tanpa login memakai hubungan dan nomor HP formulirnya. Mengubah
+         *     Mengisi NIS murid aktif yang belum punya wali membuat akun wali otomatis (username NIS, password awal di
+         *     kartu akun, wajib diganti); murid dari PPDB tanpa login memakai hubungan dan nomor HP formulirnya. Mengubah
          *     NIS ikut mengganti username akun yang memakai NIS lama, dan akun itu mendapat notifikasi `username_diubah`.
          *     Pelanggaran aturan dibalas 422 `VALIDATION_ERROR` di field `nis`
          */
@@ -2097,8 +2101,8 @@ export interface paths {
          * Mengganti password. Sesi login di perangkat lain dicabut; sesi ini tetap berlaku
          * @description Hanya untuk Kepala Sekolah dan wali murid; guru tidak punya password (login lewat Google) dan ditolak 403.
          *
-         *     Untuk wali murid, password baru tidak boleh sama dengan tanggal lahir anak (DDMMYYYY), dan
-         *     `wajib_ganti_password` menjadi `false` setelah berhasil.
+         *     Untuk wali murid, password baru tidak boleh sama dengan tanggal lahir anak (DDMMYYYY) atau password awal di
+         *     kartu akun, dan `wajib_ganti_password` menjadi `false` setelah berhasil.
          */
         put: operations["profil.gantiPassword"];
         post?: never;
@@ -2815,8 +2819,9 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Mengembalikan password wali murid ke tanggal lahir anak (DDMMYYYY) yang dia jadi kontak utamanya. Wali wajib
-         *     mengganti password saat login berikutnya dan semua sesi loginnya dicabut. Ditolak 422 `BUSINESS_RULE` kalau
+         * Mengembalikan password wali murid ke password awal di kartu akun anak yang dia jadi kontak utamanya (anak yang
+         *     NIS-nya menjadi username didahulukan). `password_awal` untuk disampaikan ke wali; password ini wajib diganti saat
+         *     login berikutnya, dan semua sesi loginnya dicabut. Ditolak 422 `BUSINESS_RULE` kalau
          *     wali bukan kontak utama anak mana pun
          */
         post: operations["waliMurid.resetPassword"];
@@ -4283,6 +4288,19 @@ export interface components {
             email: string;
             password: string;
             password_confirmation: string;
+        };
+        /** ResetPasswordWaliResource */
+        ResetPasswordWaliResource: {
+            id: number;
+            user: components["schemas"]["AkunResource"];
+            nik: string | null;
+            pekerjaan: string | null;
+            alamat: string | null;
+            profil_lengkap: boolean;
+            jumlah_anak: number;
+            /** Format: date-time */
+            created_at: string | null;
+            password_awal: string;
         };
         /** RiwayatPembayaranResource */
         RiwayatPembayaranResource: {
@@ -10654,6 +10672,7 @@ export interface operations {
                                 valid: boolean;
                                 alasan: string[];
                             }[];
+                            laporan_gagal: string | null;
                         };
                         meta: null;
                     };
@@ -22784,7 +22803,7 @@ export interface operations {
                     "application/json": {
                         success: boolean;
                         message: string;
-                        data: components["schemas"]["WaliMuridResource"];
+                        data: components["schemas"]["ResetPasswordWaliResource"];
                         meta: null;
                     };
                 };

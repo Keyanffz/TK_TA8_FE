@@ -16,7 +16,7 @@ export default async function MuridMenungguNisPage() {
       <TautanKembali href="/mudarris/murid">Kembali ke daftar murid</TautanKembali>
       <KepalaHalaman
         judul="Murid Menunggu NIS"
-        deskripsi="Murid aktif yang belum punya NIS. Saat NIS disimpan, murid yang belum punya wali dibuatkan akun wali dengan username NIS dan password awal tanggal lahir anak."
+        deskripsi="Murid aktif yang belum punya NIS. Saat NIS disimpan, murid yang belum punya wali dibuatkan akun wali dengan username NIS. Password awalnya tertulis di kartu akun."
       />
       <div className="flex flex-col gap-8">
         <section aria-labelledby="judul-isi-tabel">

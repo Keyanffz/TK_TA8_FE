@@ -53,11 +53,13 @@ export function TagihanMurid({ muridId }: { muridId: number }) {
               <li key={tagihan.id}>
                 <Link href={`/mudarris/tagihan/${tagihan.id}`} className="flex min-h-12 items-center gap-3 px-3 py-2 text-sm hover:bg-muted/60">
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-bold">{namaTagihan(tagihan)}</span>
+                    <span className="block font-bold">{namaTagihan(tagihan)}</span>
                     <span className="block text-xs text-muted-foreground">Jatuh tempo {formatTanggal(tagihan.jatuh_tempo)}</span>
                   </span>
-                  <span className="tabular-nums">{formatRupiah(tagihanTerbuka(tagihan.status) ? tagihan.sisa : tagihan.total)}</span>
-                  <StatusBadge nada={NADA_STATUS_TAGIHAN[tagihan.status]}>{LABEL_STATUS_TAGIHAN[tagihan.status]}</StatusBadge>
+                  <span className="flex flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-3">
+                    <span className="tabular-nums">{formatRupiah(tagihanTerbuka(tagihan.status) ? tagihan.sisa : tagihan.total)}</span>
+                    <StatusBadge nada={NADA_STATUS_TAGIHAN[tagihan.status]}>{LABEL_STATUS_TAGIHAN[tagihan.status]}</StatusBadge>
+                  </span>
                 </Link>
               </li>
             ))}

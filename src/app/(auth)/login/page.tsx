@@ -19,11 +19,8 @@ export default function LoginWaliPage() {
           <h1 className="text-xl leading-tight font-extrabold">Masuk sebagai Orang Tua / Wali Murid</h1>
           <IlustrasiWali className="w-24 shrink-0" />
         </div>
-        <p className="mt-3">Username adalah NIS anak. Password awal adalah tanggal lahir anak (DDMMYYYY).</p>
-        <p className="mt-2 text-sm">
-          Contoh: anak lahir 5 November 2021, password awalnya <span className="font-bold tabular-nums">05112021</span>.
-          Saat pertama masuk, Anda diminta mengganti password ini.
-        </p>
+        <p className="mt-3">Siapkan kartu akun dari sekolah. NIS anak dan password awal tertulis di sana.</p>
+        <p className="mt-2 text-sm">Saat pertama masuk, Anda diminta mengganti password awal itu.</p>
       </div>
       <div className="mt-8">
         <Suspense>
