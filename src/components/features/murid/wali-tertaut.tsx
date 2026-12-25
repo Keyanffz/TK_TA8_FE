@@ -52,7 +52,7 @@ function AksiWali({ murid, wali }: { murid: MuridDetail; wali: Wali }) {
             </Button>
           }
           judul={`Jadikan ${wali.nama} kontak utama?`}
-          deskripsi={`Setiap murid punya tepat satu kontak utama. Kontak utama ${murid.nama_panggilan} pindah ke ${wali.nama}; reset password wali memakai tanggal lahir anak dari kontak utamanya.`}
+          deskripsi={`Setiap murid punya tepat satu kontak utama. Kontak utama ${murid.nama_panggilan} pindah ke ${wali.nama}. Password wali hanya bisa direset kalau ia kontak utama salah satu anak.`}
           labelAksi="Jadikan Kontak Utama"
           onKonfirmasi={async () => {
             await ubah.mutateAsync({ waliId: wali.id, body: { is_kontak_utama: true } });

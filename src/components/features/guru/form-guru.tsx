@@ -116,8 +116,8 @@ export function FormGuru({ guru, kirim, labelSimpan }: FormGuruProps) {
               emailSendiri !== null
                 ? "Dipakai untuk masuk. Mengganti email melepas akun Google yang lama."
                 : guru
-                  ? "Guru masuk dengan akun Google beremail ini. Mengganti email melepas akun Google yang lama."
-                  : "Guru masuk dengan akun Google beremail ini, tanpa password."
+                  ? "Guru masuk dengan akun Google beremail ini, jadi pakai alamat Gmail. Mengganti email melepas akun Google yang lama."
+                  : "Guru masuk dengan akun Google beremail ini, jadi pakai alamat Gmail."
             }
             error={errors.email?.message}
             {...form.register("email")}

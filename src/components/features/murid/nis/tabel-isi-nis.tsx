@@ -159,7 +159,7 @@ export function TabelIsiNis() {
           <DialogHeader>
             <DialogTitle>Simpan {konfirmasi?.valid} NIS?</DialogTitle>
             <DialogDescription>
-              {konfirmasi?.akun_wali} akun wali akan dibuat dengan username NIS dan password awal tanggal lahir anak.
+              {konfirmasi?.akun_wali} akun wali akan dibuat dengan username NIS. Password awalnya tertulis di kartu akun tiap murid.
               {konfirmasi && konfirmasi.invalid > 0 ? ` ${konfirmasi.invalid} baris bermasalah tidak ikut disimpan dan tetap ditandai di tabel.` : ""}
             </DialogDescription>
           </DialogHeader>

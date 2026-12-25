@@ -10,7 +10,7 @@ import { wajibSesi } from "@/lib/auth/akses";
 export const metadata: Metadata = { title: "Ganti Password" };
 
 /**
- * Wali yang masih memakai password awal (tanggal lahir anak) wajib menggantinya
+ * Wali yang masih memakai password awal dari kartu akun wajib menggantinya
  * sebelum membuka halaman lain (A2.1). Backend menolak endpoint lain dengan
  * PASSWORD_WAJIB_DIGANTI, dan layout dashboard mengarahkan ke sini.
  */
@@ -25,7 +25,7 @@ export default async function GantiPasswordWajibPage() {
       logoUrl={profil.logoUrl}
       langkah={perluOnboarding ? "Langkah 1 dari 2" : undefined}
       judul="Ganti password awal"
-      keterangan="Password awal sama dengan tanggal lahir anak, jadi mudah ditebak orang lain. Buat password baru yang hanya Anda ketahui."
+      keterangan="Password awal di kartu akun juga diketahui sekolah. Buat password baru yang hanya Anda ketahui."
     >
       <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
         <p className="mb-5 text-sm text-muted-foreground">

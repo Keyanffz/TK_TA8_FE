@@ -17,7 +17,7 @@ export default async function UbahMuridPage({ params, searchParams }: PageProps<
     <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
       <KepalaHalaman
         judul="Ubah Data Murid"
-        deskripsi="Pilih langkah di atas untuk langsung ke bagian yang ingin diubah. Kalau tanggal lahir diubah dan akun wali otomatis belum pernah dipakai, password awalnya ikut berubah."
+        deskripsi="Pilih langkah di atas untuk langsung ke bagian yang ingin diubah."
       />
       <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
         <UbahMurid id={id} keKonfirmasi={langkah === "konfirmasi"} />

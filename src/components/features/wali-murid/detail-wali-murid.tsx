@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import { FormUbahWali } from "@/components/features/wali-murid/form-ubah-wali";
@@ -10,6 +11,7 @@ import { FotoProfil } from "@/components/shared/foto-profil";
 import { GalatMuat } from "@/components/shared/galat-muat";
 import { KotakPesan } from "@/components/shared/kotak-pesan";
 import { StatusBadge } from "@/components/shared/status-badge";
+import { TombolSalin } from "@/components/shared/tombol-salin";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useDetailWaliMurid, useResetPasswordWali, useUbahStatusWali } from "@/lib/api/wali-murid";
@@ -18,11 +20,13 @@ import { NADA_STATUS_AKUN } from "@/lib/constants/status";
 import { formatNis, formatTanggalWaktu } from "@/lib/format";
 import type { WaliMuridDetail } from "@/types/domain";
 
-function AksiAkun({ wali }: { wali: WaliMuridDetail }) {
+function AksiAkun({ wali, onReset }: { wali: WaliMuridDetail; onReset: (passwordAwal: string) => void }) {
   const ubahStatus = useUbahStatusWali(wali.id);
   const reset = useResetPasswordWali(wali.id);
   const aktif = wali.user.status === "aktif";
+  // Urutan yang sama dengan backend: anak yang NIS-nya menjadi username didahulukan.
   const kontakUtama = wali.anak.filter((anak) => anak.is_kontak_utama);
+  const anakAcuan = kontakUtama.find((anak) => anak.nis === wali.user.username) ?? kontakUtama[0];
 
   return (
     <div className="flex flex-wrap gap-2">
@@ -30,14 +34,14 @@ function AksiAkun({ wali }: { wali: WaliMuridDetail }) {
         pemicu={<Button variant="outline">Reset Password</Button>}
         judul={`Kembalikan password ${wali.user.name} ke password awal?`}
         deskripsi={
-          kontakUtama.length > 0
-            ? `Password menjadi tanggal lahir ${kontakUtama[0].nama_panggilan} (DDMMYYYY) dan wali wajib menggantinya saat masuk. Semua perangkat yang sedang masuk dikeluarkan.`
-            : "Wali ini bukan kontak utama anak mana pun, jadi backend akan menolak. Jadikan wali ini kontak utama di halaman murid dulu."
+          anakAcuan
+            ? `Password menjadi password awal di kartu akun ${anakAcuan.nama_panggilan} dan wali wajib menggantinya saat masuk. Semua perangkat yang sedang masuk dikeluarkan.`
+            : "Wali ini bukan kontak utama anak mana pun, jadi password awalnya tidak bisa ditentukan. Jadikan wali ini kontak utama di halaman murid dulu."
         }
         labelAksi="Reset Password"
         onKonfirmasi={async () => {
-          await reset.mutateAsync();
-          toast.success(`Password ${wali.user.name} dikembalikan ke password awal.`);
+          const hasil = await reset.mutateAsync();
+          onReset(hasil.data.password_awal);
         }}
       />
       <DialogKonfirmasi
@@ -57,6 +61,7 @@ function AksiAkun({ wali }: { wali: WaliMuridDetail }) {
 
 export function DetailWaliMurid({ id }: { id: number }) {
   const { data: wali, isPending, isLoadingError, error, refetch } = useDetailWaliMurid(id);
+  const [passwordAwal, setPasswordAwal] = useState<string | null>(null);
 
   if (isPending) return <Skeleton aria-label="Memuat data wali" className="h-96 rounded-xl" />;
   if (isLoadingError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} judulUtama />;
@@ -76,10 +81,18 @@ export function DetailWaliMurid({ id }: { id: number }) {
             </div>
             <StatusBadge nada={NADA_STATUS_AKUN[wali.user.status]}>{LABEL_STATUS_AKUN[wali.user.status]}</StatusBadge>
           </div>
-          {wali.user.wajib_ganti_password ? (
-            <KotakPesan nada="menunggu">Wali masih memakai password awal (tanggal lahir anak) dan akan diminta menggantinya saat masuk.</KotakPesan>
+          {passwordAwal ? (
+            <KotakPesan nada="sukses" judul="Sampaikan password awal ini ke wali">
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="text-lg font-bold tracking-wide tabular-nums">{passwordAwal}</span>
+                <TombolSalin teks={passwordAwal} label="Salin Password" />
+              </div>
+              <p className="mt-2">Wali wajib menggantinya saat masuk.</p>
+            </KotakPesan>
+          ) : wali.user.wajib_ganti_password ? (
+            <KotakPesan nada="menunggu">Wali masih memakai password awal dari kartu akun dan akan diminta menggantinya saat masuk.</KotakPesan>
           ) : null}
-          <AksiAkun wali={wali} />
+          <AksiAkun wali={wali} onReset={setPasswordAwal} />
         </section>
         <section aria-labelledby="judul-ubah-wali" className="rounded-xl border border-border bg-card p-5 shadow-sm">
           <h2 id="judul-ubah-wali" className="mb-5 text-lg font-extrabold">
@@ -88,7 +101,7 @@ export function DetailWaliMurid({ id }: { id: number }) {
           <FormUbahWali key={wali.id} wali={wali} />
         </section>
       </div>
-      <section aria-labelledby="judul-anak-wali">
+      <section aria-labelledby="judul-anak-wali" className="min-w-0">
         <h2 id="judul-anak-wali" className="mb-3 text-lg font-extrabold">
           Anak tertaut
         </h2>

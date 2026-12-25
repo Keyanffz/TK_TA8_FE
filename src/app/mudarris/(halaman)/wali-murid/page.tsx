@@ -13,7 +13,7 @@ export default async function WaliMuridPage() {
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
       <KepalaHalaman
         judul="Wali Murid"
-        deskripsi="Akun wali dibuat otomatis untuk setiap murid baru. Wali yang lupa password dikembalikan ke password awal dari halaman detailnya."
+        deskripsi="Akun wali dibuat otomatis saat NIS murid diisi. Wali yang lupa password dikembalikan ke password awal dari halaman detailnya."
       />
       <DaftarWaliMurid />
     </div>

@@ -10,7 +10,7 @@ import { ambilKartuAkun } from "@/lib/api/murid";
 import { bukaBlobDiTabBaru, simpanBlob } from "@/lib/api/unduh";
 
 /**
- * Kartu akun wali (PDF A6) berisi NIS sebagai username tanpa password. Backend
+ * Kartu akun wali (PDF A6) berisi NIS sebagai username dan password awal. Backend
  * menolaknya kalau tidak ada akun wali aktif dengan username NIS itu; pesannya ditampilkan apa adanya.
  */
 export function KartuAkunMurid({ muridId, nis }: { muridId: number; nis: string }) {
@@ -37,8 +37,8 @@ export function KartuAkunMurid({ muridId, nis }: { muridId: number; nis: string 
         Kartu akun wali
       </h2>
       <p className="mt-1 text-sm">
-        Berisi NIS <span className="font-bold tabular-nums">{nis}</span> sebagai username dan keterangan password awal (tanggal lahir
-        anak). Berikan ke wali saat daftar ulang.
+        Berisi NIS <span className="font-bold tabular-nums">{nis}</span> sebagai username dan password awalnya. Berikan langsung ke wali saat
+        daftar ulang, jangan dikirim ke grup.
       </p>
       <div className="mt-4 flex flex-wrap gap-2">
         <Button variant="outline" disabled={memproses !== null} onClick={() => void jalankan("unduh")}>
