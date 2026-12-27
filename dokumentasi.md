@@ -61,6 +61,7 @@ Website publik dan dashboard sistem informasi TK Tarbiyatul Athfal 8 (TK Muslima
 | Audit FE 2026-12-24, Fase 5: tampilan dan aksesibilitas (S9, S10, R1, R8-R11, A7, A8) | Selesai; lint, typecheck, build, `check:slop`, ukur di browser 375 px dan cek 1280 px; di-deploy 2026-12-24 |
 | Audit FE 2026-12-24, Fase 6: kerapian (S7, R3, R4, R6) | Selesai; tes unit, lint, typecheck, build, `check:slop`; CI GitHub Actions baru; di-deploy 2026-12-24 |
 | Sisa temuan audit Desember: teks kode kartu akun, password awal setelah reset, laporan gagal import .xlsx (branch `fe/temuan-sisa-desember`; backend `be/temuan-sisa-desember`) | Selesai, menunggu review; lint, typecheck, test, build, `check:slop`, uji browser lokal |
+| Tombol unduh aplikasi Android di beranda ketiga role (branch `fe/unduh-aplikasi`; app di repo `TK_TA8_Mobile`) | Selesai, menunggu review; lint, typecheck, test, build, `check:slop`, uji curl lewat `next start`; belum dicek di browser (dicek pemilik repo) |
 
 Mode mock tidak dipakai: `api.json` final dari backend sudah tersedia sejak Fase 1, jadi semua request memakai backend asli dan tipe hasil generate. Tidak ada endpoint mock.
 
@@ -783,6 +784,7 @@ Andika hanya punya bobot 400 dan 700, jadi `font-semibold` tampil sebagai 700.
 | `/ppdb` | publik | Status buka/tutup, jadwal, kuota, sisa kuota, info HTML; tombol ke `/ppdb/daftar` dan tautan cek status |
 | `/ppdb/daftar` | publik | Form pendaftaran 3 langkah tanpa login, tanpa unggahan (`POST /public/pendaftaran`); setelah terkirim tampil kode pendaftaran + salin. PPDB tutup/kuota penuh → pesan tanpa form |
 | `/ppdb/status?kode=` | publik | Cek status dengan kode + tanggal lahir anak (`GET /public/pendaftaran/status`) |
+| `/aplikasi/tk-ta8.apk`, `/aplikasi/versi.json` | publik | Dialihkan (307) ke rilis terbaru di GitHub `TK_TA8_Mobile`. `versi.json` dibaca app yang sudah terpasang, jadi kedua alamat ini tidak boleh berubah |
 | `/login` | publik (sudah masuk → beranda role) | Login wali murid: NIS anak + password, tanpa pilihan role. Tujuan setelah masuk: ganti password awal, onboarding, lalu `?next=` atau beranda |
 | `/mudarris/login` | publik (sudah masuk → beranda role) | Guru dan Kepala Sekolah: satu form, email + password Kepala Sekolah dan tautan lupa password, pemisah "atau", tombol Google selebar form. Hanya ditautkan kecil dari footer landing ("Masuk guru") dan dari halaman lupa/reset password |
 | `/mudarris/lupa-password`, `/mudarris/reset-password?token=&email=` | publik | Reset password Kepala Sekolah; setelah berhasil ke `/mudarris/login` |
@@ -872,6 +874,14 @@ Syarat yang harus tetap dipenuhi:
 6. **Masuk dengan Google**: `NEXT_PUBLIC_GOOGLE_CLIENT_ID` diisi sebelum `npm run build`, dan origin FE produksi (misalnya `https://tkta8.sch.id`) didaftarkan di Authorized JavaScript origins Client ID itu di Google Cloud Console. Backend memakai Client ID yang sama di `GOOGLE_CLIENT_ID`.
 
 ## Changelog
+
+### Tombol unduh aplikasi Android (branch `fe/unduh-aplikasi`)
+
+- Beranda wali, guru, dan Kepala Sekolah menampilkan tombol unduh di kanan tanggal, di blok hijau paling atas. Topbar tidak dipakai karena di HP wali sudah berisi logo, pemilih anak, notifikasi, dan akun.
+- Hanya tampil kalau peramban menyebut Android. Dibaca di server dari header `User-Agent`, jadi tidak ada elemen yang muncul belakangan. APK tidak bisa dipasang di iPhone.
+- Untuk guru dan Kepala Sekolah labelnya "Unduh Aplikasi Wali", karena aplikasinya baru menerima akun wali murid.
+- `src/app/aplikasi/[berkas]/route.ts` mengalihkan ke GitHub Releases, hanya untuk dua nama file. Pengalihan ini tidak ditaruh di `next.config.ts` karena file itu bertanda `skip-worktree` di laptop pemilik repo, jadi perubahannya tidak ikut commit.
+- Rilis di GitHub harus terbit sebelum branch ini di-deploy. Tanpa rilis, tombolnya membuka halaman 404 GitHub.
 
 ### Sisa temuan audit Desember (branch `fe/temuan-sisa-desember`; backend `be/temuan-sisa-desember`)
 
