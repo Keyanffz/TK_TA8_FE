@@ -1,6 +1,6 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import { AgendaRingkas, PengumumanRingkas } from "@/components/features/beranda/daftar-ringkas";
 import { GrafikPemasukan } from "@/components/features/beranda/kepala-sekolah/grafik-pemasukan";
@@ -17,12 +17,12 @@ import { formatRupiah } from "@/lib/format";
 
 const KELAS_ISI = "mx-auto max-w-6xl px-4 sm:px-6 lg:px-8";
 
-export function BerandaKepalaSekolah({ nama }: { nama: string }) {
+export function BerandaKepalaSekolah({ nama, aksi }: { nama: string; aksi?: ReactNode }) {
   const { data, isPending, isLoadingError, error, refetch } = useDashboardKepalaSekolah();
 
   return (
     <>
-      <SapaanBeranda nama={nama} keterangan="Ringkasan sekolah dan hal yang menunggu keputusan Anda.">
+      <SapaanBeranda nama={nama} keterangan="Ringkasan sekolah dan hal yang menunggu keputusan Anda." aksi={aksi}>
         {data ? <PerluTindakan tertunda={data.tertunda} /> : <Skeleton className="h-28 bg-primary-foreground/15" />}
       </SapaanBeranda>
       <div className={`${KELAS_ISI} mt-2`}>
