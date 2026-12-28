@@ -27,7 +27,10 @@ export function DaftarMenu({ ciut = false, onPilih }: DaftarMenuProps) {
 
   // Menu Kepala Sekolah lebih panjang dari layar, jadi menu yang sedang dibuka digulir sampai terlihat.
   const menuAktif = useRef<HTMLAnchorElement>(null);
-  useEffect(() => menuAktif.current?.scrollIntoView({ block: "nearest" }), [aktif]);
+  useEffect(() => {
+    // Tanpa return: di Chrome baru scrollIntoView() mengembalikan Promise, dan React akan memanggilnya sebagai pembersih.
+    menuAktif.current?.scrollIntoView({ block: "nearest" });
+  }, [aktif]);
 
   return (
     <nav aria-label="Menu dashboard" className="flex flex-col gap-5">
