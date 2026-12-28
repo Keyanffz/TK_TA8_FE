@@ -35,6 +35,11 @@ periksa "Pesan error generik C3" -iE 'terjadi kesalahan|something went wrong|\bo
 periksa "Label tombol generik C3" -E '>\s*(Submit|Get Started|Learn More|Click here|Klik di sini)\s*<|"(Submit|Get Started|Learn More)"' src
 periksa "Komentar banner C1" -E '(//|/\*|\{/\*)\s*[=-]{4,}' "${SUMBER[@]}"
 
+if ! bahasa=$(node scripts/cek-bahasa.mjs 2>&1); then
+  printf '== Kata kurang formal C3\n%s\n\n' "$bahasa"
+  temuan=1
+fi
+
 if [[ $temuan -eq 0 ]]; then
   echo "check:slop bersih."
 fi

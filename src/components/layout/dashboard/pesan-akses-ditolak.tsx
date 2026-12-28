@@ -16,7 +16,7 @@ export function PesanAksesDitolak() {
   useEffect(() => {
     if (!ditolak) return;
     // id tetap supaya toast tidak dobel saat efek berjalan dua kali (Strict Mode di dev).
-    toast.error("Anda tidak punya akses ke halaman itu.", { id: "akses-ditolak" });
+    toast.error("Anda tidak memiliki akses ke halaman itu.", { id: "akses-ditolak" });
     router.replace(pathname);
   }, [ditolak, pathname, router]);
 

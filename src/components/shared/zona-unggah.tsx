@@ -93,7 +93,7 @@ export function ZonaUnggah({ label, deskripsi, error, nilai, onUbah, terimaPdf =
           hasil.push(await kompresGambar(file));
         } catch (penyebab) {
           console.error("Memproses file gagal:", penyebab);
-          tolak("tidak bisa diproses. Coba file lain.", file.name);
+          tolak("tidak dapat diproses. Coba file lain.", file.name);
         }
       } else {
         tolak(`tidak ditambahkan karena formatnya tidak didukung. Pilih foto (JPG, PNG, WebP)${terimaPdf ? " atau PDF" : ""}.`, file.name);

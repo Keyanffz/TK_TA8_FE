@@ -137,7 +137,7 @@ export function ElemenPenilaianSekolah() {
         />
       </div>
       {data.length === 0 ? (
-        <EmptyState judul="Belum ada elemen penilaian." deskripsi="Guru tidak bisa membuat rapor sebelum ada elemen yang aktif." />
+        <EmptyState judul="Belum ada elemen penilaian." deskripsi="Guru tidak dapat membuat rapor sebelum ada elemen yang aktif." />
       ) : (
         <ol className="flex flex-col gap-3">
           {[...data]
@@ -174,7 +174,7 @@ export function ElemenPenilaianSekolah() {
                       </Button>
                     }
                     judul={`Hapus elemen "${elemen.nama}"?`}
-                    deskripsi="Elemen yang sudah dipakai di rapor tidak bisa dihapus; nonaktifkan saja supaya tidak muncul di rapor baru."
+                    deskripsi="Elemen yang sudah digunakan di rapor tidak dapat dihapus; cukup nonaktifkan agar tidak muncul di rapor baru."
                     labelAksi="Hapus Elemen"
                     berbahaya
                     onKonfirmasi={async () => {

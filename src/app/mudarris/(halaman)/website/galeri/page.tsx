@@ -17,7 +17,7 @@ export default async function GaleriSekolahPage() {
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
       <KepalaHalaman
         judul="Galeri"
-        deskripsi="Album foto untuk halaman Galeri website. Foto di sini bisa dilihat siapa saja; foto kegiatan harian anak cukup di Kegiatan Kelas."
+        deskripsi="Album foto untuk halaman Galeri website. Foto di sini dapat dilihat siapa saja; foto kegiatan harian anak cukup di Kegiatan Kelas."
         aksi={
           punyaIzin(sesi, "konten_website", "kelola") ? (
             <DialogAlbum

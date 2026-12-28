@@ -64,7 +64,7 @@ const KEADAAN: [nama: string, hari: AbsensiHariIni, harapan: ReturnType<typeof r
   [
     "bisa absen masuk",
     hariIni({ jam: "06:45" }),
-    { status: null, jam: [], keterangan: "Absen masuk sampai pukul 09.00. Lewat pukul 07.15 tercatat terlambat.", tombol: "Absen Masuk" },
+    { status: null, jam: [], keterangan: "Absen masuk sampai pukul 09.00. Setelah pukul 07.15 tercatat terlambat.", tombol: "Absen Masuk" },
   ],
   ["menunggu pulang", hariIni({ jam: "08:00", masuk: HADIR }), { status: "hadir", jam: [JAM_MASUK], keterangan: "Absen pulang dibuka pukul 11.00.", tombol: null }],
   [
@@ -80,31 +80,31 @@ const KEADAAN: [nama: string, hari: AbsensiHariIni, harapan: ReturnType<typeof r
   [
     "terlewat masuk",
     hariIni({ jam: "09:30" }),
-    { status: null, jam: [], keterangan: "Jam absen masuk sudah tutup pukul 09.00 dan Anda belum absen. Hubungi Kepala Sekolah kalau perlu koreksi.", tombol: null },
+    { status: null, jam: [], keterangan: "Jam absen masuk sudah tutup pukul 09.00 dan Anda belum absen. Hubungi Kepala Sekolah jika perlu koreksi.", tombol: null },
   ],
   ["terlewat pulang", hariIni({ jam: "14:00", masuk: HADIR }), { status: "hadir", jam: [JAM_MASUK], keterangan: "Jam absen pulang sudah tutup pukul 13.00.", tombol: null }],
   [
     "tercatat tidak hadir",
     hariIni({ jam: "10:00", masuk: absen("masuk", null, "tidak_hadir") }),
-    { status: "tidak_hadir", jam: [], keterangan: "Hari ini Anda tercatat tidak hadir. Hubungi Kepala Sekolah kalau perlu koreksi.", tombol: null },
+    { status: "tidak_hadir", jam: [], keterangan: "Hari ini Anda tercatat tidak hadir. Hubungi Kepala Sekolah jika perlu koreksi.", tombol: null },
   ],
   [
     "izin",
     hariIni({ jam: "11:30", masuk: absen("masuk", "06:40", "izin") }),
-    { status: "izin", jam: [], keterangan: "Hari ini Anda tercatat izin, jadi tidak perlu absen pulang.", tombol: null },
+    { status: "izin", jam: [], keterangan: "Hari ini Anda tercatat izin sehingga tidak perlu absen pulang.", tombol: null },
   ],
   [
     "sakit",
     hariIni({ jam: "08:00", masuk: absen("masuk", "06:40", "sakit") }),
-    { status: "sakit", jam: [], keterangan: "Hari ini Anda tercatat sakit, jadi tidak perlu absen pulang.", tombol: null },
+    { status: "sakit", jam: [], keterangan: "Hari ini Anda tercatat sakit sehingga tidak perlu absen pulang.", tombol: null },
   ],
-  ["libur", hariIni({ jam: "07:00", hari_kerja: false, tanggal_libur: true }), { status: null, jam: [], keterangan: "Hari ini libur sekolah, jadi tidak ada absensi.", tombol: null }],
-  ["bukan hari kerja", hariIni({ jam: "07:00", hari_kerja: false }), { status: null, jam: [], keterangan: "Hari ini bukan hari kerja, jadi tidak ada absensi.", tombol: null }],
+  ["libur", hariIni({ jam: "07:00", hari_kerja: false, tanggal_libur: true }), { status: null, jam: [], keterangan: "Hari ini libur sekolah sehingga tidak ada absensi.", tombol: null }],
+  ["bukan hari kerja", hariIni({ jam: "07:00", hari_kerja: false }), { status: null, jam: [], keterangan: "Hari ini bukan hari kerja sehingga tidak ada absensi.", tombol: null }],
   ["belum mulai", hariIni({ jam: "07:00", tanggal_mulai: "2027-01-04" }), { status: null, jam: [], keterangan: "Absensi baru berlaku mulai 4 Januari 2027.", tombol: null }],
   [
     "lokasi belum diatur",
     hariIni({ jam: "07:00", lokasi: null }),
-    { status: null, jam: [], keterangan: "Lokasi sekolah belum diatur, jadi absen belum bisa dilakukan. Minta Kepala Sekolah mengisi pengaturan absensi.", tombol: null },
+    { status: null, jam: [], keterangan: "Lokasi sekolah belum diatur sehingga absen belum dapat dilakukan. Minta Kepala Sekolah mengisi pengaturan absensi.", tombol: null },
   ],
   [
     "susulan hari ini menggantikan keterangan tidak hadir",
@@ -112,7 +112,7 @@ const KEADAAN: [nama: string, hari: AbsensiHariIni, harapan: ReturnType<typeof r
     {
       status: "tidak_hadir",
       jam: [],
-      keterangan: "Anda bisa mengirim absen masuk susulan untuk Senin, 28 Desember 2026 sampai pukul 23.59 hari ini.",
+      keterangan: "Anda dapat mengirim absen masuk susulan untuk Senin, 28 Desember 2026 sampai pukul 23.59 hari ini.",
       tombol: "Absen Masuk Susulan",
     },
   ],
@@ -123,7 +123,7 @@ const KEADAAN: [nama: string, hari: AbsensiHariIni, harapan: ReturnType<typeof r
       status: null,
       jam: [],
       keterangan:
-        "Absen masuk sampai pukul 09.00. Lewat pukul 07.15 tercatat terlambat. Anda bisa mengirim absen pulang susulan untuk Sabtu, 26 Desember 2026 sampai pukul 23.59 hari ini.",
+        "Absen masuk sampai pukul 09.00. Setelah pukul 07.15 tercatat terlambat. Anda dapat mengirim absen pulang susulan untuk Sabtu, 26 Desember 2026 sampai pukul 23.59 hari ini.",
       tombol: "Absen Masuk",
     },
   ],
@@ -133,7 +133,7 @@ const KEADAAN: [nama: string, hari: AbsensiHariIni, harapan: ReturnType<typeof r
     {
       status: null,
       jam: [],
-      keterangan: "Hari ini libur sekolah, jadi tidak ada absensi. Ada 2 absen susulan yang bisa Anda kirim sampai pukul 23.59 hari ini.",
+      keterangan: "Hari ini libur sekolah sehingga tidak ada absensi. Ada 2 absen susulan yang dapat Anda kirim sampai pukul 23.59 hari ini.",
       tombol: "Absen Susulan",
     },
   ],

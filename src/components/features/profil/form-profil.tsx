@@ -85,7 +85,7 @@ export function FormProfil({ user: userAwal }: { user: User }) {
       setFoto({ file: hasil, url: URL.createObjectURL(hasil) });
     } catch (penyebab) {
       console.error("Kompresi foto gagal:", penyebab);
-      setGalatFoto("Foto tidak bisa diproses. Coba foto lain.");
+      setGalatFoto("Foto tidak dapat diproses. Coba foto lain.");
     }
   };
 
@@ -124,7 +124,7 @@ export function FormProfil({ user: userAwal }: { user: User }) {
             value={user.username}
             readOnly
             disabled
-            deskripsi="Dipakai untuk masuk dan tidak bisa diubah."
+            deskripsi="Digunakan untuk masuk dan tidak dapat diubah."
           />
         ) : (
           <KolomTeks
@@ -134,8 +134,8 @@ export function FormProfil({ user: userAwal }: { user: User }) {
             disabled
             deskripsi={
               user.role === "super_admin" && user.guru
-                ? "Email dipakai untuk masuk. Ganti lewat Profil guru saya."
-                : "Email dipakai untuk masuk dan tidak bisa diubah di sini."
+                ? "Email digunakan untuk masuk. Ganti melalui Profil guru saya."
+                : "Email digunakan untuk masuk dan tidak dapat diubah di sini."
             }
           />
         )}

@@ -17,7 +17,7 @@ export default async function PpdbDashboardPage() {
     <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
       <KepalaHalaman
         judul="PPDB"
-        deskripsi="Daftarkan kakak atau adik yang belum bersekolah di sini. Kalau diterima, anak langsung tertaut ke akun Anda."
+        deskripsi="Daftarkan kakak atau adik yang belum bersekolah di sini. Jika diterima, anak langsung tertaut ke akun Anda."
         aksi={
           bisaDaftar ? (
             <Link href="/dashboard/ppdb/daftar" className={buttonVariants({ size: "lg" })}>

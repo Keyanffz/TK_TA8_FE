@@ -16,7 +16,7 @@ export default async function TahunAjaranPage() {
     <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
       <KepalaHalaman
         judul="Tahun Ajaran"
-        deskripsi="Hanya satu tahun ajaran yang aktif. Kelas, tagihan bulanan, dan rapor memakai tahun ajaran aktif."
+        deskripsi="Hanya satu tahun ajaran yang aktif. Kelas, tagihan bulanan, dan rapor menggunakan tahun ajaran aktif."
         aksi={
           <div className="flex flex-wrap gap-2">
             <Link href="/mudarris/tahun-ajaran/kenaikan" className={buttonVariants({ variant: "outline" })}>

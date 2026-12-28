@@ -114,10 +114,10 @@ export function FormGuru({ guru, kirim, labelSimpan }: FormGuruProps) {
             autoComplete="off"
             deskripsi={
               emailSendiri !== null
-                ? "Dipakai untuk masuk. Mengganti email melepas akun Google yang lama."
+                ? "Digunakan untuk masuk. Mengganti email melepas akun Google yang lama."
                 : guru
-                  ? "Guru masuk dengan akun Google beremail ini, jadi pakai alamat Gmail. Mengganti email melepas akun Google yang lama."
-                  : "Guru masuk dengan akun Google beremail ini, jadi pakai alamat Gmail."
+                  ? "Guru masuk dengan akun Google beremail ini. Gunakan alamat Gmail. Mengganti email melepas akun Google yang lama."
+                  : "Guru masuk dengan akun Google beremail ini. Gunakan alamat Gmail."
             }
             error={errors.email?.message}
             {...form.register("email")}
@@ -157,7 +157,7 @@ export function FormGuru({ guru, kirim, labelSimpan }: FormGuruProps) {
               <div className="flex-1">
                 <ZonaUnggah
                   label={guru?.foto_url ? "Ganti foto" : "Foto (opsional)"}
-                  deskripsi="Tampil di halaman depan website kalau pilihan di bawah dinyalakan."
+                  deskripsi="Tampil di halaman depan website jika pilihan di bawah dinyalakan."
                   nilai={field.value}
                   onUbah={field.onChange}
                   error={errors.foto?.message}

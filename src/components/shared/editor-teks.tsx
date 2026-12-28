@@ -132,7 +132,7 @@ export function EditorTeks({ label, nilai, onUbah, deskripsi, error }: EditorTek
                   Alamat tautan
                 </label>
                 <Input id={`${id}-tautan`} value={tautan} onChange={(event) => setTautan(event.target.value)} placeholder="https://" />
-                <p className="text-xs text-muted-foreground">Pilih teks lebih dulu. Kosongkan untuk melepas tautan.</p>
+                <p className="text-xs text-muted-foreground">Pilih teks terlebih dahulu. Kosongkan untuk melepas tautan.</p>
                 <Button type="submit" size="sm" className="self-start">
                   Pasang Tautan
                 </Button>

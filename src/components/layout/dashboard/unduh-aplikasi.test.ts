@@ -63,7 +63,7 @@ async function tampilan({ role, path, peramban, ditutup }: Keadaan): Promise<str
   return renderToStaticMarkup(createElement(QueryClientProvider, { client: new QueryClient() }, isi));
 }
 
-const adaPita = (html: string) => html.includes("Pakai aplikasinya");
+const adaPita = (html: string) => html.includes("Gunakan Aplikasi");
 const adaIkon = (html: string) => html.includes('aria-label="Unduh aplikasi"');
 const ROLE = [
   ["wali_murid", "/dashboard", "/dashboard/tagihan"],
@@ -75,7 +75,7 @@ for (const [role, beranda, halamanLain] of ROLE) {
   test(`Android, belum ditutup (${role}): pita di beranda saja, tanpa ikon`, async () => {
     const html = await tampilan({ role, path: beranda, peramban: PERAMBAN.Android, ditutup: false });
     assert.match(html, /href="\/aplikasi\/tk-ta8\.apk"[^>]*>Unduh<\/a>/);
-    assert.ok(html.indexOf("Pakai aplikasinya") < html.indexOf("Salam"));
+    assert.ok(html.indexOf("Gunakan Aplikasi") < html.indexOf("Salam"));
     assert.equal(adaIkon(html), false);
 
     const lain = await tampilan({ role, path: halamanLain, peramban: PERAMBAN.Android, ditutup: false });

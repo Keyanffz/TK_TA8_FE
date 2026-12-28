@@ -11,7 +11,7 @@ const BATAS_JENDELA_TERBUKA_MS = 3000;
 const JEDA_SETELAH_JENDELA_TERTUTUP_MS = 2000;
 
 export const PESAN_JENDELA_TIDAK_TERBUKA =
-  "Jendela masuk Google belum terbuka. Kalau browser memblokir pop-up, izinkan pop-up untuk situs ini, lalu klik tombol Google lagi.";
+  "Jendela masuk Google belum terbuka. Jika browser memblokir pop-up, izinkan pop-up untuk situs ini, lalu klik tombol Google lagi.";
 
 export const PESAN_JENDELA_DITUTUP =
   "Masuk dengan Google belum selesai karena jendela Google ditutup. Klik tombol Google lagi untuk mencoba.";

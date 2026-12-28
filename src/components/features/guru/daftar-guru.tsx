@@ -113,7 +113,7 @@ export function DaftarGuru() {
         kosong={
           <EmptyState
             judul={cari ? `Tidak ada guru yang cocok dengan "${cari}".` : `Belum ada guru berstatus ${LABEL_TAB[status].toLowerCase()}.`}
-            deskripsi={status === "aktif" && !cari ? "Tambahkan guru dengan nama dan email Google-nya lewat tombol Tambah Guru." : undefined}
+            deskripsi={status === "aktif" && !cari ? "Tambahkan guru dengan nama dan email Google-nya melalui tombol Tambah Guru." : undefined}
           />
         }
         kartu={(guru) => (

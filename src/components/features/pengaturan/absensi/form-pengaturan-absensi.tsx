@@ -58,7 +58,7 @@ function FormIsi({ awal }: { awal: PengaturanAbsensi }) {
     form.setValue("longitude", teksKoordinat(lng), { shouldDirty: true, shouldValidate: true });
   };
 
-  // Hasil "Pakai Lokasi Saya" datang belakangan, jadi dipasang ke form saat lokasinya sudah didapat.
+  // Hasil "Gunakan Lokasi Saya" datang belakangan, jadi dipasang ke form saat lokasinya sudah didapat.
   const posisiSaya = lokasiSaya.lokasi.tahap === "dapat" ? lokasiSaya.lokasi.posisi : null;
   useEffect(() => {
     if (!posisiSaya) return;
@@ -95,7 +95,7 @@ function FormIsi({ awal }: { awal: PengaturanAbsensi }) {
           Lokasi sekolah
         </h2>
         <p className="mt-1 mb-4 max-w-prose text-sm text-muted-foreground">
-          Ketuk peta atau geser penanda ke gedung sekolah. Absen hanya diterima di dalam lingkaran. Selama titik belum diisi, absen belum bisa dilakukan.
+          Ketuk peta atau geser penanda ke gedung sekolah. Absen hanya diterima di dalam lingkaran. Selama titik belum diisi, absen belum dapat dilakukan.
         </p>
         <PetaLokasiSekolah titik={titik} radius={radiusPeta} onPindah={pindahTitik} />
         <FieldGroup className="mt-4">
@@ -106,9 +106,9 @@ function FormIsi({ awal }: { awal: PengaturanAbsensi }) {
           <div className="flex flex-col gap-2">
             <Button type="button" variant="outline" className="self-start" disabled={lokasiSaya.lokasi.tahap === "mencari"} onClick={lokasiSaya.cari}>
               <LocateFixed aria-hidden="true" />
-              {lokasiSaya.lokasi.tahap === "mencari" ? "Mencari lokasi..." : "Pakai Lokasi Saya"}
+              {lokasiSaya.lokasi.tahap === "mencari" ? "Mencari lokasi..." : "Gunakan Lokasi Saya"}
             </Button>
-            <p className="text-sm text-muted-foreground">Pakai tombol ini saat Anda sedang berada di sekolah, lalu rapikan posisi penanda di peta.</p>
+            <p className="text-sm text-muted-foreground">Gunakan tombol ini saat Anda sedang berada di sekolah, lalu rapikan posisi penanda di peta.</p>
             {lokasiSaya.lokasi.tahap === "gagal" ? <KotakPesan nada="bahaya">{lokasiSaya.lokasi.pesan}</KotakPesan> : null}
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -128,7 +128,7 @@ function FormIsi({ awal }: { awal: PengaturanAbsensi }) {
               inputMode="numeric"
               min={5}
               max={1000}
-              deskripsi="Absen ditolak kalau perkiraan lokasi HP lebih kasar dari angka ini."
+              deskripsi="Absen ditolak jika perkiraan lokasi HP lebih kasar dari angka ini."
               error={errors.batas_akurasi_meter?.message}
               {...form.register("batas_akurasi_meter")}
             />
@@ -147,7 +147,7 @@ function FormIsi({ awal }: { awal: PengaturanAbsensi }) {
             label="Tanggal mulai absensi"
             type="date"
             className="max-w-52"
-            deskripsi="Absen baru bisa dilakukan mulai tanggal ini, dan hari-hari sebelumnya tidak pernah ditandai tidak hadir."
+            deskripsi="Absen baru dapat dilakukan mulai tanggal ini, dan hari-hari sebelumnya tidak pernah ditandai tidak hadir."
             error={errors.tanggal_mulai?.message}
             {...form.register("tanggal_mulai")}
           />

@@ -29,13 +29,13 @@ export function AksiRapor({ rapor, pembuat, kepalaSekolah, adaPerubahan }: AksiR
   return (
     <div className="flex flex-col gap-2">
       {adaPerubahan && (bisaDiajukan || bisaDireview) ? (
-        <p className="text-sm font-bold text-status-menunggu">Simpan perubahan dulu sebelum {bisaDiajukan ? "mengajukan" : "menerbitkan"} rapor.</p>
+        <p className="text-sm font-bold text-status-menunggu">Simpan perubahan terlebih dahulu sebelum {bisaDiajukan ? "mengajukan" : "menerbitkan"} rapor.</p>
       ) : null}
       {bisaDiajukan ? (
         <DialogKonfirmasi
           pemicu={<Button disabled={adaPerubahan}>Ajukan ke Kepala Sekolah</Button>}
           judul={`Ajukan rapor ${nama}?`}
-          deskripsi="Rapor tidak bisa diubah selama direview. Semua elemen harus sudah berisi deskripsi."
+          deskripsi="Rapor tidak dapat diubah selama direview. Semua elemen harus sudah berisi deskripsi."
           labelAksi="Ajukan Rapor"
           onKonfirmasi={async () => {
             toast.success((await ajukan.mutateAsync()).message);

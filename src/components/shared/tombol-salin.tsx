@@ -16,7 +16,7 @@ export function TombolSalin({ teks, label }: { teks: string; label: string }) {
       setTersalin(true);
     } catch (penyebab) {
       console.error("Menyalin gagal:", penyebab);
-      toast.error("Tidak bisa menyalin otomatis. Catat secara manual.");
+      toast.error("Tidak dapat menyalin otomatis. Catat secara manual.");
     }
   };
 

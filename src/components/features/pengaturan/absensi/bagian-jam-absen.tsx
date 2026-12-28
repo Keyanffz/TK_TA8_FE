@@ -12,7 +12,7 @@ import { formatJamPengaturan } from "@/lib/format";
 type PilihanJam = "bawaan" | "khusus";
 
 const OPSI_JAM = [
-  { nilai: "bawaan", label: "Pakai jam bawaan" },
+  { nilai: "bawaan", label: "Gunakan jam bawaan" },
   { nilai: "khusus", label: "Jam khusus" },
 ] as const;
 

@@ -3,7 +3,7 @@ const ORIGIN_UJI = "http://internal.invalid";
 /**
  * Parameter ?next= hanya boleh berisi path internal. Nilai seperti
  * "//situs-lain.com", URL absolut, atau path yang memuat backslash atau
- * karakter kontrol (tab dan baris baru dibuang parser URL, sehingga
+ * karakter kontrol (tab dan baris baru dibuang parser URL sehingga
  * "/\t/situs-lain.com" menjadi "//situs-lain.com") diganti ke beranda (cadangan).
  */
 export function amankanTujuan(next: string | null | undefined, cadangan = "/dashboard"): string {

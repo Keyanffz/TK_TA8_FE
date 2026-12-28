@@ -18,8 +18,8 @@ export default function AnakPage() {
             Tambah kakak atau adik
           </h2>
           <p className="mt-1 mb-5 text-sm text-muted-foreground">
-            Untuk anak yang sudah bersekolah di sini. Setelah ditambahkan, semua anak bisa dilihat dari akun ini. Anak yang
-            belum terdaftar bisa didaftarkan lewat{" "}
+            Untuk anak yang sudah bersekolah di sini. Setelah ditambahkan, semua anak dapat dilihat dari akun ini. Anak yang
+            belum terdaftar dapat didaftarkan melalui{" "}
             <Link href="/dashboard/ppdb" className="font-bold text-primary-strong hover:underline">
               PPDB
             </Link>

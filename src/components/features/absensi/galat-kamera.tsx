@@ -25,23 +25,23 @@ export const ISI_GALAT_KAMERA: Record<GalatKamera, IsiGalatKamera> = {
   },
   tidak_ada: {
     judul: "Kamera tidak ditemukan",
-    deskripsi: "Browser tidak menemukan kamera di perangkat ini. Buka halaman ini dari HP yang punya kamera depan.",
+    deskripsi: "Browser tidak menemukan kamera di perangkat ini. Buka halaman ini dari HP yang memiliki kamera depan.",
     ulangi: null,
   },
   dipakai: {
-    judul: "Kamera sedang dipakai aplikasi lain",
-    deskripsi: "Tutup aplikasi lain yang sedang memakai kamera, misalnya panggilan video, lalu coba lagi.",
+    judul: "Kamera sedang digunakan aplikasi lain",
+    deskripsi: "Tutup aplikasi lain yang sedang menggunakan kamera, misalnya panggilan video, lalu coba lagi.",
     ulangi: "kamera",
   },
   tidak_didukung: {
-    judul: "Browser ini tidak bisa membuka kamera",
+    judul: "Browser ini tidak dapat membuka kamera",
     deskripsi:
-      "Buka halaman ini lewat alamat https sekolah di Chrome atau Safari versi terbaru. Kalau Anda membukanya dari dalam aplikasi lain, salin alamatnya ke Chrome atau Safari.",
+      "Buka halaman ini melalui alamat https sekolah di Chrome atau Safari versi terbaru. Jika Anda membukanya dari dalam aplikasi lain, salin alamatnya ke Chrome atau Safari.",
     ulangi: null,
   },
   tidak_tampil: {
     judul: "Gambar kamera tidak muncul",
-    deskripsi: "Tutup aplikasi lain yang sedang memakai kamera, lalu coba lagi. Kalau masih gagal, muat ulang halaman ini.",
+    deskripsi: "Tutup aplikasi lain yang sedang menggunakan kamera, lalu coba lagi. Jika masih gagal, muat ulang halaman ini.",
     ulangi: "kamera",
   },
 };
@@ -93,14 +93,14 @@ export function TampilanGalatKamera({ galat, jenis, kepalaSekolah, onCobaLagi, o
         Foto absen {jenis} harus diambil langsung dari kamera.{" "}
         {kepalaSekolah ? (
           <>
-            Kalau kamera tetap tidak bisa dipakai, catat absen Anda sendiri di{" "}
+            Jika kamera tetap tidak dapat digunakan, catat absen Anda sendiri di{" "}
             <Link href="/mudarris/absensi/rekap" className="font-bold text-primary-strong underline-offset-4 hover:underline">
               Rekap Absensi
             </Link>
             .
           </>
         ) : (
-          "Kalau kamera tetap tidak bisa dipakai, hubungi Kepala Sekolah supaya absen Anda dicatat."
+          "Jika kamera tetap tidak dapat digunakan, hubungi Kepala Sekolah agar absen Anda dicatat."
         )}
       </p>
     </HalamanKosong>

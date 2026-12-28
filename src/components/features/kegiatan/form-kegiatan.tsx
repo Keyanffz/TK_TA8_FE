@@ -95,7 +95,7 @@ export function FormKegiatan({ kegiatan, kelasAwal = null, labelSimpan, kirim, o
         <KolomTeks
           label="Tema (opsional)"
           placeholder="Tanaman di sekitarku"
-          deskripsi="Tema pembelajaran minggu ini, kalau ada."
+          deskripsi="Tema pembelajaran minggu ini, jika ada."
           error={errors.tema?.message}
           {...form.register("tema")}
         />
@@ -113,7 +113,7 @@ export function FormKegiatan({ kegiatan, kelasAwal = null, labelSimpan, kirim, o
             render={({ field }) => (
               <ZonaUnggah
                 label="Foto kegiatan (opsional)"
-                deskripsi={`Paling banyak ${MAKS_FOTO_PER_UNGGAHAN} foto sekali unggah; foto lain bisa ditambahkan setelah disimpan. Foto hanya bisa dilihat wali murid kelas ini.`}
+                deskripsi={`Paling banyak ${MAKS_FOTO_PER_UNGGAHAN} foto sekali unggah; foto lain dapat ditambahkan setelah disimpan. Foto hanya dapat dilihat wali murid kelas ini.`}
                 maks={MAKS_FOTO_PER_UNGGAHAN}
                 nilai={field.value}
                 onUbah={field.onChange}

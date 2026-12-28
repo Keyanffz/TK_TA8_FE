@@ -51,7 +51,7 @@ export function DialogGenerateTagihan() {
         <DialogHeader>
           <DialogTitle>Generate tagihan bulanan</DialogTitle>
           <DialogDescription>
-            Biasanya berjalan otomatis tiap tanggal 1. Pakai ini kalau ada murid baru atau jenis tagihan baru di tengah bulan. Aman
+            Biasanya berjalan otomatis tiap tanggal 1. Gunakan jika ada murid baru atau jenis tagihan baru di tengah bulan. Aman
             dijalankan berulang: tagihan yang sudah ada tidak dibuat dua kali.
           </DialogDescription>
         </DialogHeader>

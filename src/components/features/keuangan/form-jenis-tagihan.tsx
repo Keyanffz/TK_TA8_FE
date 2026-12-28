@@ -119,7 +119,7 @@ export function FormJenisTagihan({ jenis, tahunAjaranId, pemicu }: FormJenisTagi
                 <Field orientation="horizontal" className="items-start justify-between gap-4 rounded-lg border border-border p-3">
                   <div>
                     <FieldLabel htmlFor="jenis-aktif">Aktif</FieldLabel>
-                    <FieldDescription>Jenis nonaktif tidak dipakai saat generate bulanan.</FieldDescription>
+                    <FieldDescription>Jenis nonaktif tidak digunakan saat generate bulanan.</FieldDescription>
                   </div>
                   <Switch id="jenis-aktif" checked={field.value} onCheckedChange={field.onChange} />
                 </Field>

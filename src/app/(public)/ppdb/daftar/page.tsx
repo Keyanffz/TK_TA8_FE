@@ -30,7 +30,7 @@ export default async function DaftarPpdbPage() {
                 <Link href={urlLogin(RUTE_LOGIN.wali, "/dashboard/ppdb")} className="font-bold text-primary-strong hover:underline">
                   Masuk sebagai wali murid
                 </Link>{" "}
-                lalu daftarkan dari dashboard, supaya adiknya langsung tertaut ke akun Anda.
+                lalu daftarkan dari dashboard, agar adiknya langsung tertaut ke akun Anda.
               </p>
               <DaftarPpdbPublik />
             </>
@@ -39,7 +39,7 @@ export default async function DaftarPpdbPage() {
               <p>
                 {ppdb.dibuka
                   ? "Kuota murid baru tahun ini sudah terisi. Hubungi sekolah untuk menanyakan daftar tunggu."
-                  : "Formulir bisa diisi saat pendaftaran dibuka. Jadwalnya ada di halaman info PPDB."}
+                  : "Formulir dapat diisi saat pendaftaran dibuka. Jadwalnya ada di halaman info PPDB."}
               </p>
               <Link href="/ppdb" className={buttonVariants({ variant: "outline", size: "sm", className: "mt-3" })}>
                 Lihat Info PPDB

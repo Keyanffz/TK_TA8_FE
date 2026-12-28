@@ -48,11 +48,11 @@ export function HalamanWebsite({ bisaKelola }: { bisaKelola: boolean }) {
   };
 
   return (
-    // activationMode manual: Radix mengaktifkan tab saat tombolnya mendapat fokus, sehingga setelah
+    // activationMode manual: Radix mengaktifkan tab saat tombolnya mendapat fokus sehingga setelah
     // konfirmasi ditutup (fokus kembali ke tombol tab) konfirmasi akan muncul lagi terus-menerus.
     <Tabs value={tab} onValueChange={pindahTab} activationMode="manual" className="gap-5">
       {bisaKelola ? null : (
-        <KotakPesan nada="proses">Anda hanya bisa melihat isi website. Minta Kepala Sekolah memberi izin kelola Konten Website untuk mengubahnya.</KotakPesan>
+        <KotakPesan nada="proses">Anda hanya dapat melihat isi website. Minta Kepala Sekolah memberi izin kelola Konten Website untuk mengubahnya.</KotakPesan>
       )}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <DeretTab aktif={tab} className="max-w-[calc(100%+2rem)] sm:max-w-full">

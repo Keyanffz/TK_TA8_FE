@@ -42,7 +42,7 @@ const daftarRentangJam = z.array(rentangJam).superRefine((daftar, ctx) => {
   urut.slice(1).forEach((rentang, i) => {
     const sebelumnya = urut[i];
     if (rentang.mulai <= sebelumnya.selesai) {
-      ctx.addIssue({ code: "custom", path: [rentang.urutan, "mulai"], message: `Bertumpuk dengan ${sebelumnya.keterangan || "rentang lain"}. Satu tanggal hanya boleh punya satu jam.` });
+      ctx.addIssue({ code: "custom", path: [rentang.urutan, "mulai"], message: `Bertumpuk dengan ${sebelumnya.keterangan || "rentang lain"}. Satu tanggal hanya boleh memiliki satu jam.` });
     }
   });
 });

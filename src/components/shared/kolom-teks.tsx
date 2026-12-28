@@ -109,7 +109,7 @@ export function KolomPilih({ label, error, deskripsi, id, className, children, .
     <Field data-invalid={error ? true : undefined}>
       <FieldLabel htmlFor={idInput}>{label}</FieldLabel>
       {/* Opsi yang dimuat belakangan (misalnya daftar tahun ajaran) datang setelah react-hook-form mengisi
-          nilai awal, sehingga select tampil kosong. Key dari jumlah opsi memasang ulang select saat opsi
+          nilai awal sehingga select tampil kosong. Key dari jumlah opsi memasang ulang select saat opsi
           bertambah, dan react-hook-form mengisi ulang nilainya. */}
       <select
         key={Children.count(children)}

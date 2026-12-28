@@ -14,7 +14,7 @@ export default async function TunggakanPage() {
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
       <KepalaHalaman
         judul="Tunggakan"
-        deskripsi="Murid dengan tagihan yang lewat jatuh tempo. Wali sudah menerima notifikasi otomatis saat tagihan menjadi terlambat."
+        deskripsi="Murid dengan tagihan yang melewati jatuh tempo. Wali sudah menerima notifikasi otomatis saat tagihan menjadi terlambat."
       />
       <DaftarTunggakan />
     </div>

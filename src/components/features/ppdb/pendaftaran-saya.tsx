@@ -29,7 +29,7 @@ function keterangan(pendaftaran: Pendaftaran): string {
     case "ditolak":
       return pendaftaran.catatan ? `Tidak diterima. Alasan: ${pendaftaran.catatan}` : "Tidak diterima. Hubungi sekolah untuk alasannya.";
     case "mengundurkan_diri":
-      return "Dicatat mengundurkan diri. Hubungi sekolah kalau ingin mendaftar lagi.";
+      return "Dicatat mengundurkan diri. Hubungi sekolah jika ingin mendaftar lagi.";
   }
 }
 

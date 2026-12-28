@@ -50,15 +50,15 @@ export function LangkahOrangTua({ awal }: { awal?: ReactNode }) {
         </div>
       ) : tampil("ada_wali") ? (
         <div className="flex flex-col gap-2 border-t border-border pt-5">
-          <p className="text-sm text-muted-foreground">Isi data wali kalau anak tinggal dengan selain ayah dan ibu, misalnya kakek atau nenek.</p>
+          <p className="text-sm text-muted-foreground">Isi data wali jika anak tinggal dengan selain ayah dan ibu, misalnya kakek atau nenek.</p>
           <Button type="button" variant="outline" className="self-start" onClick={() => setValue("ada_wali", true, { shouldDirty: true })}>
             Tambah Data Wali
           </Button>
         </div>
       ) : null}
-      <KelompokIsian judul="Kontak utama" keterangan="Nama dan nomor HP orang ini dipakai untuk akun wali murid yang dibuat sekolah." field={["kontak_utama"]}>
+      <KelompokIsian judul="Kontak utama" keterangan="Nama dan nomor HP orang ini digunakan untuk akun wali murid yang dibuat sekolah." field={["kontak_utama"]}>
         {tersedia.length === 0 ? (
-          <p className="text-sm font-bold">Isi dulu nomor HP ayah, ibu, atau wali di atas. Pilihan kontak utama muncul setelah itu.</p>
+          <p className="text-sm font-bold">Isi terlebih dahulu nomor HP ayah, ibu, atau wali di atas. Pilihan kontak utama muncul setelah itu.</p>
         ) : (
           <Controller
             control={control}

@@ -19,7 +19,7 @@ export default async function OnboardingPage() {
       logoUrl={profil.logoUrl}
       langkah="Langkah terakhir"
       judul="Assalamu'alaikum"
-      keterangan="Lengkapi data berikut supaya guru dan sekolah bisa menghubungi Anda."
+      keterangan="Lengkapi data berikut agar guru dan sekolah dapat menghubungi Anda."
     >
       <FormOnboarding namaAwal={user.name} noHpAwal={user.no_hp ?? ""} />
     </KerangkaTanpaMenu>

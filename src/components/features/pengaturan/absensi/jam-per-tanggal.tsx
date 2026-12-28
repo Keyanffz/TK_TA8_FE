@@ -31,7 +31,7 @@ export function JamPerTanggal({ form }: { form: FormAbsensi }) {
     <FieldSet>
       <FieldLegend variant="label">Jam per tanggal</FieldLegend>
       <FieldDescription>
-        Untuk rentang tanggal yang jamnya berbeda, misalnya Ramadan atau pekan ujian. Jam ini dipakai lebih dulu daripada jam per hari dan jam bawaan.
+        Untuk rentang tanggal yang jamnya berbeda, misalnya Ramadan atau pekan ujian. Jam ini diutamakan daripada jam per hari dan jam bawaan.
         Hari kerja dan tanggal libur tidak berubah.
       </FieldDescription>
       {daftar.fields.length > 0 ? (

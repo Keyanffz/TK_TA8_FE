@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Pembayaran" };
 export default function PembayaranPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-      <KepalaHalaman judul="Riwayat Pembayaran" deskripsi="Kwitansi bisa diunduh setelah pembayaran diterima sekolah." />
+      <KepalaHalaman judul="Riwayat Pembayaran" deskripsi="Kwitansi dapat diunduh setelah pembayaran diterima sekolah." />
       <PembayaranWali />
     </div>
   );

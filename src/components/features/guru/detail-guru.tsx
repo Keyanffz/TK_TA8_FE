@@ -28,8 +28,8 @@ function AksiStatus({ guru }: { guru: Guru }) {
       judul={nonaktifkan ? `Nonaktifkan akun ${name}?` : `Aktifkan kembali akun ${name}?`}
       deskripsi={
         nonaktifkan
-          ? "Guru langsung dikeluarkan dari semua perangkat dan tidak bisa masuk sampai diaktifkan lagi. Akun tidak dihapus, jadi data kelas, kegiatan, dan rapor tetap ada."
-          : "Guru bisa masuk lagi dengan akun Google yang emailnya terdaftar di sini."
+          ? "Guru langsung dikeluarkan dari semua perangkat dan tidak dapat masuk sampai diaktifkan lagi. Akun tidak dihapus sehingga data kelas, kegiatan, dan rapor tetap ada."
+          : "Guru dapat masuk lagi dengan akun Google yang emailnya terdaftar di sini."
       }
       labelAksi={nonaktifkan ? "Nonaktifkan" : "Aktifkan"}
       berbahaya={nonaktifkan}
@@ -50,7 +50,7 @@ function ResetTautanGoogle({ guru }: { guru: Guru }) {
     <DialogKonfirmasi
       pemicu={<Button variant="outline">Reset tautan Google</Button>}
       judul={`Reset tautan Google ${name}?`}
-      deskripsi={`Akun Google yang sekarang terikat dilepas. Login Google berikutnya dengan ${email ?? "email ini"} akan mengikat akun Google yang dipakai saat itu. Pakai ini kalau guru membuat ulang akun Google dengan email yang sama. Guru juga dikeluarkan dari semua perangkat dan harus masuk lagi dengan Google.`}
+      deskripsi={`Akun Google yang sekarang terikat dilepas. Login Google berikutnya dengan ${email ?? "email ini"} akan mengikat akun Google yang digunakan saat itu. Gunakan jika guru membuat ulang akun Google dengan email yang sama. Guru juga dikeluarkan dari semua perangkat dan harus masuk lagi dengan Google.`}
       labelAksi="Reset Tautan"
       onKonfirmasi={async () => {
         await reset.mutateAsync(guru.id);
@@ -81,7 +81,7 @@ export function DetailGuru({ id }: { id: number }) {
           {LABEL_STATUS_AKUN[guru.user.status]}
         </StatusBadge>
         {guru.user.role === "super_admin" ? (
-          <KotakPesan nada="proses">Profil guru milik Kepala Sekolah. Status akun dan hak aksesnya tidak bisa diubah; Kepala Sekolah selalu punya semua izin.</KotakPesan>
+          <KotakPesan nada="proses">Profil guru milik Kepala Sekolah. Status akun dan hak aksesnya tidak dapat diubah; Kepala Sekolah selalu memiliki semua izin.</KotakPesan>
         ) : null}
         <dl className="grid gap-2 text-sm">
           <div>

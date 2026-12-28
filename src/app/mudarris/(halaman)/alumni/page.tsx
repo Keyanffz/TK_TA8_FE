@@ -16,7 +16,7 @@ export default async function AlumniPage() {
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
       <KepalaHalaman
         judul="Alumni"
-        deskripsi="Murid yang sudah lulus. Alumni tidak punya kelas aktif dan tidak ditagih."
+        deskripsi="Murid yang sudah lulus. Alumni tidak memiliki kelas aktif dan tidak ditagih."
         aksi={
           punyaIzin(sesi, "data_murid", "kelola") ? (
             <Link href="/mudarris/murid/import" className={buttonVariants({ variant: "outline" })}>

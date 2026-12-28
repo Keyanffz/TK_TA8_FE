@@ -19,7 +19,7 @@ export default async function PengumumanMudarrisPage() {
         judul="Pengumuman"
         deskripsi={
           punyaIzin(sesi, "pengumuman")
-            ? "Semua pengumuman, termasuk draft. Pengumuman untuk semua penerima bisa ditampilkan di website."
+            ? "Semua pengumuman, termasuk draft. Pengumuman untuk semua penerima dapat ditampilkan di website."
             : "Pengumuman yang Anda terima dan yang Anda tulis untuk kelas Anda."
         }
         aksi={

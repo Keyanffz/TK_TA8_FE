@@ -24,7 +24,7 @@ export async function GET(request: NextRequest) {
   const masihDipakai = await ambilSesi().then(
     (user) => user !== null,
     (galat: unknown) => {
-      console.error("Sesi tidak bisa diperiksa:", galat);
+      console.error("Sesi tidak dapat diperiksa:", galat);
       return true;
     },
   );

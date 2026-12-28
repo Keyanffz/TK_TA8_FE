@@ -56,7 +56,7 @@ export function FormAturanTagihan({ jatuhTempo, hariPengingat, onUbahKotor }: { 
               min={1}
               max={28}
               inputMode="numeric"
-              deskripsi="Tanggal di bulan yang sama dengan tagihan dibuat (tanggal 1). Paling lambat tanggal 28 supaya ada di setiap bulan."
+              deskripsi="Tanggal di bulan yang sama dengan tagihan dibuat (tanggal 1). Paling lambat tanggal 28 agar ada di setiap bulan."
               error={errors.tanggal_jatuh_tempo?.message}
               {...form.register("tanggal_jatuh_tempo")}
             />

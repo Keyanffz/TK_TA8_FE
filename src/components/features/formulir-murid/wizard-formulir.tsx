@@ -56,7 +56,7 @@ export function WizardFormulir({ langkah, onPindah, periksaLangkah, onKirim, mem
             <span />
           )}
           {/* key berbeda: tanpa itu React memakai ulang elemen tombol dan mengganti type-nya
-              menjadi submit di tengah klik, sehingga "Lanjut" langsung mengirim form. */}
+              menjadi submit di tengah klik sehingga "Lanjut" langsung mengirim form. */}
           {terakhir ? (
             <Button key="kirim" type="submit" size="lg" disabled={memproses}>
               {memproses ? "Menyimpan..." : labelKirim}

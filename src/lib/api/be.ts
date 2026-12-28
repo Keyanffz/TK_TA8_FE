@@ -32,7 +32,7 @@ export function responsBackendTidakTerjangkau(penyebab: unknown): NextResponse<R
   return NextResponse.json(
     {
       success: false,
-      message: "Server sekolah sedang tidak bisa dihubungi. Coba lagi beberapa saat lagi.",
+      message: "Server sekolah sedang tidak dapat dihubungi. Coba lagi beberapa saat lagi.",
       code: "SERVER_ERROR",
       errors: null,
     },

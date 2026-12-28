@@ -36,7 +36,7 @@ function AksiAkun({ wali, onReset }: { wali: WaliMuridDetail; onReset: (password
         deskripsi={
           anakAcuan
             ? `Password menjadi password awal di kartu akun ${anakAcuan.nama_panggilan} dan wali wajib menggantinya saat masuk. Semua perangkat yang sedang masuk dikeluarkan.`
-            : "Wali ini bukan kontak utama anak mana pun, jadi password awalnya tidak bisa ditentukan. Jadikan wali ini kontak utama di halaman murid dulu."
+            : "Wali ini bukan kontak utama anak mana pun sehingga password awalnya tidak dapat ditentukan. Jadikan wali ini kontak utama di halaman murid terlebih dahulu."
         }
         labelAksi="Reset Password"
         onKonfirmasi={async () => {
@@ -47,7 +47,7 @@ function AksiAkun({ wali, onReset }: { wali: WaliMuridDetail; onReset: (password
       <DialogKonfirmasi
         pemicu={<Button variant={aktif ? "ghost" : "secondary"}>{aktif ? "Nonaktifkan Akun" : "Aktifkan Akun"}</Button>}
         judul={aktif ? `Nonaktifkan akun ${wali.user.name}?` : `Aktifkan akun ${wali.user.name}?`}
-        deskripsi={aktif ? "Wali dikeluarkan dari semua perangkat dan tidak bisa masuk sampai diaktifkan lagi." : "Wali bisa masuk lagi dengan password terakhirnya."}
+        deskripsi={aktif ? "Wali dikeluarkan dari semua perangkat dan tidak dapat masuk sampai diaktifkan lagi." : "Wali dapat masuk lagi dengan password terakhirnya."}
         labelAksi={aktif ? "Nonaktifkan" : "Aktifkan"}
         berbahaya={aktif}
         onKonfirmasi={async () => {
@@ -92,7 +92,7 @@ export function DetailWaliMurid({ id }: { id: number }) {
               <p className="mt-2">Wali wajib menggantinya saat masuk.</p>
             </KotakPesan>
           ) : wali.user.wajib_ganti_password ? (
-            <KotakPesan nada="menunggu">Wali masih memakai password awal dari kartu akun dan akan diminta menggantinya saat masuk.</KotakPesan>
+            <KotakPesan nada="menunggu">Wali masih menggunakan password awal dari kartu akun dan akan diminta menggantinya saat masuk.</KotakPesan>
           ) : null}
           <AksiAkun wali={wali} onReset={setPasswordAwal} />
         </section>

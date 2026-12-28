@@ -74,7 +74,7 @@ export function FeedPengumuman({ penulis, beranda }: { penulis: boolean; beranda
                 ? "Pengumuman dari sekolah dan guru kelas akan muncul di sini."
                 : tab === "draft"
                   ? "Pengumuman yang Anda simpan sebagai draft muncul di sini sampai diterbitkan."
-                  : "Pakai tombol Tulis Pengumuman di atas untuk membuatnya."
+                  : "Gunakan tombol Tulis Pengumuman di atas untuk membuatnya."
           }
         />
       ) : (

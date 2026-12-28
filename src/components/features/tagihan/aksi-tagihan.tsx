@@ -39,7 +39,7 @@ export function AksiTagihan({ tagihan, bisaCatat, bisaUbah, kepalaSekolah }: Aks
         <DialogKonfirmasi
           pemicu={<Button variant="ghost">Batalkan Tagihan</Button>}
           judul={`Batalkan ${nama}?`}
-          deskripsi="Tagihan tidak ditagihkan lagi dan tidak dibuat ulang saat generate bulanan. Bisa diaktifkan kembali nanti."
+          deskripsi="Tagihan tidak ditagihkan lagi dan tidak dibuat ulang saat generate bulanan. Tagihan ini dapat diaktifkan kembali nanti."
           labelAksi="Batalkan Tagihan"
           labelAlasan="Alasan pembatalan"
           berbahaya
@@ -53,7 +53,7 @@ export function AksiTagihan({ tagihan, bisaCatat, bisaUbah, kepalaSekolah }: Aks
         <DialogKonfirmasi
           pemicu={<Button variant="secondary">Aktifkan Kembali</Button>}
           judul={`Aktifkan kembali ${nama}?`}
-          deskripsi="Status kembali belum lunas, atau terlambat kalau jatuh temponya sudah lewat. Wali tidak diberi notifikasi. Ditolak kalau murid sudah punya tagihan aktif lain untuk jenis dan periode yang sama."
+          deskripsi="Status kembali belum lunas, atau terlambat jika sudah melewati jatuh tempo. Wali tidak diberi notifikasi. Ditolak jika murid sudah memiliki tagihan aktif lain untuk jenis dan periode yang sama."
           labelAksi="Aktifkan Kembali"
           onKonfirmasi={async () => {
             const hasil = await aktifkan.mutateAsync();

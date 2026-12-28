@@ -78,7 +78,7 @@ export function DetailKegiatan({ id }: { id: number }) {
                   </Button>
                 }
                 judul={`Hapus kegiatan "${kegiatan.judul}"?`}
-                deskripsi={`Kegiatan beserta ${kegiatan.foto.length} fotonya dihapus dan tidak bisa dikembalikan.`}
+                deskripsi={`Kegiatan beserta ${kegiatan.foto.length} fotonya dihapus dan tidak dapat dikembalikan.`}
                 labelAksi="Hapus Kegiatan"
                 berbahaya
                 onKonfirmasi={async () => {

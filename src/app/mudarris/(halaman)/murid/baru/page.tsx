@@ -16,7 +16,7 @@ export default async function TambahMuridPage() {
       <TautanKembali href="/mudarris/murid">Kembali ke daftar murid</TautanKembali>
       <KepalaHalaman
         judul="Tambah Murid"
-        deskripsi="Murid tersimpan tanpa NIS. Setelah Kepala Sekolah mengisi NIS, akun wali dibuat dan kartu akunnya bisa diunduh di halaman murid."
+        deskripsi="Murid tersimpan tanpa NIS. Setelah Kepala Sekolah mengisi NIS, akun wali dibuat dan kartu akunnya dapat diunduh di halaman murid."
       />
       <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
         <TambahMurid />

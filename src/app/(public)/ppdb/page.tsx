@@ -48,7 +48,7 @@ export default async function PpdbPage() {
                   <Link href="/ppdb/daftar" className={buttonVariants({ size: "lg", className: "mt-6 w-full" })}>
                     Isi Formulir Pendaftaran
                   </Link>
-                  <p className="mt-3 text-sm text-muted-foreground">Bisa diisi tanpa akun. Anda akan mendapat kode pendaftaran.</p>
+                  <p className="mt-3 text-sm text-muted-foreground">Dapat diisi tanpa akun. Anda akan mendapat kode pendaftaran.</p>
                 </>
               ) : (
                 <KotakPesan nada="menunggu" className="mt-6">

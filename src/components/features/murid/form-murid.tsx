@@ -149,7 +149,7 @@ export function FormMurid({ murid, kirim, labelSimpan, langkahAwal = LANGKAH.dat
             {murid ? (
               <DataKurang field={murid.data_kurang} judul="Belum lengkap saat terakhir disimpan" keLangkah={setLangkah} />
             ) : (
-              <p className="text-sm text-muted-foreground">Murid tetap bisa disimpan walau data belum lengkap. Isian wajib yang masih kosong ditampilkan setelah disimpan.</p>
+              <p className="text-sm text-muted-foreground">Murid tetap dapat disimpan meskipun data belum lengkap. Isian wajib yang masih kosong ditampilkan setelah disimpan.</p>
             )}
             {murid && murid.data_kurang.length > 0 ? sesudahSimpan : null}
             {errors.root?.message ? <KotakPesan nada="bahaya">{errors.root.message}</KotakPesan> : null}

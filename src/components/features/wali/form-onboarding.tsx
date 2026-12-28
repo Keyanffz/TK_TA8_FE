@@ -67,7 +67,7 @@ export function FormOnboarding({ namaAwal, noHpAwal }: { namaAwal: string; noHpA
           autoComplete="tel"
           inputMode="numeric"
           placeholder="08xxxxxxxxxx"
-          deskripsi="Dipakai guru dan sekolah untuk menghubungi Anda."
+          deskripsi="Digunakan guru dan sekolah untuk menghubungi Anda."
           error={errors.no_hp?.message}
           {...form.register("no_hp")}
         />

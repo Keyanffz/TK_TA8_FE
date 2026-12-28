@@ -25,7 +25,7 @@ export function AnakAktifProvider({ awal, children }: { awal: number | null; chi
 export function useAnakAktif(): { anakAktif: AnakRingkas | null; daftarAnak: AnakRingkas[]; pilih: (id: number) => void } {
   const konteks = useContext(KonteksAnakAktif);
   const { user } = useSession();
-  if (!konteks) throw new Error("useAnakAktif harus dipakai di dalam AnakAktifProvider.");
+  if (!konteks) throw new Error("useAnakAktif harus digunakan di dalam AnakAktifProvider.");
   const daftarAnak = user?.wali_murid?.anak ?? [];
   return {
     anakAktif: pilihAnakAktif(daftarAnak, konteks.idTerpilih === null ? undefined : String(konteks.idTerpilih)),

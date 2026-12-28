@@ -10,7 +10,7 @@ import type { LampiranPengumuman } from "@/types/domain";
 /**
  * Lampiran di detail pengumuman (wali, guru, Kepala Sekolah, dan halaman publik). Pratinjau gambar tidak lewat
  * optimasi gambar Next: signed URL kedaluwarsa dalam 30 menit, dan alamat unduhan publik tetap sama walau
- * lampirannya diganti, sehingga hasil optimasi yang di-cache bisa menampilkan gambar lama.
+ * lampirannya diganti sehingga hasil optimasi yang di-cache bisa menampilkan gambar lama.
  */
 export function KartuLampiran({ lampiran, className }: { lampiran: LampiranPengumuman; className?: string }) {
   const gambar = lampiran.jenis === "gambar";

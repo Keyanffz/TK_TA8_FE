@@ -48,7 +48,7 @@ export function PitaPpdb({ tahunAjaran, tanggalTutup, kuota, sisaKuota }: PitaPp
         <div>
           <p className="font-heading text-lg font-extrabold">{judul}</p>
           <p className="text-sm">
-            {tanggalTutup ? `Pendaftaran sampai ${formatTanggal(tanggalTutup)}.` : "Pendaftaran lewat dashboard wali murid."}
+            {tanggalTutup ? `Pendaftaran sampai ${formatTanggal(tanggalTutup)}.` : "Pendaftaran melalui dashboard wali murid."}
           </p>
         </div>
         <div className="flex items-center gap-6">

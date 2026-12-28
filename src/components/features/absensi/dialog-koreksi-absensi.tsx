@@ -51,8 +51,8 @@ function keterangan(props: DialogKoreksiAbsensiProps): string {
   }
   const tanggal = formatHariTanggal(props.tanggal);
   return props.jenis === "masuk"
-    ? `${tanggal}, belum ada absen masuk. Pakai ini kalau ${props.nama} masuk tetapi lupa absen, atau untuk mencatat izin atau sakit. ${pencatat}`
-    : `${tanggal}, sudah absen masuk tetapi belum ada absen pulang. Pakai ini kalau ${props.nama} lupa absen pulang. ${pencatat}`;
+    ? `${tanggal}, belum ada absen masuk. Gunakan jika ${props.nama} masuk tetapi lupa absen, atau untuk mencatat izin atau sakit. ${pencatat}`
+    : `${tanggal}, sudah absen masuk tetapi belum ada absen pulang. Gunakan jika ${props.nama} lupa absen pulang. ${pencatat}`;
 }
 
 function isianBaru(sasaran: { jenis: JenisAbsensi; userId: number; tanggal: string }, nilai: NilaiForm): IsianAbsenBaru {
@@ -132,7 +132,7 @@ export function DialogKoreksiAbsensi(props: DialogKoreksiAbsensiProps) {
             render={({ field, fieldState }) => (
               <ZonaUnggah
                 label="Lampiran"
-                deskripsi={absensi?.lampiran ? `${ATURAN_LAMPIRAN} Lampiran yang sudah ada diganti kalau Anda memilih file baru.` : ATURAN_LAMPIRAN}
+                deskripsi={absensi?.lampiran ? `${ATURAN_LAMPIRAN} Lampiran yang sudah ada diganti jika Anda memilih file baru.` : ATURAN_LAMPIRAN}
                 terimaPdf
                 nilai={field.value}
                 onUbah={field.onChange}

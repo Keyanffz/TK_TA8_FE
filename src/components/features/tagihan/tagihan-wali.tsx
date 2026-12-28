@@ -77,7 +77,7 @@ export function TagihanWali() {
     <div className="flex flex-col gap-5">
       <div className={cn("rounded-xl p-5", adaTerlambat ? "bg-destructive text-white" : "bg-primary text-primary-foreground")}>
         <p className="text-sm">
-          {adaTerlambat ? "Ada tagihan lewat jatuh tempo. " : ""}Belum dibayar untuk {anakAktif.nama_panggilan}
+          {adaTerlambat ? "Ada tagihan yang melewati jatuh tempo. " : ""}Belum dibayar untuk {anakAktif.nama_panggilan}
         </p>
         <p className="font-heading text-2xl font-extrabold tabular-nums">{formatRupiah(totalBelum)}</p>
       </div>

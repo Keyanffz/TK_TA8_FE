@@ -20,7 +20,7 @@ export function TambahGuru() {
     const halamanMasuk = `${window.location.origin}${RUTE_LOGIN.staff}`;
     return (
       <KotakPesan nada="sukses" judul={`Akun ${baru.user.name} sudah dibuat`}>
-        <p>Sampaikan ke guru: buka halaman masuk guru, pilih Masuk dengan Google, lalu pakai akun Google dengan email berikut.</p>
+        <p>Sampaikan ke guru: buka halaman masuk guru, pilih Masuk dengan Google, lalu gunakan akun Google dengan email berikut.</p>
         <dl className="mt-4 grid gap-3 text-foreground sm:grid-cols-2">
           <div>
             <dt className="text-sm text-muted-foreground">Email Google</dt>

@@ -184,7 +184,7 @@ export function FormPengumuman({ id, awal, sudahTerbit, lampiranTersimpan = null
               <Field orientation="horizontal" className="items-start justify-between gap-4 rounded-lg border border-border p-3">
                 <div>
                   <FieldLabel htmlFor="pengumuman-publik">Tampilkan di website sekolah</FieldLabel>
-                  <FieldDescription>Bisa dibaca siapa saja di halaman Pengumuman website setelah terbit.</FieldDescription>
+                  <FieldDescription>Dapat dibaca siapa saja di halaman Pengumuman website setelah terbit.</FieldDescription>
                 </div>
                 <Switch id="pengumuman-publik" checked={field.value} onCheckedChange={field.onChange} />
               </Field>
