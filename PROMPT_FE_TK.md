@@ -951,6 +951,7 @@ Menu sidebar dibangun dari 1 konfigurasi (`lib/navigation.ts`) berisi `roles` da
 
 ## B5. Beranda dashboard per role (dari `GET /dashboard`)
 
+- **Semua role, hanya di HP Android:** pita "Pakai aplikasinya" di antara topbar dan salam, dengan tombol Unduh dan Tutup. Sesudah salah satunya ditekan, pita berganti ikon unduh di kiri lonceng di semua halaman. Pilihan ini diingat per HP (cookie `tk_unduh`), bukan per akun.
 - **SA:** kartu "Absensi hari ini" paling atas (status, jam yang sudah tercatat, satu keterangan, dan satu tombol ke `/mudarris/absensi` kalau bisa absen), kartu statistik (murid aktif, guru aktif, kelas, wali), kartu keuangan bulan ini (tagihan, terbayar, belum, % lunas dengan progress), grafik pemasukan 12 bulan, **panel "Perlu Tindakan"** (rapor menunggu review, pendaftar PPDB baru, murid menunggu NIS — masing-masing klik ke halaman terkait), pengumuman terbaru, agenda mendatang.
 - **G:** sapaan, kartu "Absensi hari ini" yang sama + kelas yang diampu (kartu dengan jumlah murid), progres rapor (bar per status), kegiatan terakhir, pengumuman, agenda, ringkasan lunas/belum kelasnya.
 - **W:** kartu anak aktif (foto, nama panggilan, kelas), **kartu tagihan paling menonjol** (sisa belum dibayar, keterangan bayar tunai di sekolah, tombol "Lihat Tagihan"; merah jika terlambat), kegiatan kelas terbaru (foto), pengumuman, agenda.

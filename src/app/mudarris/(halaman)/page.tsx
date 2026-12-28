@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 
 import { BerandaGuru } from "@/components/features/beranda/guru/beranda-guru";
 import { BerandaKepalaSekolah } from "@/components/features/beranda/kepala-sekolah/beranda-kepala-sekolah";
-import { UnduhAplikasi } from "@/components/features/beranda/unduh-aplikasi";
 import { ambilAbsensiHariIni } from "@/lib/api/absensi-server";
 import { queryKeys } from "@/lib/api/query-keys";
 import { wajibSesi } from "@/lib/auth/akses";
@@ -17,11 +16,10 @@ export default async function BerandaMudarrisPage() {
     wajibSesi(),
     queryClient.prefetchQuery({ queryKey: queryKeys.absensi.hariIni, queryFn: ambilAbsensiHariIni }),
   ]);
-  const aksi = <UnduhAplikasi />;
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      {user.role === "super_admin" ? <BerandaKepalaSekolah nama={user.name} aksi={aksi} /> : <BerandaGuru namaGuru={user.name} aksi={aksi} />}
+      {user.role === "super_admin" ? <BerandaKepalaSekolah nama={user.name} /> : <BerandaGuru namaGuru={user.name} />}
     </HydrationBoundary>
   );
 }

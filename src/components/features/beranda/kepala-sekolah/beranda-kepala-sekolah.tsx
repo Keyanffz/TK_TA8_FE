@@ -1,6 +1,6 @@
 "use client";
 
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties } from "react";
 
 import { KartuAbsensiHariIni } from "@/components/features/absensi/kartu-absensi-hari-ini";
 import { AgendaRingkas, PengumumanRingkas } from "@/components/features/beranda/daftar-ringkas";
@@ -18,12 +18,12 @@ import { formatRupiah } from "@/lib/format";
 
 const KELAS_ISI = "mx-auto max-w-6xl px-4 sm:px-6 lg:px-8";
 
-export function BerandaKepalaSekolah({ nama, aksi }: { nama: string; aksi?: ReactNode }) {
+export function BerandaKepalaSekolah({ nama }: { nama: string }) {
   const { data, isPending, isLoadingError, error, refetch } = useDashboardKepalaSekolah();
 
   return (
     <>
-      <SapaanBeranda nama={nama} keterangan="Ringkasan sekolah dan hal yang menunggu keputusan Anda." aksi={aksi}>
+      <SapaanBeranda nama={nama} keterangan="Ringkasan sekolah dan hal yang menunggu keputusan Anda.">
         <div className="flex flex-col gap-5">
           <KartuAbsensiHariIni />
           {data ? <PerluTindakan tertunda={data.tertunda} /> : <Skeleton className="h-28 bg-primary-foreground/15" />}

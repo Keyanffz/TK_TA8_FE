@@ -15,7 +15,7 @@ export function MenuHp({ namaSekolah }: { namaSekolah: string }) {
     <Sheet open={terbuka} onOpenChange={setTerbuka}>
       <SheetTrigger
         aria-label="Buka menu"
-        className="flex size-11 items-center justify-center rounded-full hover:bg-primary-foreground/15 lg:hidden"
+        className="flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-primary-foreground/15 lg:hidden"
       >
         <Menu aria-hidden="true" className="size-6" />
       </SheetTrigger>

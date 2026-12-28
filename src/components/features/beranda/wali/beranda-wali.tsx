@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import type { ReactNode } from "react";
 
 import { IlustrasiWali } from "@/components/features/auth/ilustrasi-login";
 import { AgendaRingkas, PengumumanRingkas } from "@/components/features/beranda/daftar-ringkas";
@@ -22,19 +21,19 @@ import { BERANDA_WALI } from "@/lib/auth/path";
 
 const KELAS_ISI = "mx-auto max-w-6xl px-4 sm:px-6 lg:px-8";
 
-export function BerandaWali({ namaWali, aksi }: { namaWali: string; aksi?: ReactNode }) {
+export function BerandaWali({ namaWali }: { namaWali: string }) {
   const { anakAktif } = useAnakAktif();
 
-  if (!anakAktif) return <BelumAdaAnak namaWali={namaWali} aksi={aksi} />;
-  return <BerandaAnak namaWali={namaWali} anak={anakAktif} aksi={aksi} />;
+  if (!anakAktif) return <BelumAdaAnak namaWali={namaWali} />;
+  return <BerandaAnak namaWali={namaWali} anak={anakAktif} />;
 }
 
-function BerandaAnak({ namaWali, anak, aksi }: { namaWali: string; anak: AnakRingkas; aksi?: ReactNode }) {
+function BerandaAnak({ namaWali, anak }: { namaWali: string; anak: AnakRingkas }) {
   const { data, isPending, isLoadingError, error, refetch } = useDashboardWali(anak.id);
 
   return (
     <>
-      <SapaanBeranda nama={namaWali} aksi={aksi}>
+      <SapaanBeranda nama={namaWali}>
         <KartuAnak
           namaPanggilan={data?.anak?.nama_panggilan ?? anak.nama_panggilan}
           namaLengkap={data?.anak?.nama_lengkap}
@@ -94,10 +93,10 @@ function BerandaAnak({ namaWali, anak, aksi }: { namaWali: string; anak: AnakRin
 }
 
 /** Wali tanpa anak tertaut (misalnya tautannya dilepas Kepala Sekolah): tambah anak atau daftar PPDB. */
-function BelumAdaAnak({ namaWali, aksi }: { namaWali: string; aksi?: ReactNode }) {
+function BelumAdaAnak({ namaWali }: { namaWali: string }) {
   return (
     <>
-      <SapaanBeranda nama={namaWali} keterangan="Akun Anda belum terhubung dengan data anak di sekolah." aksi={aksi} />
+      <SapaanBeranda nama={namaWali} keterangan="Akun Anda belum terhubung dengan data anak di sekolah." />
       <div className={`${KELAS_ISI} mt-2`}>
         <section className="gerak-masuk flex flex-col gap-6 rounded-xl border-2 border-primary bg-card p-6 shadow-md sm:flex-row sm:items-center">
           <IlustrasiWali className="w-36 shrink-0" />

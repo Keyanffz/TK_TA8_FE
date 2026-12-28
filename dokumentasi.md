@@ -62,7 +62,7 @@ Website publik dan dashboard sistem informasi TK Tarbiyatul Athfal 8 (TK Muslima
 | Audit FE 2026-12-24, Fase 6: kerapian (S7, R3, R4, R6) | Selesai; tes unit, lint, typecheck, build, `check:slop`; CI GitHub Actions baru; di-deploy 2026-12-24 |
 | Sisa temuan audit Desember: teks kode kartu akun, password awal setelah reset, laporan gagal import .xlsx (branch `fe/temuan-sisa-desember`; backend `be/temuan-sisa-desember`) | Selesai, menunggu review; lint, typecheck, test, build, `check:slop`, uji browser lokal |
 | Tombol unduh aplikasi Android di beranda ketiga role (branch `fe/unduh-aplikasi`; app di repo `TK_TA8_Mobile`) | Selesai, menunggu review; lint, typecheck, test, build, `check:slop`, uji curl lewat `next start`; belum dicek di browser (dicek pemilik repo) |
-| Tampilan semua role: tombol unduh sama untuk semua, perbaikan tampilan HP, tautan kembali, dan teks per role (branch `fe/unduh-semua-role`) | Selesai, menunggu review; lint, typecheck, test, build, `check:slop`, uji browser lokal di 360 dan 1280 px. Baru boleh di-deploy sesudah app 1.1.0 terbit |
+| Tampilan semua role: pita unduh yang mengecil jadi ikon, perbaikan tampilan HP, tautan kembali, dan teks per role (branch `fe/unduh-semua-role`) | Selesai, menunggu review; lint, typecheck, test, build, `check:slop`, uji browser lokal di 360 dan 1280 px. Baru boleh di-deploy sesudah app 1.1.0 terbit |
 
 Mode mock tidak dipakai: `api.json` final dari backend sudah tersedia sejak Fase 1, jadi semua request memakai backend asli dan tipe hasil generate. Tidak ada endpoint mock.
 
@@ -880,7 +880,9 @@ Syarat yang harus tetap dipenuhi:
 
 Semua halaman dibuka sebagai pengunjung, wali, guru, Bendahara, Admin Website, dan Kepala Sekolah di 360 dan 1280 px.
 
-- Tombol unduh bertuliskan "Unduh untuk Android" untuk semua role, tanpa prop `label`. Jangan di-deploy sebelum app 1.1.0 terbit, karena versi sebelumnya belum menerima akun guru.
+- Ajakan memasang app untuk semua role, hanya di Android: pita "Pakai aplikasinya" di beranda, antara topbar dan salam. Sesudah "Unduh" atau "Tutup" ditekan, pita hilang dan ikon unduh tampil di kiri lonceng di semua halaman. Tombol di blok salam dan prop `aksi` di `SapaanBeranda` dihapus. Jangan di-deploy sebelum app 1.1.0 terbit, karena versi sebelumnya belum menerima akun guru.
+- Pilihannya di cookie `tk_unduh` (365 hari), milik HP dan bukan akun, jadi `hapusCookieSesi()` tidak menghapusnya. Kedua layout dashboard membacanya bersama `User-Agent` lewat `tampilanUnduh()` (`src/lib/unduh-aplikasi.ts`), sehingga HTML pertama sudah benar.
+- Topbar HP: logo, menu, lonceng, dan akun tidak lagi menyusut di bawah 44 px. Kalau ikon unduh tampil, foto anak di pemilih anak disembunyikan di bawah 412 px supaya namanya terbaca. Nama sekolah boleh dua baris. Cincin fokusnya putih karena yang hijau tidak terlihat di atas hijau.
 - HP: ringkasan PPDB, Jenis Tagihan (jadi kartu), keterangan foto, misi, tanggal libur, kepala data anak dan detail wali, serta nama sekolah di navbar tidak lagi terjepit atau terpotong.
 - Teks per role: badge "Tampil di website" hanya untuk penulis, dan keadaan kosong Notifikasi berbeda untuk wali dan staf.
 - Murid: guru tanpa izin `data_murid` tidak melihat saringan kelompok dan status, dan saringan kelas hanya tampil kalau kelasnya lebih dari satu.
@@ -895,13 +897,13 @@ Semua halaman dibuka sebagai pengunjung, wali, guru, Bendahara, Admin Website, d
 - Detail murid: Wali murid beserta nomornya di bawah identitas, sebelum formulir. Hak aksesnya tidak berubah.
 - `DaftarMenu`: efeknya sempat mengembalikan hasil `scrollIntoView()`. Di Chrome baru hasilnya Promise, sehingga setiap pindah menu berakhir di halaman galat. Dibetulkan, dan pola itu sekarang ditolak ESLint (`no-restricted-syntax`).
 - `npm test` memuat `scripts/muat-modul-test.mjs` supaya test bisa memakai alias `@/` dan file `.tsx`.
-- Test baru: 17 keadaan kartu absensi, tombol unduh di beranda tiap role, siapa yang bisa mengisi rapor, serta format rupiah dan jam. Belum diuji: HP sungguhan, Safari, Firefox, TalkBack, dan isi dialog; keyboard hanya diuji sampai tombol kartu absensi.
+- Test baru: 17 keadaan kartu absensi, pita dan ikon unduh tiap role, siapa yang bisa mengisi rapor, serta format rupiah dan jam. Belum diuji: HP sungguhan, Safari, Firefox, TalkBack, dan isi dialog; keyboard hanya diuji sampai tombol kartu absensi.
 
 ### Tombol unduh aplikasi Android (branch `fe/unduh-aplikasi`)
 
-- Beranda wali, guru, dan Kepala Sekolah menampilkan tombol unduh di kanan tanggal, di blok hijau paling atas. Topbar tidak dipakai karena di HP wali sudah berisi logo, pemilih anak, notifikasi, dan akun.
+- Beranda wali, guru, dan Kepala Sekolah menampilkan tombol unduh di kanan tanggal, di blok hijau paling atas. Sejak branch `fe/unduh-semua-role` tombol ini diganti pita dan ikon.
 - Hanya tampil kalau peramban menyebut Android. Dibaca di server dari header `User-Agent`, jadi tidak ada elemen yang muncul belakangan. APK tidak bisa dipasang di iPhone.
-- Untuk guru dan Kepala Sekolah labelnya "Unduh Aplikasi Wali", karena aplikasinya baru menerima akun wali murid. Sejak branch `fe/unduh-semua-role` labelnya sama untuk semua role.
+- Untuk guru dan Kepala Sekolah labelnya "Unduh Aplikasi Wali", karena aplikasinya baru menerima akun wali murid. Sejak branch `fe/unduh-semua-role` tulisannya sama untuk semua role.
 - `src/app/aplikasi/[berkas]/route.ts` mengalihkan ke GitHub Releases, hanya untuk dua nama file. Pengalihan ini tidak ditaruh di `next.config.ts` karena file itu bertanda `skip-worktree` di laptop pemilik repo, jadi perubahannya tidak ikut commit.
 - Rilis di GitHub harus terbit sebelum branch ini di-deploy. Tanpa rilis, tombolnya membuka halaman 404 GitHub.
 
