@@ -7,6 +7,7 @@ import { JamPerTanggal } from "@/components/features/pengaturan/absensi/jam-per-
 import { KolomRadio } from "@/components/shared/kolom-radio";
 import { FieldDescription, FieldGroup, FieldLegend, FieldSet } from "@/components/ui/field";
 import { HARI_ISO } from "@/lib/constants/label";
+import { formatJamPengaturan } from "@/lib/format";
 
 type PilihanJam = "bawaan" | "khusus";
 
@@ -70,7 +71,8 @@ export function BagianJamAbsen({ form, className }: { form: FormAbsensi; classNa
                     </div>
                   ) : (
                     <p className="mt-2 text-sm text-muted-foreground">
-                      Masuk {masukBuka}–{masukTutup}, terlambat setelah {batasTerlambat}. Pulang {pulangBuka}–{pulangTutup}.
+                      Masuk {formatJamPengaturan(masukBuka)}–{formatJamPengaturan(masukTutup)}, terlambat setelah {formatJamPengaturan(batasTerlambat)}. Pulang{" "}
+                      {formatJamPengaturan(pulangBuka)}–{formatJamPengaturan(pulangTutup)}.
                     </p>
                   )}
                 </li>

@@ -157,7 +157,7 @@ export function FormGuru({ guru, kirim, labelSimpan }: FormGuruProps) {
               <div className="flex-1">
                 <ZonaUnggah
                   label={guru?.foto_url ? "Ganti foto" : "Foto (opsional)"}
-                  deskripsi="Tampil di halaman depan kalau guru ditampilkan di landing."
+                  deskripsi="Tampil di halaman depan website kalau pilihan di bawah dinyalakan."
                   nilai={field.value}
                   onUbah={field.onChange}
                   error={errors.foto?.message}

@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -57,6 +58,12 @@ export function FormKegiatan({ kegiatan, kelasAwal = null, labelSimpan, kirim, o
     },
   });
   const { errors, isSubmitting } = form.formState;
+
+  // Guru yang mengampu satu kelas tidak perlu memilihnya sendiri.
+  const satuKelas = baru && pilihanKelas.length === 1 ? pilihanKelas[0].id : null;
+  useEffect(() => {
+    if (satuKelas !== null) form.setValue("kelas_id", String(satuKelas));
+  }, [satuKelas, form]);
 
   const simpan = form.handleSubmit(async ({ kelas_id, foto, ...nilai }) => {
     try {

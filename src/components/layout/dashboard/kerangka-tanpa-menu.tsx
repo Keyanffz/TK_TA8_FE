@@ -8,8 +8,8 @@ import { TepiBergelombang } from "@/components/shared/ornamen/tepi-bergelombang"
 
 const BINTANG: readonly PosisiBintang[] = [
   { x: 80, y: 20, ukuran: 12, gerak: "kelip", tunda: 0 },
-  { x: 92, y: 60, ukuran: 16, gerak: "melayang", tunda: 0.7 },
-  { x: 64, y: 72, ukuran: 9, gerak: "kelip", tunda: 1.4 },
+  { x: 92, y: 60, ukuran: 16, gerak: "melayang", tunda: 0.7, sembunyiDiHp: true },
+  { x: 64, y: 72, ukuran: 9, gerak: "kelip", tunda: 1.4, sembunyiDiHp: true },
 ];
 
 type KerangkaTanpaMenuProps = {

@@ -8,6 +8,7 @@ import { HariSekolahKelas } from "@/components/features/kelas/hari-sekolah-kelas
 import { IsianAbsensiMurid } from "@/components/features/kelas/isian-absensi-murid";
 import { RekapAbsensiMurid } from "@/components/features/kelas/rekap-absensi-murid";
 import { TambahMuridKelas } from "@/components/features/kelas/tambah-murid-kelas";
+import { DeretTab } from "@/components/shared/deret-tab";
 import { DialogKonfirmasi } from "@/components/shared/dialog-konfirmasi";
 import { EmptyState } from "@/components/shared/empty-state";
 import { FotoProfil } from "@/components/shared/foto-profil";
@@ -131,7 +132,7 @@ export function DetailKelas({ id, bisaKelola, guruId }: { id: number; bisaKelola
       {bisaAbsensiMurid(kelas, bisaKelola, guruId) ? (
         // activationMode manual: lihat HalamanWebsite (konfirmasi berulang saat fokus kembali ke tombol tab).
         <Tabs value={tab} onValueChange={pindahTab} activationMode="manual" className="gap-5">
-          <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+          <DeretTab aktif={tab}>
             <TabsList aria-label="Bagian kelas">
               <TabsTrigger value="murid" className="px-4">
                 Murid
@@ -146,7 +147,7 @@ export function DetailKelas({ id, bisaKelola, guruId }: { id: number; bisaKelola
                 Rekap Absensi
               </TabsTrigger>
             </TabsList>
-          </div>
+          </DeretTab>
           <TabsContent value="murid">{bagianMurid}</TabsContent>
           <TabsContent value="absensi">
             <IsianAbsensiMurid kelasId={kelas.id} />

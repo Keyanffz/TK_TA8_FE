@@ -61,8 +61,14 @@ function BadgeMurid({ murid }: { murid: Murid }) {
   );
 }
 
-/** `bisaKelola` (izin kelola data murid) menampilkan kotak centang untuk mengubah status beberapa murid sekaligus. */
-export function DaftarMurid({ bisaKelola }: { bisaKelola: boolean }) {
+type DaftarMuridProps = {
+  /** Izin kelola data murid: kotak centang untuk mengubah status beberapa murid sekaligus. */
+  bisaKelola: boolean;
+  /** Izin lihat data murid. Tanpa izin ini guru hanya mendapat murid aktif di kelasnya, jadi saringan kelompok dan status tidak berguna. */
+  semuaMurid: boolean;
+};
+
+export function DaftarMurid({ bisaKelola, semuaMurid }: DaftarMuridProps) {
   const [cari, setCari] = useQueryState("cari", parseAsString.withDefault(""));
   const [kelasId, setKelasId] = useQueryState("kelas", parseAsInteger);
   const [status, setStatus] = useQueryState("status", parseAsStringLiteral(STATUS_MURID));
@@ -76,6 +82,7 @@ export function DaftarMurid({ bisaKelola }: { bisaKelola: boolean }) {
   const daftar = useDaftarMurid({ search: cari, halaman, kelasId, status, tingkat, dataLengkap: kelengkapan === null ? null : kelengkapan === "lengkap" });
   const massal = useUbahStatusMassal();
   const kelasTahunAktif = (kelas.data ?? []).filter((item) => item.tahun_ajaran.is_aktif);
+  const saringKelas = semuaMurid || kelasTahunAktif.length > 1;
   const adaFilter = cari || kelasId || status || tingkat || kelengkapan;
   const idHalaman = (daftar.data?.data ?? []).map((murid) => murid.id);
   const semuaDipilih = idHalaman.length > 0 && idHalaman.every((id) => dipilih.includes(id));
@@ -122,42 +129,48 @@ export function DaftarMurid({ bisaKelola }: { bisaKelola: boolean }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_auto_auto_auto_auto]">
-        <KolomCari key={hapusKe} autoFocus={hapusKe > 0} nilai={cari} onUbah={(nilai) => ubahFilter(() => setCari(nilai || null))} label="Cari murid" placeholder="Cari nama atau NIS" />
-        <select aria-label="Saring kelas" className={KELAS_KONTROL_SARINGAN} value={kelasId ?? ""} onChange={(e) => ubahFilter(() => setKelasId(e.target.value ? Number(e.target.value) : null))}>
-          <option value="">Semua kelas</option>
-          {kelasTahunAktif.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.nama}
-            </option>
-          ))}
-        </select>
-        <select
-          aria-label="Saring kelompok"
-          className={KELAS_KONTROL_SARINGAN}
-          value={tingkat ?? ""}
-          onChange={(e) => ubahFilter(() => setTingkat(TINGKAT.find((nilai) => nilai === e.target.value) ?? null))}
-        >
-          <option value="">Semua kelompok</option>
-          {TINGKAT.map((nilai) => (
-            <option key={nilai} value={nilai}>
-              {LABEL_TINGKAT[nilai]}
-            </option>
-          ))}
-        </select>
-        <select
-          aria-label="Saring status"
-          className={KELAS_KONTROL_SARINGAN}
-          value={status ?? ""}
-          onChange={(e) => ubahFilter(() => setStatus(STATUS_MURID.find((nilai) => nilai === e.target.value) ?? null))}
-        >
-          <option value="">Semua status</option>
-          {STATUS_MURID.map((nilai) => (
-            <option key={nilai} value={nilai}>
-              {LABEL_STATUS_MURID[nilai]}
-            </option>
-          ))}
-        </select>
+      <div className="grid gap-3 sm:grid-cols-2 lg:flex">
+        <KolomCari key={hapusKe} autoFocus={hapusKe > 0} nilai={cari} onUbah={(nilai) => ubahFilter(() => setCari(nilai || null))} label="Cari murid" placeholder="Cari nama atau NIS" className="lg:flex-1" />
+        {saringKelas ? (
+          <select aria-label="Saring kelas" className={KELAS_KONTROL_SARINGAN} value={kelasId ?? ""} onChange={(e) => ubahFilter(() => setKelasId(e.target.value ? Number(e.target.value) : null))}>
+            <option value="">Semua kelas</option>
+            {kelasTahunAktif.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.nama}
+              </option>
+            ))}
+          </select>
+        ) : null}
+        {semuaMurid ? (
+          <>
+            <select
+              aria-label="Saring kelompok"
+              className={KELAS_KONTROL_SARINGAN}
+              value={tingkat ?? ""}
+              onChange={(e) => ubahFilter(() => setTingkat(TINGKAT.find((nilai) => nilai === e.target.value) ?? null))}
+            >
+              <option value="">Semua kelompok</option>
+              {TINGKAT.map((nilai) => (
+                <option key={nilai} value={nilai}>
+                  {LABEL_TINGKAT[nilai]}
+                </option>
+              ))}
+            </select>
+            <select
+              aria-label="Saring status"
+              className={KELAS_KONTROL_SARINGAN}
+              value={status ?? ""}
+              onChange={(e) => ubahFilter(() => setStatus(STATUS_MURID.find((nilai) => nilai === e.target.value) ?? null))}
+            >
+              <option value="">Semua status</option>
+              {STATUS_MURID.map((nilai) => (
+                <option key={nilai} value={nilai}>
+                  {LABEL_STATUS_MURID[nilai]}
+                </option>
+              ))}
+            </select>
+          </>
+        ) : null}
         <select
           aria-label="Saring kelengkapan data"
           className={KELAS_KONTROL_SARINGAN}

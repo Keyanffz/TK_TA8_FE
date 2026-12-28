@@ -42,10 +42,10 @@ export function BerandaKepalaSekolah({ nama, aksi }: { nama: string; aksi?: Reac
               </PanelBeranda>
             </div>
             <div className="grid gap-6 lg:grid-cols-2">
-              <PanelBeranda judul="Pengumuman Terbaru" tautan={{ href: "/mudarris/pengumuman", label: "Kelola" }}>
+              <PanelBeranda judul="Pengumuman" tautan={{ href: "/mudarris/pengumuman", label: "Kelola" }}>
                 <PengumumanRingkas pengumuman={data.pengumuman_terbaru} beranda={BERANDA_STAFF} />
               </PanelBeranda>
-              <PanelBeranda judul="Agenda Mendatang" tautan={{ href: "/mudarris/agenda", label: "Kelola" }}>
+              <PanelBeranda judul="Agenda Sekolah" tautan={{ href: "/mudarris/agenda", label: "Kelola" }}>
                 <AgendaRingkas agenda={data.agenda_mendatang} />
               </PanelBeranda>
             </div>

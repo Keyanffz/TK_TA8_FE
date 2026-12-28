@@ -11,11 +11,11 @@ import { KotakPesan } from "@/components/shared/kotak-pesan";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { kelompokkanPerHari, langkahAbsen, type LangkahAbsen } from "@/lib/absensi";
+import { kelompokkanPerHari, langkahAbsen, type AbsensiHarian, type LangkahAbsen } from "@/lib/absensi";
 import { useAbsensiHariIni, useRiwayatAbsensi } from "@/lib/api/absensi";
 import { LABEL_STATUS_ABSENSI } from "@/lib/constants/label";
 import { NADA_STATUS_ABSENSI } from "@/lib/constants/status";
-import { formatHariTanggal, formatJam } from "@/lib/format";
+import { formatHariTanggal, formatJam, formatJamPengaturan } from "@/lib/format";
 import { geserBulan } from "@/lib/tanggal";
 import type { Absensi, AbsensiHariIni, AksesAbsenSusulan } from "@/types/domain";
 
@@ -54,15 +54,19 @@ function KartuStatus({ status }: { status: AbsensiHariIni }) {
         </h2>
       </div>
       <div className="divide-y divide-border px-4 sm:px-5">
-        <BarisJenis judul="Masuk" jam={`${masuk.buka}–${masuk.tutup}, terlambat setelah ${masuk.batas_terlambat}`} absensi={masuk.absensi} />
-        <BarisJenis judul="Pulang" jam={`${pulang.buka}–${pulang.tutup}`} absensi={pulang.absensi} teksKosong={tidakMasuk ? "Tidak perlu" : undefined} />
+        <BarisJenis judul="Masuk" jam={`${formatJamPengaturan(masuk.buka)}–${formatJamPengaturan(masuk.tutup)}, terlambat setelah ${formatJamPengaturan(masuk.batas_terlambat)}`} absensi={masuk.absensi} />
+        <BarisJenis judul="Pulang" jam={`${formatJamPengaturan(pulang.buka)}–${formatJamPengaturan(pulang.tutup)}`} absensi={pulang.absensi} teksKosong={tidakMasuk ? "Tidak perlu" : undefined} />
       </div>
     </section>
   );
 }
 
-function jamAbsen(absensi: Absensi | null): string {
-  return absensi?.waktu ? formatJam(absensi.waktu) : "-";
+/** "Masuk 07.06, pulang 12.14". Hari tidak hadir cukup dijelaskan badge-nya. */
+function teksJamHari({ masuk, pulang }: AbsensiHarian): string | null {
+  if (!masuk?.waktu && !pulang?.waktu) return null;
+  const tidakMasuk = masuk?.status === "izin" || masuk?.status === "sakit";
+  const jamPulang = pulang?.waktu ? formatJam(pulang.waktu) : tidakMasuk ? "tidak perlu" : "tidak ada";
+  return `Masuk ${masuk?.waktu ? formatJam(masuk.waktu) : "tanpa jam"}, pulang ${jamPulang}${pulang?.pulang_awal ? " (lebih awal)" : ""}`;
 }
 
 /** Hari-hari sebelum hari ini. Di awal bulan, bulan lalu ikut diambil supaya tetap terisi lima hari. */
@@ -96,18 +100,19 @@ function RiwayatTerbaru({ hariIni }: { hariIni: string }) {
         <p className="px-4 py-3 text-sm text-muted-foreground sm:px-5">Belum ada absensi sebelum hari ini.</p>
       ) : (
         <ul className="divide-y divide-border px-4 sm:px-5">
-          {hari.map(({ tanggal, masuk, pulang }) => (
-            <li key={tanggal} className="flex items-center justify-between gap-3 py-3">
-              <div className="min-w-0">
-                <p className="font-semibold">{formatHariTanggal(tanggal)}</p>
-                <p className="text-sm text-muted-foreground tabular-nums">
-                  Masuk {jamAbsen(masuk)}, pulang {jamAbsen(pulang)}
-                  {pulang?.pulang_awal ? " (lebih awal)" : ""}
-                </p>
-              </div>
-              {masuk?.status ? <StatusBadge nada={NADA_STATUS_ABSENSI[masuk.status]}>{LABEL_STATUS_ABSENSI[masuk.status]}</StatusBadge> : null}
-            </li>
-          ))}
+          {hari.map((satu) => {
+            const jam = teksJamHari(satu);
+            const status = satu.masuk?.status;
+            return (
+              <li key={satu.tanggal} className="flex items-center justify-between gap-3 py-3">
+                <div className="min-w-0">
+                  <p className="font-semibold">{formatHariTanggal(satu.tanggal)}</p>
+                  {jam ? <p className="text-sm text-muted-foreground tabular-nums">{jam}</p> : null}
+                </div>
+                {status ? <StatusBadge nada={NADA_STATUS_ABSENSI[status]}>{LABEL_STATUS_ABSENSI[status]}</StatusBadge> : null}
+              </li>
+            );
+          })}
         </ul>
       )}
       <Link

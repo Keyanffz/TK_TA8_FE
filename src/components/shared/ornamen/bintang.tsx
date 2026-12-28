@@ -35,6 +35,8 @@ export type PosisiBintang = {
   gerak: "kelip" | "melayang";
   tunda: number;
   durasi?: number;
+  /** Di HP teks memenuhi lebar layar, jadi bintang yang akan menimpanya disembunyikan. */
+  sembunyiDiHp?: boolean;
 };
 
 /** Bintang-bintang yang berkelip atau melayang pelan di atas blok hijau. */
@@ -44,7 +46,7 @@ export function TaburanBintang({ bintang, className }: { bintang: readonly Posis
       {bintang.map((item) => (
         <Bintang
           key={`${item.x}-${item.y}`}
-          className={cn("absolute", item.gerak === "kelip" ? "gerak-kelip" : "gerak-melayang")}
+          className={cn("absolute", item.gerak === "kelip" ? "gerak-kelip" : "gerak-melayang", item.sembunyiDiHp && "max-sm:hidden")}
           style={
             {
               left: `${item.x}%`,

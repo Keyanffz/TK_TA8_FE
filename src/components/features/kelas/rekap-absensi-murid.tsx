@@ -65,7 +65,7 @@ export function RekapAbsensiMurid({ kelasId, namaKelas }: { kelasId: number; nam
         <EmptyState judul="Belum ada murid di kelas ini." />
       ) : (
         <div className={cn("flex flex-col gap-2", isPlaceholderData && "opacity-60")}>
-          <p className="text-sm text-muted-foreground">{data.hari_tercatat} hari tercatat bulan ini.</p>
+          <p className="text-sm text-muted-foreground">{data.hari_tercatat === 0 ? "Belum ada absensi yang dicatat bulan ini. Catat lewat tab Absensi." : `${data.hari_tercatat} hari tercatat bulan ini.`}</p>
           <div className="overflow-x-auto rounded-xl border border-border bg-card shadow-sm">
             <Table>
               <TableHeader>

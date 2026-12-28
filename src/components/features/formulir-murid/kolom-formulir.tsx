@@ -96,7 +96,7 @@ export function KelompokIsian({ judul, keterangan, field, children }: { judul: s
   if (field && !field.some(tampil)) return null;
   return (
     <fieldset className="flex flex-col gap-4 border-t border-border pt-5 first:border-t-0 first:pt-0">
-      <legend className="mb-1 font-heading font-bold">{judul}</legend>
+      <legend className="mb-1 pr-3 font-heading font-bold">{judul}</legend>
       {keterangan ? <p className="-mt-2 text-sm text-muted-foreground">{keterangan}</p> : null}
       {children}
     </fieldset>

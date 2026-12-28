@@ -1,5 +1,5 @@
 import { LABEL_STATUS_ABSENSI } from "@/lib/constants/label";
-import { formatTanggal } from "@/lib/format";
+import { formatJamPengaturan, formatTanggal } from "@/lib/format";
 import type { Absensi, AbsensiHariIni, JenisAbsensi } from "@/types/domain";
 
 const JARI_JARI_BUMI_METER = 6_371_000;
@@ -66,15 +66,15 @@ export function langkahAbsen(status: AbsensiHariIni, kepalaSekolah: boolean): La
   if (pulang.terbuka && pulang.absensi === null && sudahMasuk) return { boleh: true, jenis: "pulang" };
 
   const jam = jamServer(status);
-  if (masuk.absensi === null && jam < masuk.buka) return { boleh: false, keterangan: `Absen masuk dibuka pukul ${masuk.buka}.` };
+  if (masuk.absensi === null && jam < masuk.buka) return { boleh: false, keterangan: `Absen masuk dibuka pukul ${formatJamPengaturan(masuk.buka)}.` };
   if (masuk.absensi === null) {
-    return { boleh: false, keterangan: `Jam absen masuk sudah tutup pukul ${masuk.tutup} dan Anda belum absen. ${caraKoreksi}` };
+    return { boleh: false, keterangan: `Jam absen masuk sudah tutup pukul ${formatJamPengaturan(masuk.tutup)} dan Anda belum absen. ${caraKoreksi}` };
   }
   if (statusMasuk === "izin" || statusMasuk === "sakit") {
     return { boleh: false, keterangan: `Hari ini Anda tercatat ${LABEL_STATUS_ABSENSI[statusMasuk].toLowerCase()}, jadi tidak perlu absen pulang.` };
   }
   if (!sudahMasuk) return { boleh: false, keterangan: `Hari ini Anda tercatat tidak hadir. ${caraKoreksi}` };
   if (pulang.absensi !== null) return { boleh: false, keterangan: "Absen masuk dan pulang hari ini sudah tercatat." };
-  if (jam < pulang.buka) return { boleh: false, keterangan: `Absen pulang dibuka pukul ${pulang.buka}.` };
-  return { boleh: false, keterangan: `Jam absen pulang sudah tutup pukul ${pulang.tutup}.` };
+  if (jam < pulang.buka) return { boleh: false, keterangan: `Absen pulang dibuka pukul ${formatJamPengaturan(pulang.buka)}.` };
+  return { boleh: false, keterangan: `Jam absen pulang sudah tutup pukul ${formatJamPengaturan(pulang.tutup)}.` };
 }

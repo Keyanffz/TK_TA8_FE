@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 
 import { Bintang } from "@/components/shared/ornamen/bintang";
 import { useSession } from "@/lib/auth/use-session";
@@ -24,6 +25,10 @@ export function DaftarMenu({ ciut = false, onPilih }: DaftarMenuProps) {
     grup.flatMap((item) => item.item),
   );
 
+  // Menu Kepala Sekolah lebih panjang dari layar, jadi menu yang sedang dibuka digulir sampai terlihat.
+  const menuAktif = useRef<HTMLAnchorElement>(null);
+  useEffect(() => menuAktif.current?.scrollIntoView({ block: "nearest" }), [aktif]);
+
   return (
     <nav aria-label="Menu dashboard" className="flex flex-col gap-5">
       {grup.map((kelompok) => (
@@ -38,6 +43,7 @@ export function DaftarMenu({ ciut = false, onPilih }: DaftarMenuProps) {
               return (
                 <li key={item.href}>
                   <Link
+                    ref={terpilih ? menuAktif : undefined}
                     href={item.href}
                     onClick={onPilih}
                     aria-current={terpilih ? "page" : undefined}

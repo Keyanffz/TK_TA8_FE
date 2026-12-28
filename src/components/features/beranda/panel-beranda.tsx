@@ -20,7 +20,7 @@ export function PanelBeranda({ judul, tautan, className, children }: PanelBerand
         {tautan ? (
           <Link
             href={tautan.href}
-            className="group inline-flex min-h-11 items-center gap-1 font-heading text-sm font-bold text-primary-strong hover:underline"
+            className="group inline-flex min-h-11 shrink-0 items-center gap-1 font-heading text-sm font-bold text-primary-strong hover:underline"
           >
             {tautan.label}
             <ArrowRight aria-hidden="true" className="size-4 panah-melesat" />

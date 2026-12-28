@@ -56,8 +56,9 @@ export function DetailKegiatan({ id }: { id: number }) {
       ) : (
         <header className="flex flex-col gap-3">
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-            <time dateTime={kegiatan.tanggal}>{formatTanggal(kegiatan.tanggal)}</time>
-            <span>· {kegiatan.kelas.nama}</span>
+            <span>
+              <time dateTime={kegiatan.tanggal}>{formatTanggal(kegiatan.tanggal)}</time> · {kegiatan.kelas.nama}
+            </span>
             {kegiatan.tema ? <span className="rounded-full bg-highlight-soft px-2 py-0.5 text-xs font-bold text-highlight-foreground">{kegiatan.tema}</span> : null}
           </p>
           <h1 className="text-xl leading-tight font-extrabold">{kegiatan.judul}</h1>

@@ -57,11 +57,11 @@ function BarisFoto({ foto, nomor, jumlah, privat, contoh, onGeser, ubahFoto, hap
   return (
     <li className="flex flex-col gap-3 rounded-lg border border-border bg-card p-3 sm:flex-row sm:items-center">
       <span className="relative block aspect-[4/3] w-full shrink-0 overflow-hidden rounded-sm bg-muted sm:w-32">
-        <Image src={foto.url} alt={foto.caption ?? `Foto ${nomor}`} fill unoptimized={privat} sizes="128px" className="object-cover" />
+        <Image src={foto.url} alt={foto.caption ?? `Foto ${nomor}`} fill unoptimized={privat} sizes="(min-width: 640px) 128px, 100vw" className="object-cover" />
         <span className="absolute top-1 left-1 rounded-full bg-foreground/75 px-2 text-xs font-bold text-white">{nomor}</span>
       </span>
       <form
-        className="flex min-w-0 flex-1 gap-2"
+        className="flex min-w-0 flex-1 gap-2 max-sm:flex-col"
         onSubmit={(event) => {
           event.preventDefault();
           if (berubah) void simpanCaption();

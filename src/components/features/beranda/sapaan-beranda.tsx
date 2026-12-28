@@ -7,7 +7,7 @@ import { formatTanggal } from "@/lib/format";
 import { hariIniJakarta } from "@/lib/tanggal";
 
 const BINTANG_SAPAAN: readonly PosisiBintang[] = [
-  { x: 70, y: 18, ukuran: 12, gerak: "kelip", tunda: 0 },
+  { x: 70, y: 18, ukuran: 12, gerak: "kelip", tunda: 0, sembunyiDiHp: true },
   { x: 86, y: 52, ukuran: 16, gerak: "melayang", tunda: 0.8 },
   { x: 95, y: 20, ukuran: 9, gerak: "kelip", tunda: 1.5 },
   { x: 58, y: 70, ukuran: 8, gerak: "kelip", tunda: 2.2 },

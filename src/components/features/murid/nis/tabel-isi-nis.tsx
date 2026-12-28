@@ -114,14 +114,16 @@ export function TabelIsiNis() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-muted-foreground sm:flex-1">
-          Ketik NIS di baris murid, lalu simpan sekaligus. NIS boleh berisi huruf, angka, titik, strip, atau garis miring, maksimal 20 karakter.
-        </p>
-        <Button className="shrink-0 self-start sm:self-auto" onClick={periksa} disabled={items.length === 0 || pratinjau.isPending || simpan.isPending}>
-          {pratinjau.isPending ? "Memeriksa..." : items.length > 0 ? `Simpan Semua (${items.length})` : "Simpan Semua"}
-        </Button>
-      </div>
+      {daftar.data?.meta.total === 0 ? null : (
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-muted-foreground sm:flex-1">
+            Ketik NIS di baris murid, lalu simpan sekaligus. NIS boleh berisi huruf, angka, titik, strip, atau garis miring, maksimal 20 karakter.
+          </p>
+          <Button className="shrink-0 self-start sm:self-auto" onClick={periksa} disabled={items.length === 0 || pratinjau.isPending || simpan.isPending}>
+            {pratinjau.isPending ? "Memeriksa..." : items.length > 0 ? `Simpan Semua (${items.length})` : "Simpan Semua"}
+          </Button>
+        </div>
+      )}
       {galat ? <KotakPesan nada="bahaya">{galat}</KotakPesan> : null}
       <KonteksIsian.Provider value={{ isian, alasan, ubah }}>
         <TabelData

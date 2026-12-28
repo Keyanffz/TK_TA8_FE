@@ -71,9 +71,10 @@ type FormPengumumanProps = {
   sudahTerbit: boolean;
   /** Lampiran yang sudah tersimpan, saat mengubah pengumuman. */
   lampiranTersimpan?: LampiranPengumuman | null;
+  kelasTersimpan?: Pengumuman["kelas"];
 };
 
-export function FormPengumuman({ id, awal, sudahTerbit, lampiranTersimpan = null }: FormPengumumanProps) {
+export function FormPengumuman({ id, awal, sudahTerbit, lampiranTersimpan = null, kelasTersimpan }: FormPengumumanProps) {
   const router = useRouter();
   const bebasTarget = punyaIzin(useSession(), "pengumuman", "kelola");
   const simpan = useSimpanPengumuman(id);
@@ -138,7 +139,7 @@ export function FormPengumuman({ id, awal, sudahTerbit, lampiranTersimpan = null
           <Controller
             control={form.control}
             name="kelas_ids"
-            render={({ field }) => <PilihKelas dipilih={field.value} onUbah={field.onChange} error={errors.kelas_ids?.message} />}
+            render={({ field }) => <PilihKelas dipilih={field.value} tersimpan={kelasTersimpan} onUbah={field.onChange} error={errors.kelas_ids?.message} />}
           />
         ) : null}
         {target === "murid" ? (

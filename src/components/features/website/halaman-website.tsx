@@ -8,6 +8,7 @@ import { FormDaftarBerikon } from "@/components/features/website/form-daftar-ber
 import { FormFasilitas } from "@/components/features/website/form-fasilitas";
 import { FormHero } from "@/components/features/website/form-hero";
 import { FormProfilSekolah } from "@/components/features/website/form-profil-sekolah";
+import { DeretTab } from "@/components/shared/deret-tab";
 import { GalatMuat } from "@/components/shared/galat-muat";
 import { KotakPesan } from "@/components/shared/kotak-pesan";
 import { buttonVariants } from "@/components/ui/button";
@@ -54,7 +55,7 @@ export function HalamanWebsite({ bisaKelola }: { bisaKelola: boolean }) {
         <KotakPesan nada="proses">Anda hanya bisa melihat isi website. Minta Kepala Sekolah memberi izin kelola Konten Website untuk mengubahnya.</KotakPesan>
       )}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="-mx-4 max-w-[calc(100%+2rem)] overflow-x-auto px-4 sm:mx-0 sm:max-w-full sm:px-0">
+        <DeretTab aktif={tab} className="max-w-[calc(100%+2rem)] sm:max-w-full">
           <TabsList aria-label="Bagian website">
             {TAB.map((nilai) => (
               <TabsTrigger key={nilai} value={nilai} className="px-4">
@@ -62,7 +63,7 @@ export function HalamanWebsite({ bisaKelola }: { bisaKelola: boolean }) {
               </TabsTrigger>
             ))}
           </TabsList>
-        </div>
+        </DeretTab>
         <a href="/" target="_blank" rel="noreferrer" className={buttonVariants({ variant: "outline" })}>
           <ExternalLink aria-hidden="true" />
           Lihat Pratinjau

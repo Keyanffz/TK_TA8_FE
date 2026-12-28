@@ -51,6 +51,10 @@ function Aksi({ jenis }: { jenis: JenisTagihan }) {
   );
 }
 
+function BadgeAktif({ jenis }: { jenis: JenisTagihan }) {
+  return jenis.is_aktif ? <StatusBadge nada="sukses">Aktif</StatusBadge> : <StatusBadge nada="netral">Nonaktif</StatusBadge>;
+}
+
 /** Jenis tagihan per tahun ajaran (SA). Jumlahnya sedikit, jadi ditampilkan tanpa paginasi. */
 export function DaftarJenisTagihan() {
   const tahunAjaran = useDaftarTahunAjaran();
@@ -85,38 +89,60 @@ export function DaftarJenisTagihan() {
       ) : jenis.data.length === 0 ? (
         <EmptyState judul="Belum ada jenis tagihan di tahun ajaran ini." deskripsi="Tambahkan SPP bulanan dan tagihan sekali bayar seperti uang pendidikan atau seragam." />
       ) : (
-        <div className={cn("overflow-hidden rounded-xl border border-border bg-card shadow-sm", jenis.isPlaceholderData && "opacity-60")}>
-          <Table aria-label="Jenis tagihan">
-            <TableHeader>
-              <TableRow className="hover:bg-transparent">
-                <TableHead>Nama</TableHead>
-                <TableHead>Periode</TableHead>
-                <TableHead>Berlaku untuk</TableHead>
-                <TableHead className="text-right">Nominal</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>
-                  <span className="sr-only">Aksi</span>
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {jenis.data.map((item) => (
-                <TableRow key={item.id}>
-                  <TableCell>
-                    <p className="font-bold">{item.nama}</p>
-                    {item.deskripsi ? <p className="max-w-xs truncate text-xs text-muted-foreground">{item.deskripsi}</p> : null}
-                  </TableCell>
-                  <TableCell>{LABEL_PERIODE_TAGIHAN[item.periode]}</TableCell>
-                  <TableCell>{item.tingkat ? LABEL_TINGKAT[item.tingkat] : "Semua kelompok"}</TableCell>
-                  <TableCell className="text-right font-bold tabular-nums">{formatRupiah(item.nominal)}</TableCell>
-                  <TableCell>{item.is_aktif ? <StatusBadge nada="sukses">Aktif</StatusBadge> : <StatusBadge nada="netral">Nonaktif</StatusBadge>}</TableCell>
-                  <TableCell>
-                    <Aksi jenis={item} />
-                  </TableCell>
+        <div className={cn(jenis.isPlaceholderData && "opacity-60")}>
+          <div className="hidden overflow-hidden rounded-xl border border-border bg-card shadow-sm md:block">
+            <Table aria-label="Jenis tagihan">
+              <TableHeader>
+                <TableRow className="hover:bg-transparent">
+                  <TableHead>Nama</TableHead>
+                  <TableHead>Periode</TableHead>
+                  <TableHead>Berlaku untuk</TableHead>
+                  <TableHead className="text-right">Nominal</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>
+                    <span className="sr-only">Aksi</span>
+                  </TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {jenis.data.map((item) => (
+                  <TableRow key={item.id}>
+                    <TableCell>
+                      <p className="font-bold">{item.nama}</p>
+                      {item.deskripsi ? <p className="max-w-xs truncate text-xs text-muted-foreground">{item.deskripsi}</p> : null}
+                    </TableCell>
+                    <TableCell>{LABEL_PERIODE_TAGIHAN[item.periode]}</TableCell>
+                    <TableCell>{item.tingkat ? LABEL_TINGKAT[item.tingkat] : "Semua kelompok"}</TableCell>
+                    <TableCell className="text-right font-bold tabular-nums">{formatRupiah(item.nominal)}</TableCell>
+                    <TableCell>
+                      <BadgeAktif jenis={item} />
+                    </TableCell>
+                    <TableCell>
+                      <Aksi jenis={item} />
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+          <ul aria-label="Jenis tagihan" className="flex flex-col gap-3 md:hidden">
+            {jenis.data.map((item) => (
+              <li key={item.id} className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4 shadow-sm">
+                <div className="flex items-start justify-between gap-3">
+                  <p className="font-bold">{item.nama}</p>
+                  <p className="shrink-0 font-heading font-bold tabular-nums">{formatRupiah(item.nominal)}</p>
+                </div>
+                <p className="text-sm text-muted-foreground">
+                  {LABEL_PERIODE_TAGIHAN[item.periode]} · {item.tingkat ? LABEL_TINGKAT[item.tingkat] : "Semua kelompok"}
+                </p>
+                {item.deskripsi ? <p className="text-sm">{item.deskripsi}</p> : null}
+                <div className="flex items-center justify-between gap-3">
+                  <BadgeAktif jenis={item} />
+                  <Aksi jenis={item} />
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
     </div>

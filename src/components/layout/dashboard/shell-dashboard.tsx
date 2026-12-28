@@ -57,7 +57,7 @@ export function ShellDashboard({ namaSekolah, logoUrl, sidebarCiutAwal, anakAkti
                     <LogoSekolah logoUrl={logoUrl} namaSekolah={namaSekolah} ukuran={36} className="size-9" />
                   </span>
                 ) : null}
-                <span className={cn("truncate font-heading font-extrabold", isWali && "sr-only sm:not-sr-only")}>
+                <span className={cn("line-clamp-2 font-heading leading-tight font-extrabold", isWali && "sr-only sm:not-sr-only")}>
                   {namaSekolah}
                 </span>
               </Link>

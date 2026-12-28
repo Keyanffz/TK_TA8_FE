@@ -55,8 +55,10 @@ export function KartuKegiatan({ kegiatan, indeks, tampilkanKelas, beranda }: Kar
         ) : null}
       </span>
       <span className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-        <time dateTime={kegiatan.tanggal}>{formatTanggal(kegiatan.tanggal)}</time>
-        {tampilkanKelas ? <span>· {kegiatan.kelas.nama}</span> : null}
+        <span>
+          <time dateTime={kegiatan.tanggal}>{formatTanggal(kegiatan.tanggal)}</time>
+          {tampilkanKelas ? ` · ${kegiatan.kelas.nama}` : ""}
+        </span>
         {kegiatan.tema ? <span className="rounded-full bg-highlight-soft px-2 py-0.5 font-bold text-highlight-foreground">{kegiatan.tema}</span> : null}
       </span>
       <span className="mt-1 font-heading text-lg leading-snug font-bold">{kegiatan.judul}</span>

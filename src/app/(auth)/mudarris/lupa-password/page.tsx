@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Lupa Password" };
 export default function LupaPasswordPage() {
   return (
     <>
-      <h1 className="text-xl font-semibold">Lupa Password</h1>
+      <h1 className="text-xl font-extrabold">Lupa Password</h1>
       <p className="mt-2 mb-8 text-muted-foreground">
         Khusus akun Kepala Sekolah. Guru tidak memakai password dan masuk dengan Google. Wali murid yang lupa password meminta
         Kepala Sekolah mengembalikannya ke password awal.

@@ -39,9 +39,11 @@ function KartuTagihanWali({ tagihan }: { tagihan: Tagihan }) {
         <span className={cn("block text-sm", terlambat ? "font-bold text-destructive" : "text-muted-foreground")}>
           {tagihan.status === "lunas" && tagihan.lunas_at ? `Lunas ${formatTanggal(tagihan.lunas_at)}` : `Jatuh tempo ${formatTanggal(tagihan.jatuh_tempo)}`}
         </span>
-        <StatusBadge nada={NADA_STATUS_TAGIHAN[tagihan.status]} className="mt-1">
-          {LABEL_STATUS_TAGIHAN[tagihan.status]}
-        </StatusBadge>
+        {tagihan.status === "lunas" && tagihan.lunas_at ? null : (
+          <StatusBadge nada={NADA_STATUS_TAGIHAN[tagihan.status]} className="mt-1">
+            {LABEL_STATUS_TAGIHAN[tagihan.status]}
+          </StatusBadge>
+        )}
       </span>
       <span className="text-right">
         <span className="block font-heading text-lg font-extrabold tabular-nums">{formatRupiah(terbuka ? tagihan.sisa : tagihan.total)}</span>

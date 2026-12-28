@@ -33,7 +33,7 @@ export function DataAnak({ id }: { id: number }) {
           </p>
         </div>
         {melengkapi ? null : (
-          <Button size="lg" variant={murid.data_lengkap ? "outline" : "default"} onClick={() => setMelengkapi(true)}>
+          <Button size="lg" variant={murid.data_lengkap ? "outline" : "default"} className="max-sm:w-full" onClick={() => setMelengkapi(true)}>
             Lengkapi Data
           </Button>
         )}

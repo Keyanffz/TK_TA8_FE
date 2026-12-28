@@ -78,8 +78,10 @@ export function DetailWaliMurid({ id }: { id: number }) {
                 Username <span className="font-bold tabular-nums">{wali.user.username ?? "-"}</span> · terakhir masuk{" "}
                 {wali.user.last_login_at ? formatTanggalWaktu(wali.user.last_login_at) : "belum pernah"}
               </p>
+              <StatusBadge nada={NADA_STATUS_AKUN[wali.user.status]} className="mt-1">
+                {LABEL_STATUS_AKUN[wali.user.status]}
+              </StatusBadge>
             </div>
-            <StatusBadge nada={NADA_STATUS_AKUN[wali.user.status]}>{LABEL_STATUS_AKUN[wali.user.status]}</StatusBadge>
           </div>
           {passwordAwal ? (
             <KotakPesan nada="sukses" judul="Sampaikan password awal ini ke wali">

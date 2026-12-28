@@ -39,8 +39,9 @@ export function DetailPengumuman({ id }: { id: number }) {
               Disematkan
             </span>
           ) : null}
-          <span>{pengumuman.published_at ? formatTanggalWaktu(pengumuman.published_at) : "Draft, belum terbit"}</span>
-          <span>· {pengumuman.penulis.nama}</span>
+          <span>
+            {pengumuman.published_at ? formatTanggalWaktu(pengumuman.published_at) : "Draft, belum terbit"} · {pengumuman.penulis.nama}
+          </span>
         </p>
         <h1 className="text-xl leading-tight font-extrabold">{pengumuman.judul}</h1>
         {bolehKelola ? (

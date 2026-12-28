@@ -67,7 +67,15 @@ export function FeedPengumuman({ penulis, beranda }: { penulis: boolean; beranda
       ) : data.data.length === 0 ? (
         <EmptyState
           judul={cari ? `Tidak ada pengumuman yang cocok dengan "${cari}".` : tab === "draft" ? "Tidak ada draft pengumuman." : "Belum ada pengumuman."}
-          deskripsi={penulis ? undefined : "Pengumuman dari sekolah dan guru kelas akan muncul di sini."}
+          deskripsi={
+            cari
+              ? "Coba kata lain dari judulnya."
+              : !penulis
+                ? "Pengumuman dari sekolah dan guru kelas akan muncul di sini."
+                : tab === "draft"
+                  ? "Pengumuman yang Anda simpan sebagai draft muncul di sini sampai diterbitkan."
+                  : "Pakai tombol Tulis Pengumuman di atas untuk membuatnya."
+          }
         />
       ) : (
         <>
@@ -88,12 +96,13 @@ export function FeedPengumuman({ penulis, beranda }: { penulis: boolean; beranda
                         Disematkan
                       </span>
                     ) : null}
-                    <span>{item.published_at ? formatTanggal(item.published_at) : "Belum terbit"}</span>
-                    <span>· {item.penulis.nama}</span>
-                    {penulis ? <span>· {sasaranPengumuman(item)}</span> : null}
+                    <span>
+                      {item.published_at ? formatTanggal(item.published_at) : "Belum terbit"} · {item.penulis.nama}
+                      {penulis ? ` · ${sasaranPengumuman(item)}` : ""}
+                    </span>
                     {item.lampiran ? <PenandaLampiran className="font-bold text-primary-strong" /> : null}
                     {item.published_at ? null : <StatusBadge nada="netral">Draft</StatusBadge>}
-                    {item.is_publik ? <StatusBadge nada="sukses">Tampil di website</StatusBadge> : null}
+                    {penulis && item.is_publik ? <StatusBadge nada="sukses">Tampil di website</StatusBadge> : null}
                   </span>
                   <span className="font-heading text-lg leading-snug font-bold">{item.judul}</span>
                   <span className="text-sm text-muted-foreground">{ringkas(teksDariHtml(item.isi), PANJANG_CUPLIKAN)}</span>
