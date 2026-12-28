@@ -9,8 +9,7 @@ export const metadata: Metadata = { title: "Beranda" };
 
 export default async function BerandaMudarrisPage() {
   const user = await wajibSesi();
-  // Guru dan Kepala Sekolah belum bisa masuk di aplikasinya; tautannya untuk membantu wali memasang.
-  const aksi = <UnduhAplikasi label="Unduh Aplikasi Wali" />;
+  const aksi = <UnduhAplikasi />;
   return user.role === "super_admin" ? (
     <BerandaKepalaSekolah nama={user.name} aksi={aksi} />
   ) : (

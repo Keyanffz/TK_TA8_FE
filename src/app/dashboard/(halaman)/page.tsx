@@ -8,5 +8,5 @@ export const metadata: Metadata = { title: "Beranda" };
 
 export default async function BerandaPage() {
   const user = await wajibSesi();
-  return <BerandaWali namaWali={user.name} aksi={<UnduhAplikasi label="Unduh untuk Android" />} />;
+  return <BerandaWali namaWali={user.name} aksi={<UnduhAplikasi />} />;
 }
