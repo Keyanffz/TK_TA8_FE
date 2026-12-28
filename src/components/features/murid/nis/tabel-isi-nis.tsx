@@ -89,7 +89,7 @@ export function TabelIsiNis() {
     pratinjau.mutate(items, {
       onSuccess: (data) => {
         tandai(data.baris);
-        if (data.ringkasan.valid === 0) setGalat("Belum ada NIS yang bisa disimpan. Perbaiki baris yang ditandai.");
+        if (data.ringkasan.valid === 0) setGalat("Belum ada NIS yang dapat disimpan. Perbaiki baris yang ditandai.");
         else setKonfirmasi(data.ringkasan);
       },
       onError: (error) => setGalat(pesanError(error)),
@@ -137,7 +137,7 @@ export function TabelIsiNis() {
           idBaris={(murid) => murid.id}
           onUbahHalaman={setHalaman}
           kelasKolom={{ nis: "w-64" }}
-          kosong={<EmptyState judul="Semua murid sudah punya NIS." deskripsi="Murid baru dari tambah murid, import, atau PPDB yang diterima akan muncul di sini." />}
+          kosong={<EmptyState judul="Semua murid sudah memiliki NIS." deskripsi="Murid baru dari tambah murid, import, atau PPDB yang diterima akan muncul di sini." />}
           kartu={(murid) => (
             <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 shadow-sm">
               <div>

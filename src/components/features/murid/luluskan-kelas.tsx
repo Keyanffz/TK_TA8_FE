@@ -11,7 +11,7 @@ export function LuluskanKelas() {
   return (
     <DialogUbahStatus
       judul="Luluskan satu kelas"
-      deskripsi="Semua murid aktif di kelas itu menjadi lulus dengan tahun lulus yang sama. Untuk kenaikan kelas di akhir tahun ajaran, pakai wizard di menu Tahun Ajaran."
+      deskripsi="Semua murid aktif di kelas itu menjadi lulus dengan tahun lulus yang sama. Untuk kenaikan kelas di akhir tahun ajaran, gunakan wizard di menu Tahun Ajaran."
       pemicu={<Button variant="outline">Luluskan Kelas</Button>}
       luluskanKelas
       kirim={async (isian, kelasId) => (await massal.mutateAsync({ ...isian, kelas_id: kelasId ?? undefined })).message}

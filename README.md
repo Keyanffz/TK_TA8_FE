@@ -37,9 +37,9 @@ Variabel `.env.local`:
 | `npm run typecheck` | `next typegen && tsc --noEmit` |
 | `npm test` | tes unit `node --test` (`src/**/*.test.ts`) |
 | `npm run gen:api` | generate `src/types/api.d.ts` dari `API_SPEC_PATH` (file hasil generate di-commit, tidak diedit manual) |
-| `npm run check:slop` | pemeriksaan Bagian C6: emoji, sisa debug, placeholder, pembungkam checker, kata terlarang |
+| `npm run check:slop` | pemeriksaan Bagian C6: emoji, sisa debug, placeholder, pembungkam checker, kata terlarang, kata kurang formal |
 
-Build tidak membutuhkan backend. Kalau backend tidak bisa dihubungi saat `npm run build`, halaman publik tidak di-prerender dan dirender saat diminta. Saat berjalan, halaman publik yang datanya gagal diambil menampilkan pesan "Halaman belum bisa ditampilkan" dan penyebabnya dicatat di log server.
+Build tidak membutuhkan backend. Kalau backend tidak bisa dihubungi saat `npm run build`, halaman publik tidak di-prerender dan dirender saat diminta. Saat berjalan, halaman publik yang datanya gagal diambil menampilkan pesan "Halaman belum dapat ditampilkan" dan penyebabnya dicatat di log server.
 
 ## Fitur per peran
 

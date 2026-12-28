@@ -37,7 +37,7 @@ const TOMBOL_KIRIM: Record<Exclude<ModeAbsen, "izin_sakit">, string> = {
 };
 
 const OPSI_TIDAK_MASUK: readonly OpsiRadio<StatusTidakMasuk>[] = [
-  { nilai: "sakit", label: "Sakit", keterangan: "Tidak bisa datang karena sakit." },
+  { nilai: "sakit", label: "Sakit", keterangan: "Tidak dapat hadir karena sakit." },
   { nilai: "izin", label: "Izin", keterangan: "Ada keperluan lain, misalnya acara keluarga." },
 ];
 
@@ -45,8 +45,8 @@ const MAKS_KETERANGAN = 500;
 
 /** Petunjuk untuk alur yang fotonya boleh dari galeri, misalnya foto surat. */
 function petunjukFoto(mode: ModeAbsen, tidakMasuk: StatusTidakMasuk): string | null {
-  if (mode === "izin_sakit" && tidakMasuk === "sakit") return "Swafoto, atau foto surat dokter dari galeri kalau ada.";
-  if (mode === "izin_sakit" || mode === "pulang_awal") return "Swafoto, atau foto surat izin dari galeri kalau ada.";
+  if (mode === "izin_sakit" && tidakMasuk === "sakit") return "Swafoto, atau foto surat dokter dari galeri jika ada.";
+  if (mode === "izin_sakit" || mode === "pulang_awal") return "Swafoto, atau foto surat izin dari galeri jika ada.";
   return null;
 }
 

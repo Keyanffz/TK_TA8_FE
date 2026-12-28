@@ -25,7 +25,7 @@ export async function POST(request: NextRequest) {
   if (!user) return galat(401, "UNAUTHENTICATED", "Sesi Anda sudah berakhir. Silakan masuk lagi.");
   const sesi = statusSesi(user);
   if (!punyaIzin(sesi, "konten_website", "kelola") && !punyaIzin(sesi, "pengumuman", "kelola")) {
-    return galat(403, "FORBIDDEN", "Anda belum punya izin kelola Konten Website atau Pengumuman untuk memperbarui website.");
+    return galat(403, "FORBIDDEN", "Anda belum memiliki izin kelola Konten Website atau Pengumuman untuk memperbarui website.");
   }
 
   let body: unknown;

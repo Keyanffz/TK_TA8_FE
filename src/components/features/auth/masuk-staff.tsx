@@ -23,7 +23,7 @@ export function MasukStaff() {
   const [caraTerakhir, setCaraTerakhir] = useState<CaraMasuk>("password");
   const password = useMasuk({
     kirim: masukStaff,
-    pesanGagal: () => "Email atau password salah. Periksa kembali, atau atur ulang lewat Lupa password. Guru masuk dengan Google.",
+    pesanGagal: () => "Email atau password salah. Periksa kembali, atau atur ulang melalui Lupa password. Guru masuk dengan Google.",
   });
   const google = useMasuk({
     kirim: masukGoogle,

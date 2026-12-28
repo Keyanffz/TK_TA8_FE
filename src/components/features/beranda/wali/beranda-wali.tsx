@@ -51,7 +51,7 @@ function BerandaAnak({ namaWali, anak }: { namaWali: string; anak: AnakRingkas }
           <>
             {data.anak && !data.anak.data_lengkap && anak.status === "aktif" ? (
               <KotakPesan nada="menunggu" judul={`Data ${data.anak.nama_panggilan} belum lengkap`}>
-                <p>Lengkapi isian formulir data murid yang masih kosong. Isian yang sudah ada hanya bisa diubah lewat sekolah.</p>
+                <p>Lengkapi isian formulir data murid yang masih kosong. Isian yang sudah ada hanya dapat diubah melalui sekolah.</p>
                 <Link href={`/dashboard/anak/${data.anak.id}`} className={buttonVariants({ size: "sm", className: "mt-3" })}>
                   Lengkapi Data
                 </Link>
@@ -103,8 +103,7 @@ function BelumAdaAnak({ namaWali }: { namaWali: string }) {
           <div>
             <h2 className="text-lg font-extrabold">Hubungkan akun dengan anak Anda</h2>
             <p className="mt-1 text-muted-foreground">
-              Kalau anak sudah bersekolah di sini, tambahkan dengan NIS dan tanggal lahir anak. Kalau anak belum terdaftar,
-              daftarkan lewat PPDB.
+              Jika anak sudah bersekolah di sini, tambahkan dengan NIS dan tanggal lahir anak. Jika anak belum terdaftar, daftarkan melalui PPDB.
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
               <Link href="/dashboard/anak" className={buttonVariants({ size: "lg" })}>

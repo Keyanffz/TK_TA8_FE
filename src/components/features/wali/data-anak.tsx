@@ -41,7 +41,7 @@ export function DataAnak({ id }: { id: number }) {
       {melengkapi ? (
         <>
           <KotakPesan nada="proses">
-            Hanya isian yang masih kosong yang bisa diisi di sini. Untuk mengubah data yang sudah ada, hubungi sekolah.
+            Hanya isian yang masih kosong yang dapat diisi di sini. Untuk mengubah data yang sudah ada, hubungi sekolah.
           </KotakPesan>
           <LengkapiDataAnak murid={murid} onSelesai={() => setMelengkapi(false)} />
         </>

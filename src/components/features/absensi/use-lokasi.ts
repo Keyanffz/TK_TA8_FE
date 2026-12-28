@@ -13,7 +13,7 @@ export type StatusLokasi =
 const BATAS_TUNGGU_MS = 20_000;
 
 const PESAN_TIDAK_DIDUKUNG =
-  "Lokasi tidak bisa dibaca di browser ini. Buka halaman ini lewat alamat https sekolah dengan Chrome atau Safari versi terbaru.";
+  "Lokasi tidak dapat dibaca di browser ini. Buka halaman ini melalui alamat https sekolah dengan Chrome atau Safari versi terbaru.";
 
 function pesanGalat(galat: GeolocationPositionError): string {
   if (galat.code === galat.PERMISSION_DENIED) {

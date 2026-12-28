@@ -99,17 +99,17 @@ export function WizardImport() {
         <div className="flex flex-col gap-4">
           <p className="max-w-prose text-sm">
             Isi sheet <span className="font-bold">Murid</span> mulai baris kedua, satu murid per baris. Aturan setiap kolom ada di sheet{" "}
-            <span className="font-bold">Petunjuk</span>. Data alumni tahun-tahun lalu bisa dimasukkan sekaligus dengan kolom status dan tahun lulus;
+            <span className="font-bold">Petunjuk</span>. Data alumni tahun-tahun lalu dapat dimasukkan sekaligus dengan kolom status dan tahun lulus;
             alumni tidak dibuatkan akun wali dan tidak ditagih. Maksimal 500 baris per file.
           </p>
           <p className="max-w-prose text-sm">
-            Excel rekapan sekolah juga bisa langsung diunggah tanpa template, asalkan kolomnya memuat nama lengkap, L/P, tempat dan tanggal lahir,
+            Excel rekapan sekolah juga dapat langsung diunggah tanpa template, asalkan kolomnya memuat nama lengkap, L/P, tempat dan tanggal lahir,
             nama ayah dan ibu beserta pekerjaannya, dan alamat.
           </p>
           <ul className="max-w-prose list-disc pl-5 text-sm">
             <li>
               Kolom bertanda <span className="font-bold">*</span> harus ada dan terisi: nama lengkap, jenis kelamin, tempat lahir, tanggal lahir, dan
-              alamat. Nama panggilan yang kosong diisi kata pertama nama lengkap. Agama dan tanggal masuk bisa diisi di kolomnya, atau dipilih sekali untuk
+              alamat. Nama panggilan yang kosong diisi kata pertama nama lengkap. Agama dan tanggal masuk dapat diisi di kolomnya, atau dipilih sekali untuk
               semua baris di langkah berikutnya.
             </li>
             <li>
@@ -117,9 +117,9 @@ export function WizardImport() {
               &ldquo;Data belum lengkap&rdquo;, lalu wali melengkapinya dari dashboard.
             </li>
             <li>Pekerjaan boleh ditulis bebas. Yang tidak ada di daftar pilihan disimpan sebagai Lainnya.</li>
-            <li>Kolom pilihan, misalnya agama, pekerjaan, dan penghasilan, punya daftar pilihan di Excel. Daftar lengkapnya ada di sheet Petunjuk.</li>
-            <li>Kolom NIK dan nomor HP sudah berformat teks, jadi angka nol di depan dan digit terakhir tidak berubah.</li>
-            <li>Kalau kontak utama diisi, nomor HP orang itu wajib diisi karena dipakai untuk akun wali murid.</li>
+            <li>Kolom pilihan, misalnya agama, pekerjaan, dan penghasilan, memiliki daftar pilihan di Excel. Daftar lengkapnya ada di sheet Petunjuk.</li>
+            <li>Kolom NIK dan nomor HP sudah berformat teks sehingga angka nol di depan dan digit terakhir tidak berubah.</li>
+            <li>Jika kontak utama diisi, nomor HP orang itu wajib diisi karena digunakan untuk akun wali murid.</li>
           </ul>
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" onClick={() => void unduhTemplate()} disabled={mengunduh}>
@@ -136,13 +136,13 @@ export function WizardImport() {
           <label className="flex min-h-28 cursor-pointer flex-col items-center justify-center gap-1 rounded-md border-2 border-dashed border-input px-4 py-4 text-center text-sm hover:border-primary hover:bg-primary-soft/50 has-focus-visible:ring-2 has-focus-visible:ring-ring">
             <FileSpreadsheet aria-hidden="true" className="size-6 text-primary-strong" />
             <span className="font-heading font-bold text-primary-strong">{file ? file.name : "Pilih file .xlsx atau .csv"}</span>
-            <span className="text-xs text-muted-foreground">CSV boleh memakai pemisah koma atau titik koma. Maksimal 2 MB.</span>
+            <span className="text-xs text-muted-foreground">CSV boleh menggunakan pemisah koma atau titik koma. Maksimal 2 MB.</span>
             <input type="file" accept=".xlsx,.csv" className="sr-only" onChange={(event) => pilihFile(event.target.files?.[0])} />
           </label>
           <fieldset className="flex flex-col gap-3">
             <legend className="font-heading font-bold">Nilai bawaan</legend>
             <p className="max-w-prose text-sm text-muted-foreground">
-              Dipakai untuk baris yang kolom agama atau tanggal masuknya kosong. Isi di file tidak diubah. Boleh dikosongkan kalau file sudah lengkap.
+              Digunakan untuk baris yang kolom agama atau tanggal masuknya kosong. Isi di file tidak diubah. Boleh dikosongkan jika file sudah lengkap.
             </p>
             <div className="grid gap-4 sm:grid-cols-2">
               <KolomPilih label="Agama bawaan" value={agama} onChange={(event) => setAgama(event.target.value)}>
@@ -171,7 +171,7 @@ export function WizardImport() {
         <div className="flex flex-col gap-4">
           <TabelPratinjau pratinjau={pratinjau} />
           <KotakPesan nada="proses">
-            Hanya baris valid yang diimpor, semuanya sekaligus. Baris bermasalah dilewati dan bisa diunduh setelah impor untuk diperbaiki.
+            Hanya baris valid yang diimpor, semuanya sekaligus. Baris bermasalah dilewati dan dapat diunduh setelah impor untuk diperbaiki.
           </KotakPesan>
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" onClick={ulang} disabled={simpan.isPending}>

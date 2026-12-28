@@ -107,7 +107,7 @@ export function WizardKenaikan() {
       ) : daftarTujuan.length === 0 ? (
         <EmptyState
           judul={`Belum ada kelas di Tahun Ajaran ${namaTujuan ?? ""}.`}
-          deskripsi="Buat kelas tujuan dulu di menu Kelas, lalu kembali ke halaman ini."
+          deskripsi="Buat kelas tujuan terlebih dahulu di menu Kelas, lalu kembali ke halaman ini."
           aksi={<Link href="/mudarris/kelas" className={buttonVariants({ variant: "outline" })}>Buka Menu Kelas</Link>}
         />
       ) : (
@@ -124,7 +124,7 @@ export function WizardKenaikan() {
           <div className="sticky bottom-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-4 shadow-md">
             <p className="text-sm">
               {penempatan.size} murid diatur.
-              {belumLengkap > 0 ? <span className="font-bold text-destructive"> {belumLengkap} murid belum punya kelas tujuan.</span> : null}
+              {belumLengkap > 0 ? <span className="font-bold text-destructive"> {belumLengkap} murid belum memiliki kelas tujuan.</span> : null}
             </p>
             <DialogKonfirmasi
               pemicu={<Button disabled={belumLengkap > 0 || penempatan.size === 0}>Simpan Kenaikan Kelas</Button>}

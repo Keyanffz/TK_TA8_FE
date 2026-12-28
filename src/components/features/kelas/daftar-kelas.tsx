@@ -49,7 +49,7 @@ function KartuKelas({ kelas, bisaKelola }: { kelas: Kelas; bisaKelola: boolean }
                 </Button>
               }
               judul={`Hapus ${kelas.nama}?`}
-              deskripsi="Kelas yang masih punya murid, kegiatan, atau rapor tidak bisa dihapus."
+              deskripsi="Kelas yang masih memiliki murid, kegiatan, atau rapor tidak dapat dihapus."
               labelAksi="Hapus Kelas"
               berbahaya
               onKonfirmasi={async () => {

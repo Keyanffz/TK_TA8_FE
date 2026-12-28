@@ -16,7 +16,7 @@ export default async function MuridMenungguNisPage() {
       <TautanKembali href="/mudarris/murid">Kembali ke daftar murid</TautanKembali>
       <KepalaHalaman
         judul="Murid Menunggu NIS"
-        deskripsi="Murid aktif yang belum punya NIS. Saat NIS disimpan, murid yang belum punya wali dibuatkan akun wali dengan username NIS. Password awalnya tertulis di kartu akun."
+        deskripsi="Murid aktif yang belum memiliki NIS. Saat NIS disimpan, murid yang belum memiliki wali dibuatkan akun wali dengan username NIS. Password awalnya tertulis di kartu akun."
       />
       <div className="flex flex-col gap-8">
         <section aria-labelledby="judul-isi-tabel">
@@ -27,7 +27,7 @@ export default async function MuridMenungguNisPage() {
         </section>
         <section aria-labelledby="judul-isi-excel">
           <h2 id="judul-isi-excel" className="mb-3 text-lg font-extrabold">
-            Isi lewat Excel
+            Isi melalui Excel
           </h2>
           <ImportNis />
         </section>

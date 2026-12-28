@@ -39,7 +39,7 @@ function Aksi({ jenis }: { jenis: JenisTagihan }) {
           </Button>
         }
         judul={`Hapus ${jenis.nama}?`}
-        deskripsi="Jenis tagihan yang sudah punya tagihan tidak bisa dihapus; nonaktifkan saja supaya tidak dipakai lagi."
+        deskripsi="Jenis tagihan yang sudah memiliki tagihan tidak dapat dihapus; cukup nonaktifkan agar tidak digunakan lagi."
         labelAksi="Hapus"
         berbahaya
         onKonfirmasi={async () => {

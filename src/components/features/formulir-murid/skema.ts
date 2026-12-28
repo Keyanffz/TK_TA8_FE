@@ -127,7 +127,7 @@ function tandai(ctx: Konteks, path: (string | number)[], message: string) {
 /** Kontak utama yang dipilih harus masih ada di `kontakTersedia()`. Berlaku juga untuk isian staf. */
 export function periksaKontakUtama(isian: Kontak, ctx: Konteks) {
   if (isian.kontak_utama === "" || kontakTersedia(isian).includes(isian.kontak_utama)) return;
-  tandai(ctx, ["kontak_utama"], "Kontak utama harus orang yang masih hidup dan punya nomor HP.");
+  tandai(ctx, ["kontak_utama"], "Kontak utama harus orang yang masih hidup dan memiliki nomor HP.");
 }
 
 /** Field wajib PPDB online, sama dengan `KelengkapanFormulir` backend; backend tetap pemeriksa akhir. */

@@ -28,7 +28,7 @@ export default function LoginWaliPage() {
         </Suspense>
       </div>
       <ul className="mt-8 space-y-2 text-sm text-muted-foreground">
-        <li>Punya lebih dari satu anak di sekolah ini? Masuk dengan NIS salah satu anak, lalu tambahkan kakak atau adiknya dari menu Anak Saya.</li>
+        <li>Memiliki lebih dari satu anak di sekolah ini? Masuk dengan NIS salah satu anak, lalu tambahkan kakak atau adiknya dari menu Anak Saya.</li>
         <li>
           Anak belum bersekolah di sini?{" "}
           <Link href="/ppdb" className="font-bold text-primary-strong hover:underline">

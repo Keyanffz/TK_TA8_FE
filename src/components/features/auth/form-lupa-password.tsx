@@ -36,7 +36,7 @@ export function FormLupaPassword() {
         {mutation.isSuccess ? (
           // Backend tidak memberi tahu apakah email terdaftar, jadi pesannya dibuat netral.
           <KotakPesan nada="sukses" judul="Periksa email Anda">
-            Kalau {mutation.variables.email} terdaftar sebagai akun Kepala Sekolah, tautan untuk membuat password baru
+            Jika {mutation.variables.email} terdaftar sebagai akun Kepala Sekolah, tautan untuk membuat password baru
             sudah dikirim. Tautan berlaku 60 menit.
           </KotakPesan>
         ) : null}

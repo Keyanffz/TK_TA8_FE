@@ -77,7 +77,7 @@ export function FeedKegiatanWali() {
             Kegiatan di kelas <span className="font-bold text-foreground">{kelas.nama}</span> bersama {anakAktif.nama_panggilan}.
           </>
         ) : (
-          `${anakAktif.nama_panggilan} belum punya kelas di tahun ajaran ini. Kegiatan dari kelas sebelumnya tetap tampil di bawah.`
+          `${anakAktif.nama_panggilan} belum memiliki kelas di tahun ajaran ini. Kegiatan dari kelas sebelumnya tetap tampil di bawah.`
         )}
       </p>
       <Daftar
@@ -144,7 +144,7 @@ export function FeedKegiatanSekolah() {
         kosong={
           <EmptyState
             judul={cari ? `Tidak ada kegiatan yang cocok dengan "${cari}".` : "Belum ada kegiatan kelas."}
-            deskripsi="Catat kegiatan beserta fotonya supaya wali murid bisa melihat apa yang dilakukan anak di sekolah."
+            deskripsi="Catat kegiatan beserta fotonya agar wali murid dapat melihat apa yang dilakukan anak di sekolah."
             aksi={
               <Link href="/mudarris/kegiatan/baru" className={buttonVariants()}>
                 Catat Kegiatan

@@ -63,7 +63,7 @@ export function DialogAlbum({ album, pemicu }: { album: GaleriAlbum | null; pemi
       <DialogContent className="max-h-[95dvh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{album ? "Ubah album" : "Tambah album"}</DialogTitle>
-          <DialogDescription>Foto galeri bisa dilihat siapa saja di website setelah album ditampilkan.</DialogDescription>
+          <DialogDescription>Foto galeri dapat dilihat siapa saja di website setelah album ditampilkan.</DialogDescription>
         </DialogHeader>
         <form id="form-album" noValidate onSubmit={(event) => void kirim(event)}>
           <FieldGroup>
@@ -76,7 +76,7 @@ export function DialogAlbum({ album, pemicu }: { album: GaleriAlbum | null; pemi
               render={({ field }) => (
                 <ZonaUnggah
                   label={album?.cover_url ? "Ganti sampul (opsional)" : "Sampul (opsional)"}
-                  deskripsi="Tanpa sampul, foto pertama album yang dipakai."
+                  deskripsi="Tanpa sampul, foto pertama album yang digunakan."
                   nilai={field.value}
                   onUbah={field.onChange}
                   error={errors.cover?.message}

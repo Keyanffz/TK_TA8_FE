@@ -52,7 +52,7 @@ function AksiWali({ murid, wali }: { murid: MuridDetail; wali: Wali }) {
             </Button>
           }
           judul={`Jadikan ${wali.nama} kontak utama?`}
-          deskripsi={`Setiap murid punya tepat satu kontak utama. Kontak utama ${murid.nama_panggilan} pindah ke ${wali.nama}. Password wali hanya bisa direset kalau ia kontak utama salah satu anak.`}
+          deskripsi={`Setiap murid memiliki tepat satu kontak utama. Kontak utama ${murid.nama_panggilan} pindah ke ${wali.nama}. Password wali hanya dapat direset jika ia kontak utama salah satu anak.`}
           labelAksi="Jadikan Kontak Utama"
           onKonfirmasi={async () => {
             await ubah.mutateAsync({ waliId: wali.id, body: { is_kontak_utama: true } });
@@ -67,7 +67,7 @@ function AksiWali({ murid, wali }: { murid: MuridDetail; wali: Wali }) {
           </Button>
         }
         judul={`Lepas tautan ${wali.nama}?`}
-        deskripsi={`${wali.nama} tidak bisa lagi melihat data ${murid.nama_panggilan}. Akun walinya tidak dihapus.`}
+        deskripsi={`${wali.nama} tidak dapat lagi melihat data ${murid.nama_panggilan}. Akun walinya tidak dihapus.`}
         labelAksi="Lepas Tautan"
         berbahaya
         onKonfirmasi={async () => {
@@ -91,7 +91,7 @@ export function WaliTertaut({ murid, bisaKelola }: { murid: MuridDetail; bisaKel
           deskripsi={
             murid.nis === null
               ? "Akun wali dibuat setelah Kepala Sekolah mengisi NIS murid ini."
-              : "Wali bisa menambahkan anak ini dari akunnya dengan NIS dan tanggal lahir."
+              : "Wali dapat menambahkan anak ini dari akunnya dengan NIS dan tanggal lahir."
           }
         />
       ) : (

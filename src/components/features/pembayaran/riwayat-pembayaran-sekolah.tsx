@@ -32,7 +32,7 @@ const KOLOM: ColumnDef<Pembayaran>[] = [
       </Link>
     ),
   },
-  { id: "murid", header: "Murid", cell: ({ row }) => row.original.tagihan.murid.nama_lengkap },
+  { id: "murid", header: "Murid", cell: ({ row }) => <span className="font-bold">{row.original.tagihan.murid.nama_lengkap}</span> },
   { id: "metode", header: "Cara", cell: ({ row }) => LABEL_METODE_BAYAR[row.original.metode] },
   { id: "tanggal", header: "Tanggal bayar", cell: ({ row }) => formatTanggal(row.original.tanggal_bayar) },
   { id: "jumlah", header: "Jumlah", cell: ({ row }) => <span className="font-bold tabular-nums">{formatRupiah(row.original.jumlah)}</span> },

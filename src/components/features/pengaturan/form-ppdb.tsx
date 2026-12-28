@@ -100,7 +100,7 @@ export function FormPpdb({ data, onUbahKotor }: { data: DataPpdb; onUbahKotor: (
               <Field orientation="horizontal" className="items-start justify-between gap-4 rounded-lg bg-primary-soft p-3">
                 <div>
                   <FieldLabel htmlFor="ppdb-dibuka">Buka pendaftaran</FieldLabel>
-                  <FieldDescription>Orang tua bisa mendaftar dari website dan wali dari dashboard selama kuota masih ada.</FieldDescription>
+                  <FieldDescription>Orang tua dapat mendaftar dari website dan wali dari dashboard selama kuota masih ada.</FieldDescription>
                 </div>
                 <Switch id="ppdb-dibuka" checked={field.value} onCheckedChange={field.onChange} />
               </Field>

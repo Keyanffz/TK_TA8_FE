@@ -23,9 +23,9 @@ const KOSONG: NilaiPengumuman = {
 
 const ISI_TUNGGAKAN =
   "<p>Assalamu'alaikum, Bapak/Ibu wali murid.</p>" +
-  "<p>Kami mengingatkan bahwa ada tagihan sekolah ananda yang sudah lewat jatuh tempo. Rincian tagihan bisa dilihat di menu Tagihan. " +
+  "<p>Kami mengingatkan bahwa ada tagihan sekolah ananda yang sudah melewati jatuh tempo. Rincian tagihan dapat dilihat di menu Tagihan. " +
   "Pembayaran dilakukan tunai di sekolah, ke wali kelas atau petugas keuangan, dan boleh dicicil.</p>" +
-  "<p>Kalau ada kendala, silakan menghubungi sekolah. Terima kasih.</p>";
+  "<p>Jika ada kendala, silakan menghubungi sekolah. Terima kasih.</p>";
 
 /**
  * Pengumuman untuk wali murid yang menunggak (B4, tombol "Kirim pengumuman" di halaman Tunggakan).
@@ -48,14 +48,14 @@ function PengumumanTunggakan({ kelasId }: { kelasId: number | null }) {
     <div className="flex flex-col gap-4">
       <KotakPesan nada="proses">
         {murid.length} murid menunggak dipilih sebagai penerima, total tunggakan {formatRupiah(murid.reduce((jumlah, item) => jumlah + item.total, 0))}.
-        {dilewati > 0 ? ` ${dilewati} murid dari kelas lain tidak ikut karena guru hanya bisa mengirim pengumuman ke murid di kelasnya.` : ""}
+        {dilewati > 0 ? ` ${dilewati} murid dari kelas lain tidak ikut karena guru hanya dapat mengirim pengumuman ke murid di kelasnya.` : ""}
       </KotakPesan>
       <FormPengumuman
         id={null}
         sudahTerbit={false}
         awal={{
           ...KOSONG,
-          judul: "Pengingat tagihan yang lewat jatuh tempo",
+          judul: "Pengingat tagihan yang melewati jatuh tempo",
           isi: ISI_TUNGGAKAN,
           target: "murid",
           murid: murid.map((item) => ({ id: item.id, nama_lengkap: item.nama_lengkap, nis: item.nis })),

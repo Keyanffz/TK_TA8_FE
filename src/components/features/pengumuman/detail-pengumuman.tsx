@@ -73,8 +73,8 @@ export function DetailPengumuman({ id }: { id: number }) {
             judul={`Hapus pengumuman "${pengumuman.judul}"?`}
             deskripsi={
               pengumuman.lampiran
-                ? "Pengumuman hilang dari feed semua penerima dan dari website kalau ditampilkan di sana. File lampirannya ikut dihapus."
-                : "Pengumuman hilang dari feed semua penerima dan dari website kalau ditampilkan di sana."
+                ? "Pengumuman hilang dari feed semua penerima dan dari website jika ditampilkan di sana. File lampirannya ikut dihapus."
+                : "Pengumuman hilang dari feed semua penerima dan dari website jika ditampilkan di sana."
             }
             labelAksi="Hapus Pengumuman"
             berbahaya

@@ -89,7 +89,7 @@ export function LiburKelasBagian({ kelasId, libur, bisaDiatur }: { kelasId: numb
                       </Button>
                     }
                     judul={`Hapus libur ${rentang}?`}
-                    deskripsi="Absensi murid bisa dicatat lagi pada tanggal itu, dan absensi yang sudah tercatat di tanggal itu kembali dihitung di rekap."
+                    deskripsi="Absensi murid dapat dicatat lagi pada tanggal itu, dan absensi yang sudah tercatat di tanggal itu kembali dihitung di rekap."
                     labelAksi="Hapus Libur"
                     berbahaya
                     onKonfirmasi={async () => {

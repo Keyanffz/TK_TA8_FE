@@ -17,7 +17,7 @@ export default async function RaporMudarrisPage() {
         judul="Rapor"
         deskripsi={
           sesi.isSuperAdmin
-            ? "Review rapor yang diajukan guru, perbaiki isinya bila perlu, lalu terbitkan atau kembalikan untuk revisi."
+            ? "Review rapor yang diajukan guru, perbaiki isinya jika perlu, lalu terbitkan atau kembalikan untuk revisi."
             : "Pilih kelas dan semester, lalu isi rapor tiap murid dan ajukan ke Kepala Sekolah."
         }
       />

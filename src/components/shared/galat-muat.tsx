@@ -19,7 +19,7 @@ export function GalatMuat({ error, onCobaLagi, className, judulUtama }: { error:
   if (error instanceof ApiError && (error.code === "FORBIDDEN" || error.code === "NOT_FOUND")) {
     const tidakAda = error.code === "NOT_FOUND";
     return (
-      <KotakPesan nada="menunggu" judul={tidakAda ? "Data tidak ditemukan" : "Anda tidak punya akses ke data ini"} className={className} judulUtama={judulUtama}>
+      <KotakPesan nada="menunggu" judul={tidakAda ? "Data tidak ditemukan" : "Anda tidak memiliki akses ke data ini"} className={className} judulUtama={judulUtama}>
         <p>{tidakAda ? "Data ini tidak ada, sudah dihapus, atau bukan untuk akun Anda." : error.message}</p>
         <Button asChild variant="outline" size="sm" className="mt-3">
           <Link href={beranda}>
@@ -32,7 +32,7 @@ export function GalatMuat({ error, onCobaLagi, className, judulUtama }: { error:
   }
 
   return (
-    <KotakPesan nada="bahaya" judul="Data belum bisa dimuat" className={className} judulUtama={judulUtama}>
+    <KotakPesan nada="bahaya" judul="Data belum dapat dimuat" className={className} judulUtama={judulUtama}>
       <p>{pesanError(error)}</p>
       <Button variant="outline" size="sm" className="mt-3" onClick={onCobaLagi}>
         <RotateCw aria-hidden="true" />

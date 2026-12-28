@@ -35,7 +35,7 @@ function BuktiPendaftaran({ pendaftaran, tanggalLahir }: Hasil) {
       </div>
       <p className="mt-4 text-sm">
         Untuk memantau status, buka halaman Cek Status lalu masukkan kode ini dan tanggal lahir anak ({tanggalLahir}). Foto
-        atau tangkap layar halaman ini supaya kodenya tidak hilang.
+        atau tangkap layar halaman ini agar kodenya tidak hilang.
       </p>
       <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
         <div>
@@ -48,7 +48,7 @@ function BuktiPendaftaran({ pendaftaran, tanggalLahir }: Hasil) {
         </div>
       </dl>
       <BerkasDibawa className="mt-4" />
-      <p className="mt-4 text-sm text-muted-foreground">Sekolah menghubungi kontak utama lewat nomor HP yang diisi.</p>
+      <p className="mt-4 text-sm text-muted-foreground">Sekolah menghubungi kontak utama melalui nomor HP yang diisi.</p>
       <Link href={urlStatus} className={buttonVariants({ size: "lg", className: "mt-6" })}>
         Cek Status Pendaftaran
       </Link>

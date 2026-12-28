@@ -49,23 +49,23 @@ export function langkahAbsen(status: AbsensiHariIni, kepalaSekolah: boolean): La
   const statusMasuk = masuk.absensi?.status ?? null;
   const sudahMasuk = statusMasuk === "hadir" || statusMasuk === "terlambat";
   // Kepala Sekolah mengoreksi absensinya sendiri dari Rekap Absensi, jadi tidak diarahkan menghubungi dirinya sendiri.
-  const caraKoreksi = kepalaSekolah ? "Catat atau koreksi lewat Rekap Absensi kalau perlu." : "Hubungi Kepala Sekolah kalau perlu koreksi.";
+  const caraKoreksi = kepalaSekolah ? "Catat atau koreksi melalui Rekap Absensi jika perlu." : "Hubungi Kepala Sekolah jika perlu koreksi.";
 
   if (!status.hari_kerja) {
-    return { boleh: false, keterangan: status.tanggal_libur ? "Hari ini libur sekolah, jadi tidak ada absensi." : "Hari ini bukan hari kerja, jadi tidak ada absensi." };
+    return { boleh: false, keterangan: status.tanggal_libur ? "Hari ini libur sekolah sehingga tidak ada absensi." : "Hari ini bukan hari kerja sehingga tidak ada absensi." };
   }
   if (status.tanggal_mulai !== null && status.tanggal < status.tanggal_mulai) {
     return { boleh: false, keterangan: `Absensi baru berlaku mulai ${formatTanggal(status.tanggal_mulai)}.` };
   }
   if (status.lokasi === null) {
-    const caraIsi = kepalaSekolah ? "Isi dulu di Pengaturan Absensi." : "Minta Kepala Sekolah mengisi pengaturan absensi.";
-    return { boleh: false, keterangan: `Lokasi sekolah belum diatur, jadi absen belum bisa dilakukan. ${caraIsi}` };
+    const caraIsi = kepalaSekolah ? "Isi terlebih dahulu di Pengaturan Absensi." : "Minta Kepala Sekolah mengisi pengaturan absensi.";
+    return { boleh: false, keterangan: `Lokasi sekolah belum diatur sehingga absen belum dapat dilakukan. ${caraIsi}` };
   }
   if (masuk.terbuka && masuk.absensi === null) {
     return {
       boleh: true,
       jenis: "masuk",
-      keterangan: `Absen masuk sampai pukul ${formatJamPengaturan(masuk.tutup)}. Lewat pukul ${formatJamPengaturan(masuk.batas_terlambat)} tercatat terlambat.`,
+      keterangan: `Absen masuk sampai pukul ${formatJamPengaturan(masuk.tutup)}. Setelah pukul ${formatJamPengaturan(masuk.batas_terlambat)} tercatat terlambat.`,
     };
   }
   if (pulang.terbuka && pulang.absensi === null && sudahMasuk) {
@@ -78,7 +78,7 @@ export function langkahAbsen(status: AbsensiHariIni, kepalaSekolah: boolean): La
     return { boleh: false, keterangan: `Jam absen masuk sudah tutup pukul ${formatJamPengaturan(masuk.tutup)} dan Anda belum absen. ${caraKoreksi}` };
   }
   if (statusMasuk === "izin" || statusMasuk === "sakit") {
-    return { boleh: false, keterangan: `Hari ini Anda tercatat ${LABEL_STATUS_ABSENSI[statusMasuk].toLowerCase()}, jadi tidak perlu absen pulang.` };
+    return { boleh: false, keterangan: `Hari ini Anda tercatat ${LABEL_STATUS_ABSENSI[statusMasuk].toLowerCase()} sehingga tidak perlu absen pulang.` };
   }
   if (!sudahMasuk) return { boleh: false, keterangan: `Hari ini Anda tercatat tidak hadir. ${caraKoreksi}` };
   if (pulang.absensi !== null) return { boleh: false, keterangan: "Absen masuk dan pulang hari ini sudah tercatat." };
@@ -98,8 +98,8 @@ export type RingkasanAbsenHariIni = {
 function keteranganSusulan(susulan: AbsensiHariIni["susulan"]): string {
   const [akses] = susulan;
   const sampai = `sampai pukul ${formatJam(akses.berlaku_sampai)} hari ini`;
-  if (susulan.length > 1) return `Ada ${susulan.length} absen susulan yang bisa Anda kirim ${sampai}.`;
-  return `Anda bisa mengirim absen ${akses.jenis} susulan untuk ${formatHariTanggal(akses.tanggal)} ${sampai}.`;
+  if (susulan.length > 1) return `Ada ${susulan.length} absen susulan yang dapat Anda kirim ${sampai}.`;
+  return `Anda dapat mengirim absen ${akses.jenis} susulan untuk ${formatHariTanggal(akses.tanggal)} ${sampai}.`;
 }
 
 /** Isi kartu absensi di beranda guru dan Kepala Sekolah. Aturan jamnya tetap dari `langkahAbsen()`. */

@@ -24,7 +24,7 @@ function publik(tag: string) {
  */
 async function gagalMengambil(jalur: string, penyebab: unknown): Promise<never> {
   if (process.env.NEXT_PHASE === PHASE_PRODUCTION_BUILD) {
-    console.warn(`${jalur} tidak bisa diambil saat build, halaman dirender saat diminta.`);
+    console.warn(`${jalur} tidak dapat diambil saat build, halaman dirender saat diminta.`);
     await connection();
   }
   console.error(`Mengambil ${jalur} dari backend gagal:`, penyebab);

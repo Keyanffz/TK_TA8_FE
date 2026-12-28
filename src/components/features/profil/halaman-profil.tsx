@@ -50,8 +50,7 @@ export function HalamanProfil({ user }: { user: User }) {
               Cara masuk
             </h2>
             <p className="text-muted-foreground">
-              Anda masuk dengan akun Google <span className="font-bold wrap-anywhere text-foreground">{user.email}</span>. Akun guru tidak memakai
-              password. Untuk memakai akun Google lain, minta Kepala Sekolah mengganti email Anda di data guru.
+              Anda masuk dengan akun Google <span className="font-bold wrap-anywhere text-foreground">{user.email}</span>. Akun guru tidak menggunakan password. Untuk menggunakan akun Google lain, minta Kepala Sekolah mengganti email Anda di data guru.
             </p>
           </section>
         ) : (

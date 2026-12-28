@@ -27,9 +27,9 @@ function jenisBisaDiberi(masuk: Absensi | null, pulang: Absensi | null, akses: r
 }
 
 function keadaanAkses(akses: AksesAbsenSusulan): string {
-  if (akses.dipakai_at) return `dipakai pukul ${formatJam(akses.dipakai_at)}`;
-  if (new Date(akses.berlaku_sampai) <= new Date()) return "kedaluwarsa, tidak dipakai";
-  return `belum dipakai, berlaku sampai pukul ${formatJam(akses.berlaku_sampai)}`;
+  if (akses.dipakai_at) return `digunakan pukul ${formatJam(akses.dipakai_at)}`;
+  if (new Date(akses.berlaku_sampai) <= new Date()) return "kedaluwarsa, tidak digunakan";
+  return `belum digunakan, berlaku sampai pukul ${formatJam(akses.berlaku_sampai)}`;
 }
 
 type AksesSusulanHarianProps = {
@@ -67,7 +67,7 @@ export function AksesSusulanHarian({ nama, userId, tanggal, masuk, pulang, akses
                     </Button>
                   }
                   judul="Cabut akses absen susulan?"
-                  deskripsi={`${nama} tidak bisa lagi absen ${satu.jenis} susulan untuk ${formatHariTanggal(satu.tanggal)}.`}
+                  deskripsi={`${nama} tidak dapat lagi absen ${satu.jenis} susulan untuk ${formatHariTanggal(satu.tanggal)}.`}
                   labelAksi="Cabut Akses"
                   berbahaya
                   onKonfirmasi={async () => toast.success((await cabut.mutateAsync(satu.id)).message)}
@@ -88,7 +88,7 @@ export function AksesSusulanHarian({ nama, userId, tanggal, masuk, pulang, akses
                 </Button>
               }
               judul={`Akses absen ${jenis} susulan untuk ${nama}`}
-              deskripsi={`${nama} bisa absen ${jenis} sendiri untuk ${formatHariTanggal(tanggal)} dengan swafoto, tanpa pemeriksaan lokasi dan jam. Akses berlaku sampai pukul 23:59 hari ini dan hanya bisa dipakai sekali.`}
+              deskripsi={`${nama} dapat absen ${jenis} sendiri untuk ${formatHariTanggal(tanggal)} dengan swafoto, tanpa pemeriksaan lokasi dan jam. Akses berlaku sampai pukul 23:59 hari ini dan hanya dapat digunakan sekali.`}
               labelAksi="Beri Akses"
               labelAlasan="Alasan, misalnya wifi sekolah mati sejak pagi"
               onKonfirmasi={async (catatan) => toast.success((await beri.mutateAsync({ user_id: userId, tanggal, jenis, catatan })).message)}

@@ -94,7 +94,7 @@ export function TombolMasukGoogle({ masuk, sedangMemeriksa, sisaJeda, nonaktif }
   if (!CLIENT_ID_GOOGLE) {
     return (
       <KotakPesan nada="menunggu">
-        Masuk dengan Google belum disiapkan di server ini. Kepala Sekolah tetap bisa masuk dengan password di atas.
+        Masuk dengan Google belum disiapkan di server ini. Kepala Sekolah tetap dapat masuk dengan password di atas.
       </KotakPesan>
     );
   }
@@ -107,7 +107,7 @@ export function TombolMasukGoogle({ masuk, sedangMemeriksa, sisaJeda, nonaktif }
       {jendela.petunjuk ? <KotakPesan nada="menunggu">{jendela.petunjuk}</KotakPesan> : null}
       {skrip === "gagal" ? (
         <KotakPesan nada="bahaya">
-          Tombol Masuk dengan Google tidak bisa dimuat. Periksa koneksi internet, lalu muat ulang halaman ini.
+          Tombol Masuk dengan Google tidak dapat dimuat. Periksa koneksi internet, lalu muat ulang halaman ini.
         </KotakPesan>
       ) : null}
       {skrip === "memuat" ? <Skeleton aria-label="Memuat tombol Masuk dengan Google" className="h-11 w-full rounded-md" /> : null}

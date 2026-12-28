@@ -84,7 +84,7 @@ export function PilihMurid({ dipilih, onUbah, maks = Infinity, alasanNonaktif, e
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-bold">{murid.nama_lengkap}</span>
                       <span className="block text-xs text-muted-foreground">
-                        {formatNis(murid.nis)} · {alasan ?? murid.kelas?.nama ?? "belum punya kelas"}
+                        {formatNis(murid.nis)} · {alasan ?? murid.kelas?.nama ?? "belum memiliki kelas"}
                       </span>
                     </span>
                   </label>

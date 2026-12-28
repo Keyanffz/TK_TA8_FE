@@ -15,7 +15,7 @@ const KODE_ERROR: readonly KodeError[] = [
 ];
 
 const PESAN_SERVER_TIDAK_TERJANGKAU =
-  "Server sekolah sedang tidak bisa dihubungi. Coba lagi beberapa saat lagi.";
+  "Server sekolah sedang tidak dapat dihubungi. Coba lagi beberapa saat lagi.";
 
 // 413 dikirim web server sebelum permintaan sampai ke backend, jadi balasannya bukan JSON berisi pesan.
 const PESAN_KIRIMAN_TERLALU_BESAR =

@@ -59,7 +59,7 @@ export function DaftarTunggakan() {
       ) : isLoadingError ? (
         <GalatMuat error={error} onCobaLagi={() => void refetch()} />
       ) : data.murid.length === 0 ? (
-        <EmptyState judul="Tidak ada tunggakan." deskripsi="Tagihan yang lewat jatuh tempo dan belum lunas akan muncul di sini." />
+        <EmptyState judul="Tidak ada tunggakan." deskripsi="Tagihan yang melewati jatuh tempo dan belum lunas akan muncul di sini." />
       ) : (
         <ul className={cn("grid gap-4 lg:grid-cols-2", isPlaceholderData && "opacity-60")}>
           {data.murid.map((murid) => (

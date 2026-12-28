@@ -10,7 +10,7 @@ export default function ErrorGlobal({ error, retry }: { error: Error & { digest?
   return (
     <html lang="id" className={KELAS_FONT}>
       <body className="min-h-dvh">
-        <title>Halaman belum bisa ditampilkan</title>
+        <title>Halaman belum dapat ditampilkan</title>
         <HalamanGalat error={error} retry={retry} penuh />
       </body>
     </html>

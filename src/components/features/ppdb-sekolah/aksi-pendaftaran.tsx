@@ -20,16 +20,16 @@ function AksiMundur({ pendaftaran }: { pendaftaran: PendaftaranDetail }) {
       deskripsi={
         sudahDiterima ? (
           <div className="flex flex-col gap-2">
-            <p>{pendaftaran.nama_lengkap} sudah diterima sebagai murid. Kalau dicatat mengundurkan diri:</p>
+            <p>{pendaftaran.nama_lengkap} sudah diterima sebagai murid. Jika dicatat mengundurkan diri:</p>
             <ul className="list-disc pl-5">
               <li>Data murid {pendaftaran.nama_panggilan} dihapus dan penempatan kelasnya dilepas.</li>
               <li>NIS, NISN, dan NIK murid itu dikosongkan.</li>
-              <li>Akun wali otomatis yang belum pernah dipakai dinonaktifkan.</li>
+              <li>Akun wali otomatis yang belum pernah digunakan dinonaktifkan.</li>
             </ul>
-            <p className="font-bold">Status ini tidak bisa dibatalkan. Murid yang sudah punya tagihan, rapor, atau absensi tidak bisa dicatat mundur.</p>
+            <p className="font-bold">Status ini tidak dapat dibatalkan. Murid yang sudah memiliki tagihan, rapor, atau absensi tidak dapat dicatat mundur.</p>
           </div>
         ) : (
-          "Data pendaftaran tetap disimpan tetapi tidak tampil di daftar bawaan dan tidak dihitung kuota. Statusnya masih bisa dikembalikan selama kuota ada."
+          "Data pendaftaran tetap disimpan tetapi tidak tampil di daftar bawaan dan tidak dihitung kuota. Statusnya masih dapat dikembalikan selama kuota ada."
         )
       }
       labelAksi="Catat Mengundurkan Diri"
@@ -83,7 +83,7 @@ export function AksiPendaftaran({ pendaftaran }: { pendaftaran: PendaftaranDetai
         <DialogKonfirmasi
           pemicu={<Button variant="outline">Batalkan Mundur</Button>}
           judul="Kembalikan pendaftaran ini?"
-          deskripsi={`Status kembali menjadi "${LABEL_STATUS_PENDAFTARAN[sebelum]}" dan pendaftaran dihitung kuota lagi. Ditolak kalau kuota sudah penuh atau NIK anak sudah dipakai pendaftaran lain.`}
+          deskripsi={`Status kembali menjadi "${LABEL_STATUS_PENDAFTARAN[sebelum]}" dan pendaftaran dihitung kuota lagi. Ditolak jika kuota sudah penuh atau NIK anak sudah digunakan pendaftaran lain.`}
           labelAksi="Batalkan Mundur"
           onKonfirmasi={async () => {
             toast.success((await batalkanMundur.mutateAsync()).message);

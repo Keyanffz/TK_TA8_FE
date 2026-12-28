@@ -98,7 +98,7 @@ export function DetailMurid({ id, bisaKelola, bisaKelolaWali, bisaIsiNis, tagiha
                 <DialogKonfirmasi
                   pemicu={<Button variant="ghost">Hapus</Button>}
                   judul={`Hapus data ${murid.nama_panggilan}?`}
-                  deskripsi="Hanya untuk data yang salah input. Murid yang lulus, pindah, atau keluar cukup diubah statusnya. Akun wali otomatis yang belum pernah dipakai ikut dinonaktifkan."
+                  deskripsi="Hanya untuk data yang salah dimasukkan. Murid yang lulus, pindah, atau keluar cukup diubah statusnya. Akun wali otomatis yang belum pernah digunakan ikut dinonaktifkan."
                   labelAksi="Hapus Murid"
                   berbahaya
                   onKonfirmasi={async () => {

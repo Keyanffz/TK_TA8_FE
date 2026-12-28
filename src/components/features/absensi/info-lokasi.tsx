@@ -31,7 +31,7 @@ export function InfoLokasi({ lokasi, onCari, aturan }: InfoLokasiProps) {
     return (
       <p role="status" className="flex items-center gap-2 rounded-md bg-muted px-4 py-3 text-sm">
         <LocateFixed aria-hidden="true" className="size-4 animate-pulse motion-reduce:animate-none" />
-        Mencari lokasi Anda. Izinkan akses lokasi kalau browser bertanya.
+        Mencari lokasi Anda. Izinkan akses lokasi jika browser bertanya.
       </p>
     );
   }
@@ -58,7 +58,7 @@ export function InfoLokasi({ lokasi, onCari, aturan }: InfoLokasiProps) {
       </dl>
       {diLuarArea ? (
         <KotakPesan nada="menunggu" judul="Anda terbaca di luar area sekolah">
-          Absen hanya diterima dalam radius {aturan.radius_meter} m dari sekolah. Kalau Anda sudah di sekolah, perbarui lokasi.
+          Absen hanya diterima dalam radius {aturan.radius_meter} m dari sekolah. Jika Anda sudah di sekolah, perbarui lokasi.
         </KotakPesan>
       ) : null}
       {akurasiJelek ? (

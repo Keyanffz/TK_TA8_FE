@@ -45,13 +45,13 @@ export function LangkahDataAnak({ tambahan }: { tambahan?: ReactNode }) {
       >
         <div className="grid gap-4 sm:grid-cols-4">
           <IsianTeks field="anak_ke" label="Anak ke-" inputMode="numeric" maxLength={2} placeholder="Misalnya 1" bersihkan={hanyaAngka} />
-          <IsianTeks field="jumlah_saudara_kandung" label="Saudara kandung" inputMode="numeric" maxLength={2} placeholder="0 kalau tidak ada" bersihkan={hanyaAngka} />
-          <IsianTeks field="jumlah_saudara_tiri" label="Saudara tiri" inputMode="numeric" maxLength={2} placeholder="0 kalau tidak ada" bersihkan={hanyaAngka} />
-          <IsianTeks field="jumlah_saudara_angkat" label="Saudara angkat" inputMode="numeric" maxLength={2} placeholder="0 kalau tidak ada" bersihkan={hanyaAngka} />
+          <IsianTeks field="jumlah_saudara_kandung" label="Saudara kandung" inputMode="numeric" maxLength={2} placeholder="0 jika tidak ada" bersihkan={hanyaAngka} />
+          <IsianTeks field="jumlah_saudara_tiri" label="Saudara tiri" inputMode="numeric" maxLength={2} placeholder="0 jika tidak ada" bersihkan={hanyaAngka} />
+          <IsianTeks field="jumlah_saudara_angkat" label="Saudara angkat" inputMode="numeric" maxLength={2} placeholder="0 jika tidak ada" bersihkan={hanyaAngka} />
         </div>
         <Baris>
           <IsianTeks field="bahasa_sehari_hari" label="Bahasa sehari-hari di rumah (opsional)" placeholder="Misalnya Jawa" />
-          <IsianTeks field="asal_sekolah" label="Asal sekolah (opsional)" placeholder="Nama KB atau PAUD sebelumnya" deskripsi="Kosongkan kalau belum pernah sekolah." />
+          <IsianTeks field="asal_sekolah" label="Asal sekolah (opsional)" placeholder="Nama KB atau PAUD sebelumnya" deskripsi="Kosongkan jika belum pernah sekolah." />
         </Baris>
       </KelompokIsian>
       <KelompokIsian judul="Alamat" field={["alamat", "desa_kelurahan", "kecamatan", "kabupaten_kota", "provinsi", "jarak_rumah_km"]}>

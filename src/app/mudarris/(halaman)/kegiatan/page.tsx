@@ -16,7 +16,7 @@ export default async function KegiatanMudarrisPage() {
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
       <KepalaHalaman
         judul="Kegiatan Kelas"
-        deskripsi={sesi.isSuperAdmin ? "Kegiatan semua kelas di tahun ajaran aktif." : "Kegiatan di kelas yang Anda ampu. Wali murid kelas itu bisa melihat foto dan ceritanya."}
+        deskripsi={sesi.isSuperAdmin ? "Kegiatan semua kelas di tahun ajaran aktif." : "Kegiatan di kelas yang Anda ampu. Wali murid kelas itu dapat melihat foto dan ceritanya."}
         aksi={
           <Link href="/mudarris/kegiatan/baru" className={buttonVariants()}>
             Catat Kegiatan

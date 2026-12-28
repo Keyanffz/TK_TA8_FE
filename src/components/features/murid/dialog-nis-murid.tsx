@@ -69,7 +69,7 @@ export function DialogNisMurid({ murid }: { murid: MuridDetail }) {
             </KotakPesan>
           ) : null}
           {akanBuatAkun ? (
-            <KotakPesan nada="proses">Akun wali dibuat dengan username NIS ini. Setelah disimpan, kartu akun berisi password awalnya bisa diunduh di halaman ini.</KotakPesan>
+            <KotakPesan nada="proses">Akun wali dibuat dengan username NIS ini. Setelah disimpan, kartu akun berisi password awalnya dapat diunduh di halaman ini.</KotakPesan>
           ) : null}
           {galat.umum ? <KotakPesan nada="bahaya">{galat.umum}</KotakPesan> : null}
         </FieldGroup>

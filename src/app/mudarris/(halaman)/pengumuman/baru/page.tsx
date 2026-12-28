@@ -19,7 +19,7 @@ export default async function PengumumanBaruPage({ searchParams }: PageProps<"/m
       <TautanKembali href={dariTunggakan ? "/mudarris/keuangan/tunggakan" : "/mudarris/pengumuman"}>{dariTunggakan ? "Kembali ke tunggakan" : "Kembali ke pengumuman"}</TautanKembali>
       <KepalaHalaman
         judul="Tulis Pengumuman"
-        deskripsi={dariTunggakan ? "Pengingat untuk wali murid yang anaknya punya tagihan lewat jatuh tempo." : "Simpan sebagai draft dulu kalau belum siap dikirim."}
+        deskripsi={dariTunggakan ? "Pengingat untuk wali murid yang tagihan anaknya sudah melewati jatuh tempo." : "Simpan sebagai draft terlebih dahulu jika belum siap dikirim."}
       />
       <PengumumanBaru dariTunggakan={dariTunggakan} kelasId={Number.isInteger(kelasId) && kelasId > 0 ? kelasId : null} />
     </div>

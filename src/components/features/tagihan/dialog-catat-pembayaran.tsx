@@ -70,7 +70,7 @@ export function DialogCatatPembayaran({ tagihan }: { tagihan: TagihanDetail }) {
         <DialogHeader>
           <DialogTitle>Catat pembayaran tunai</DialogTitle>
           <DialogDescription>
-            Sisa tagihan {formatRupiah(tagihan.sisa)}. Isi jumlah uang yang diterima; boleh sebagian kalau wali mencicil.
+            Sisa tagihan {formatRupiah(tagihan.sisa)}. Isi jumlah uang yang diterima; boleh sebagian jika wali mencicil.
           </DialogDescription>
         </DialogHeader>
         <form noValidate onSubmit={(event) => void kirim(event)}>

@@ -68,7 +68,7 @@ export function KartuTagihan({ namaAnak, tagihan, totalBelumBayar }: KartuTagiha
         )}
       >
         {adaTerlambat ? <CircleAlert aria-hidden="true" className="gerak-ayun-sebentar size-4" /> : null}
-        <h2 id="judul-tagihan">{adaTerlambat ? "Ada tagihan yang lewat jatuh tempo" : `Tagihan ${namaAnak}`}</h2>
+        <h2 id="judul-tagihan">{adaTerlambat ? "Ada tagihan yang melewati jatuh tempo" : `Tagihan ${namaAnak}`}</h2>
       </div>
       <div className="p-5">
         <p className="text-sm text-muted-foreground">Sisa belum dibayar</p>

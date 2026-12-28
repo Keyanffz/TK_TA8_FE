@@ -32,7 +32,7 @@ function DaftarMuridKelas({ kelas, bisaKelola }: { kelas: KelasDetail; bisaKelol
   const keluarkan = useKeluarkanMurid(kelas.id);
 
   if (kelas.murid.length === 0) {
-    return <EmptyState judul="Belum ada murid di kelas ini." deskripsi={bisaKelola ? "Pakai tombol Tempatkan Murid untuk memasukkan murid." : undefined} />;
+    return <EmptyState judul="Belum ada murid di kelas ini." deskripsi={bisaKelola ? "Gunakan tombol Tempatkan Murid untuk memasukkan murid." : undefined} />;
   }
 
   return (

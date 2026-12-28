@@ -140,7 +140,7 @@ function FormIsi({ data, onUbahKotor }: { data: DataProfil; onUbahKotor: (kotor:
             control={form.control}
             name="logo"
             render={({ field }) => (
-              <UnggahGambarCms label="Logo sekolah" rasio="persegi" deskripsi="Tampil di navbar, footer, dan kop dashboard. Latar transparan paling bagus." nilai={field.value} onUbah={field.onChange} />
+              <UnggahGambarCms label="Logo sekolah" rasio="persegi" deskripsi="Tampil di navbar, footer, dan kop dashboard. Sebaiknya berlatar transparan." nilai={field.value} onUbah={field.onChange} />
             )}
           />
         </FieldGroup>

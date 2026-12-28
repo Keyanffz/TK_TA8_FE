@@ -63,6 +63,7 @@ Website publik dan dashboard sistem informasi TK Tarbiyatul Athfal 8 (TK Muslima
 | Sisa temuan audit Desember: teks kode kartu akun, password awal setelah reset, laporan gagal import .xlsx (branch `fe/temuan-sisa-desember`; backend `be/temuan-sisa-desember`) | Selesai, menunggu review; lint, typecheck, test, build, `check:slop`, uji browser lokal |
 | Tombol unduh aplikasi Android di beranda ketiga role (branch `fe/unduh-aplikasi`; app di repo `TK_TA8_Mobile`) | Selesai, menunggu review; lint, typecheck, test, build, `check:slop`, uji curl lewat `next start`; belum dicek di browser (dicek pemilik repo) |
 | Tampilan semua role: pita unduh yang mengecil jadi ikon, perbaikan tampilan HP, tautan kembali, dan teks per role (branch `fe/unduh-semua-role`) | Selesai, menunggu review; lint, typecheck, test, build, `check:slop`, uji browser lokal di 360 dan 1280 px. Baru boleh di-deploy sesudah app 1.1.0 terbit |
+| Judul kolom tabel lebih jelas dan bahasa lebih formal di semua teks UI (branch `fe/bahasa-formal`) | Selesai, menunggu review; lint, typecheck, test, build, `check:slop`, uji browser lokal di 320, 360, 768, dan 1280 px |
 
 Mode mock tidak dipakai: `api.json` final dari backend sudah tersedia sejak Fase 1, jadi semua request memakai backend asli dan tipe hasil generate. Tidak ada endpoint mock.
 
@@ -765,6 +766,7 @@ Andika hanya punya bobot 400 dan 700, jadi `font-semibold` tampil sebagai 700.
 ### Lainnya
 
 - Skala tipografi 6 ukuran (Tailwind `--text-*` direset): `xs` 12, `sm` 14, `base` 16, `lg` 20, `xl` 28, `2xl` 44 px (sebelumnya 40; Baloo 2 tampak lebih kecil dari Fraunces pada ukuran yang sama).
+- Judul kolom tabel (`TableHead`): Baloo 2 800, `foreground`, huruf besar tanpa jarak tambahan, `xs` di bawah 1280 px dan `sm` mulai 1280 px. Ukurannya tidak naik di tablet karena tabel di sana sudah selebar bingkainya. Kolom utama tiap tabel (nama murid, guru, wali, tagihan) tebal.
 - Radius: `--radius` 12 px (kartu); `rounded-md` 10 px (tombol, input); `rounded-sm` 6 px.
 - Bayangan dua tingkat (`--shadow-*` direset): `shadow-sm`, `shadow-md`.
 - Spasi memakai skala bawaan Tailwind (kelipatan 4 px).
@@ -875,6 +877,17 @@ Syarat yang harus tetap dipenuhi:
 6. **Masuk dengan Google**: `NEXT_PUBLIC_GOOGLE_CLIENT_ID` diisi sebelum `npm run build`, dan origin FE produksi (misalnya `https://tkta8.sch.id`) didaftarkan di Authorized JavaScript origins Client ID itu di Google Cloud Console. Backend memakai Client ID yang sama di `GOOGLE_CLIENT_ID`.
 
 ## Changelog
+
+### Judul kolom tabel dan bahasa formal (branch `fe/bahasa-formal`)
+
+Masukan Key sesudah mencoba web: tabelnya cukup diperjelas judul kolomnya, dan bahasanya dibuat lebih formal.
+
+- `TableHead`: judul kolom dari abu-abu bobot 700 menjadi `foreground` bobot 800, dan 14 px mulai layar 1280 px. Di bawah itu tetap 12 px: ukuran 13 px pun sudah memotong judul Pengumuman di Hak Akses Guru dan tombol Unduh Kwitansi di 768 px. Garis, bingkai, latar, dan jarak tidak berubah. Diukur di 15 halaman bertabel: tidak ada yang meluber di 1280 px, dan di 768 serta 1024 px tabelnya sama atau sedikit lebih sempit daripada sebelumnya.
+- Riwayat Pembayaran: nama murid ditebalkan, sama dengan tabel Tagihan.
+- Sekitar 210 kalimat di halaman publik, PPDB, login, dashboard semua role, dialog, validasi, toast, dan `src/lib` ditulis ulang dengan padanan di Bagian C3 `PROMPT_FE_TK.md`. Aplikasi Android memakai padanan yang sama.
+- Pita unduh: "Gunakan Aplikasi" dan "Tersedia notifikasi", tetap satu baris di 320 px.
+- `check:slop` menjalankan `scripts/cek-bahasa.mjs`, yang membaca teks UI lewat pohon sintaks TypeScript, jadi komentar tidak ikut tertangkap dan kalimat JSX yang berganti baris tetap terbaca.
+- Pesan dari backend belum diubah dan masih memakai "bisa", "sudah punya", "jadi", dan "kalau", jadi satu halaman bisa menampilkan dua gaya sampai backend menyusul.
 
 ### Tampilan semua role (branch `fe/unduh-semua-role`)
 

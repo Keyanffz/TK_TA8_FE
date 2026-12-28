@@ -16,7 +16,7 @@ const ISI_GALAT: Record<JenisGalat, { label: string; judul: string; deskripsi: s
   offline: {
     label: "Masalah sambungan",
     judul: "Perangkat Anda tidak tersambung ke internet",
-    deskripsi: "Periksa Wi-Fi atau data seluler. Halaman ini dimuat ulang sendiri begitu sambungan kembali.",
+    deskripsi: "Periksa Wi-Fi atau data seluler. Halaman ini dimuat ulang otomatis setelah sambungan kembali.",
     ikon: WifiOff,
   },
   unduhan: {
@@ -28,7 +28,7 @@ const ISI_GALAT: Record<JenisGalat, { label: string; judul: string; deskripsi: s
   },
   server: {
     label: "Masalah di server sekolah",
-    judul: "Data dari server sekolah belum bisa diambil",
+    judul: "Data dari server sekolah belum dapat diambil",
     deskripsi: "Gangguannya ada di server sekolah, bukan di perangkat Anda. Coba muat ulang beberapa menit lagi.",
     ikon: ServerCrash,
   },
@@ -74,7 +74,7 @@ function DetailGalat({ jenis, error }: { jenis: JenisGalat; error: GalatHalaman 
   if (jenis === "server" && error.digest) {
     return (
       <p className="mt-5 text-sm text-muted-foreground">
-        Kalau masalah ini terus muncul, sebutkan kode kejadian{" "}
+        Jika masalah ini terus muncul, sebutkan kode kejadian{" "}
         <span className="font-mono font-bold text-foreground">{error.digest}</span> saat melapor.
       </p>
     );

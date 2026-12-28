@@ -71,9 +71,9 @@ export function HariSekolahKelas({ kelasId }: { kelasId: number }) {
   return (
     <div className="flex flex-col gap-4">
       <p className="max-w-prose text-sm text-muted-foreground">
-        Absensi murid hanya bisa dicatat pada hari sekolah yang bukan tanggal libur. Absensi yang sudah tercatat pada tanggal yang kemudian
+        Absensi murid hanya dapat dicatat pada hari sekolah yang bukan tanggal libur. Absensi yang sudah tercatat pada tanggal yang kemudian
         dijadikan libur atau bukan hari sekolah tetap tersimpan, tetapi tidak dihitung di rekap.
-        {data.bisa_diatur ? null : " Hanya wali kelas dan Kepala Sekolah yang bisa mengubahnya."}
+        {data.bisa_diatur ? null : " Hanya wali kelas dan Kepala Sekolah yang dapat mengubahnya."}
       </p>
       <section aria-labelledby="judul-hari-sekolah" className={KELAS_BAGIAN}>
         <h2 id="judul-hari-sekolah" className="mb-3 text-lg font-extrabold">

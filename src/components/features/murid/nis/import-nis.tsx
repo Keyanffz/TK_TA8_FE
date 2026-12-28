@@ -86,14 +86,14 @@ export function ImportNis() {
 
   return (
     <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
-      <PenandaLangkah judul={LANGKAH} aktif={hasil ? LANGKAH.length - 1 : langkah} label="Langkah isi NIS lewat Excel" />
+      <PenandaLangkah judul={LANGKAH} aktif={hasil ? LANGKAH.length - 1 : langkah} label="Langkah mengisi NIS melalui Excel" />
 
       {langkah === 0 ? (
         <div className="flex flex-col gap-4">
           <p className="max-w-prose text-sm">
             File berisi murid aktif yang menunggu NIS. Isi kolom <span className="font-bold">nis</span> saja; jangan ubah kolom{" "}
-            <span className="font-bold">id</span> dan <span className="font-bold">nama_lengkap</span>, karena keduanya dipakai untuk mencocokkan
-            murid. Kolom NIS sudah berformat teks, jadi angka nol di depan tidak hilang.
+            <span className="font-bold">id</span> dan <span className="font-bold">nama_lengkap</span>, karena keduanya digunakan untuk mencocokkan
+            murid. Kolom NIS sudah berformat teks sehingga angka nol di depan tidak hilang.
           </p>
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" onClick={() => void unduhDaftar()} disabled={mengunduh}>
@@ -150,13 +150,13 @@ export function ImportNis() {
         <div className="flex flex-col gap-4">
           <KotakPesan nada={hasil.diisi > 0 ? "sukses" : "menunggu"} judul={`${hasil.diisi} NIS tersimpan`}>
             {hasil.akun_wali_dibuat > 0
-              ? `${hasil.akun_wali_dibuat} akun wali dibuat. Kartu akunnya bisa diunduh dari halaman detail murid.`
-              : "Tidak ada akun wali baru; murid yang sudah punya wali atau tidak aktif hanya mendapat NIS."}
+              ? `${hasil.akun_wali_dibuat} akun wali dibuat. Kartu akunnya dapat diunduh dari halaman detail murid.`
+              : "Tidak ada akun wali baru; murid yang sudah memiliki wali atau tidak aktif hanya mendapat NIS."}
           </KotakPesan>
           {hasil.gagal.length > 0 ? (
             <>
               <KotakPesan nada="bahaya" judul={`${hasil.gagal.length} baris tidak disimpan`}>
-                Perbaiki baris berikut di file, lalu unggah lagi. Baris yang sudah tersimpan akan ditandai sudah punya NIS.
+                Perbaiki baris berikut di file, lalu unggah lagi. Baris yang sudah tersimpan akan ditandai sudah memiliki NIS.
               </KotakPesan>
               <TabelPratinjauNis baris={hasil.gagal} label="Baris NIS yang gagal disimpan" />
             </>

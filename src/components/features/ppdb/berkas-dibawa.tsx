@@ -22,7 +22,7 @@ export function BerkasDibawa({ className }: { className?: string }) {
           </li>
         ))}
       </ol>
-      <p className="mt-3 text-sm">Berkas tidak diunggah lewat formulir. Sekolah memeriksanya saat berkas dibawa.</p>
+      <p className="mt-3 text-sm">Berkas tidak diunggah melalui formulir. Sekolah memeriksanya saat berkas dibawa.</p>
     </section>
   );
 }

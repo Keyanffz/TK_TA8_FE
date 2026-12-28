@@ -27,7 +27,7 @@ function KotakMurid({ pendaftaran, kepalaSekolah }: { pendaftaran: PendaftaranDe
         {nis === null ? "NIS belum diisi. " : <>NIS <span className="font-bold tabular-nums">{nis}</span>. </>}
         {kepalaSekolah
           ? nis === null
-            ? "Isi NIS di halaman murid; akun wali dibuat saat itu kalau pendaftar belum punya akun."
+            ? "Isi NIS di halaman murid; akun wali dibuat saat itu jika pendaftar belum memiliki akun."
             : "Penempatan kelas, centang berkas, dan kartu akun wali ada di halaman murid."
           : "Silakan datang ke sekolah untuk daftar ulang."}
       </p>

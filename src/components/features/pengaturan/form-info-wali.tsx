@@ -35,8 +35,8 @@ const skemaForm = z
     nada: z.enum(["info", "penting", "peringatan"]),
     berlaku_sampai: z.string(),
   })
-  .refine((nilai) => !nilai.aktif || nilai.judul !== "", { path: ["judul"], message: "Judul wajib diisi kalau banner ditampilkan." })
-  .refine((nilai) => !nilai.aktif || nilai.isi !== "", { path: ["isi"], message: "Isi wajib diisi kalau banner ditampilkan." });
+  .refine((nilai) => !nilai.aktif || nilai.judul !== "", { path: ["judul"], message: "Judul wajib diisi jika banner ditampilkan." })
+  .refine((nilai) => !nilai.aktif || nilai.isi !== "", { path: ["isi"], message: "Isi wajib diisi jika banner ditampilkan." });
 
 type NilaiForm = z.infer<typeof skemaForm>;
 const FIELD = ["aktif", "judul", "isi", "nada", "berlaku_sampai"] as const;
@@ -114,7 +114,7 @@ function FormIsi({ awal, onUbahKotor }: { awal: InfoWali; onUbahKotor: (kotor: b
           <KolomTeks
             label="Tampil sampai (opsional)"
             type="date"
-            deskripsi="Banner hilang otomatis setelah tanggal ini. Kosongkan kalau tidak dibatasi."
+            deskripsi="Banner hilang otomatis setelah tanggal ini. Kosongkan jika tidak dibatasi."
             error={errors.berlaku_sampai?.message}
             {...form.register("berlaku_sampai")}
           />
@@ -130,7 +130,7 @@ function FormIsi({ awal, onUbahKotor }: { awal: InfoWali; onUbahKotor: (kotor: b
         ) : (
           <p className="rounded-xl border-2 border-dashed border-border p-4 text-sm text-muted-foreground">
             {lewat
-              ? "Tanggal tampilnya sudah lewat, jadi banner tidak ditampilkan ke wali."
+              ? "Tanggal tampilnya sudah berlalu sehingga banner tidak ditampilkan ke wali."
               : pratinjau.aktif
                 ? "Isi judul dan isi untuk melihat pratinjau."
                 : "Banner tidak ditampilkan ke wali."}

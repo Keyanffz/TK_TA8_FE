@@ -60,18 +60,18 @@ export function DialogTerima({ pendaftaran }: { pendaftaran: PendaftaranDetail }
             Data murid dibuat tanpa NIS untuk Tahun Ajaran {pendaftaran.tahun_ajaran.nama}.{" "}
             {pendaftaran.wali
               ? `Murid langsung tertaut ke akun ${pendaftaran.wali.nama}.`
-              : "Akun wali dibuat setelah Anda mengisi NIS murid ini, memakai nama dan nomor HP kontak utama dari formulir."}
+              : "Akun wali dibuat setelah Anda mengisi NIS murid ini, dengan nama dan nomor HP kontak utama dari formulir."}
           </DialogDescription>
         </DialogHeader>
         {belumDiterima.length > 0 ? (
           <KotakPesan nada="menunggu" judul="Berkas belum lengkap">
-            {belumDiterima.join(" dan ")} belum dicentang diterima. Pendaftar tetap bisa diterima; centang berkasnya di halaman murid setelah
+            {belumDiterima.join(" dan ")} belum dicentang diterima. Pendaftar tetap dapat diterima; centang berkasnya di halaman murid setelah
             berkas dibawa ke sekolah.
           </KotakPesan>
         ) : null}
         <KolomPilih
           label="Kelas (opsional)"
-          deskripsi="Kosongkan kalau kelas ditentukan nanti di menu Kelas."
+          deskripsi="Kosongkan jika kelas ditentukan nanti di menu Kelas."
           value={kelasId}
           disabled={kelas.isPending}
           onChange={(event) => setKelasId(event.target.value)}
@@ -84,7 +84,7 @@ export function DialogTerima({ pendaftaran }: { pendaftaran: PendaftaranDetail }
           ))}
         </KolomPilih>
         {kelas.isSuccess && pilihan.length === 0 ? (
-          <KotakPesan nada="menunggu">Belum ada kelas di Tahun Ajaran {pendaftaran.tahun_ajaran.nama}. Murid tetap bisa diterima tanpa kelas.</KotakPesan>
+          <KotakPesan nada="menunggu">Belum ada kelas di Tahun Ajaran {pendaftaran.tahun_ajaran.nama}. Murid tetap dapat diterima tanpa kelas.</KotakPesan>
         ) : null}
         {galat ? <KotakPesan nada="bahaya">{galat}</KotakPesan> : null}
         <DialogFooter>

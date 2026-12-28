@@ -88,7 +88,7 @@ export function KameraSwafoto({ kamera, foto, onFoto, bolehGaleri }: KameraSwafo
   const pilihBerkas = async (berkas: File) => {
     // Tipe kosong bisa datang dari HP untuk format yang tidak dikenali browser; yang menolaknya kompresi di bawah.
     if (berkas.type !== "" && !berkas.type.startsWith("image/")) {
-      setGalatFoto("File yang dipilih bukan foto. Pilih foto dari galeri. Surat berbentuk PDF perlu difoto dulu.");
+      setGalatFoto("File yang dipilih bukan foto. Pilih foto dari galeri. Surat berbentuk PDF perlu difoto terlebih dahulu.");
       return;
     }
     setGalatFoto(null);
@@ -97,7 +97,7 @@ export function KameraSwafoto({ kamera, foto, onFoto, bolehGaleri }: KameraSwafo
       onFoto(await kompresFotoAbsensi(berkas));
     } catch (galat) {
       console.error("Kompres foto absensi gagal", galat);
-      setGalatFoto("Foto ini tidak bisa dibaca. Pilih foto lain.");
+      setGalatFoto("Foto ini tidak dapat dibaca. Pilih foto lain.");
     } finally {
       setMemproses(false);
     }
@@ -133,7 +133,7 @@ export function KameraSwafoto({ kamera, foto, onFoto, bolehGaleri }: KameraSwafo
             />
             {status.tahap !== "aktif" ? (
               <p role="status" className="absolute inset-0 flex items-center justify-center px-6 text-center text-sm text-background">
-                Membuka kamera. Izinkan akses kamera kalau browser bertanya.
+                Membuka kamera. Izinkan akses kamera jika browser bertanya.
               </p>
             ) : null}
           </div>
@@ -147,7 +147,7 @@ export function KameraSwafoto({ kamera, foto, onFoto, bolehGaleri }: KameraSwafo
         <>
           {kameraGagal ? (
             <KotakPesan nada="menunggu" judul={ISI_GALAT_KAMERA[kameraGagal].judul}>
-              Pilih foto dari galeri lewat tombol di bawah.
+              Pilih foto dari galeri melalui tombol di bawah.
             </KotakPesan>
           ) : null}
           <TombolGaleri utama={kameraGagal !== null} memproses={memproses} onPilih={(berkas) => void pilihBerkas(berkas)} />

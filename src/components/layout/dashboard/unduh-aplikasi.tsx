@@ -27,8 +27,8 @@ export function PitaUnduh({ namaSekolah, logoUrl, onTutup }: PitaUnduhProps) {
           <LogoSekolah logoUrl={logoUrl} namaSekolah={namaSekolah} ukuran={32} className="size-8" />
         </span>
         <div className="min-w-0 flex-1 leading-tight max-[339px]:pl-1.5">
-          <p className="font-heading font-bold">Pakai aplikasinya</p>
-          <p className="text-sm text-muted-foreground">Ada notifikasinya</p>
+          <p className="font-heading font-bold">Gunakan Aplikasi</p>
+          <p className="text-sm text-muted-foreground">Tersedia notifikasi</p>
         </div>
         {/* Ditunda sampai peramban menjalankan unduhannya, karena menutup pita ikut membuang tautan ini. */}
         <a href={ALAMAT_APK} onClick={() => void setTimeout(tutup)} className={buttonVariants({ size: "sm", className: "min-h-11" })}>

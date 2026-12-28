@@ -25,7 +25,7 @@ export function DaftarTahunAjaran() {
     return (
       <EmptyState
         judul="Belum ada tahun ajaran."
-        deskripsi="Tambahkan tahun ajaran dulu, lalu aktifkan supaya kelas dan tagihan bulanan bisa dibuat."
+        deskripsi="Tambahkan tahun ajaran terlebih dahulu, lalu aktifkan agar kelas dan tagihan bulanan dapat dibuat."
         aksi={<FormTahunAjaran tahunAjaran={null} pemicu={<Button>Tambah Tahun Ajaran</Button>} />}
       />
     );
@@ -55,7 +55,7 @@ export function DaftarTahunAjaran() {
               <DialogKonfirmasi
                 pemicu={<Button variant="secondary">Aktifkan</Button>}
                 judul={`Aktifkan Tahun Ajaran ${ta.nama}?`}
-                deskripsi="Tahun ajaran yang sekarang aktif akan dinonaktifkan. Kelas, tagihan bulanan, dan rapor memakai tahun ajaran aktif."
+                deskripsi="Tahun ajaran yang sekarang aktif akan dinonaktifkan. Kelas, tagihan bulanan, dan rapor menggunakan tahun ajaran aktif."
                 labelAksi="Aktifkan"
                 onKonfirmasi={async () => {
                   await aktifkan.mutateAsync(ta.id);
@@ -79,7 +79,7 @@ export function DaftarTahunAjaran() {
                   </Button>
                 }
                 judul={`Hapus Tahun Ajaran ${ta.nama}?`}
-                deskripsi="Hanya tahun ajaran yang belum dipakai (belum punya kelas atau tagihan) yang bisa dihapus."
+                deskripsi="Hanya tahun ajaran yang belum digunakan (belum memiliki kelas atau tagihan) yang dapat dihapus."
                 labelAksi="Hapus"
                 berbahaya
                 onKonfirmasi={async () => {

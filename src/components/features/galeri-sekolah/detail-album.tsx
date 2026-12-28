@@ -64,7 +64,7 @@ export function DetailAlbum({ id, bisaKelola }: { id: number; bisaKelola: boolea
                 </Button>
               }
               judul={`Hapus album "${album.judul}"?`}
-              deskripsi={`Album beserta ${album.jumlah_foto} fotonya dihapus dari website dan tidak bisa dikembalikan.`}
+              deskripsi={`Album beserta ${album.jumlah_foto} fotonya dihapus dari website dan tidak dapat dikembalikan.`}
               labelAksi="Hapus Album"
               berbahaya
               onKonfirmasi={async () => {

@@ -194,7 +194,7 @@ export function DaftarMurid({ bisaKelola, semuaMurid }: DaftarMuridProps) {
             </Button>
             <DialogUbahStatus
               judul={`Ubah status ${dipilih.length} murid`}
-              deskripsi="Murid yang statusnya sudah sama dilewati. Semua perubahan disimpan sekaligus; kalau satu murid ditolak, tidak ada yang berubah."
+              deskripsi="Murid yang statusnya sudah sama dilewati. Semua perubahan disimpan sekaligus; jika satu murid ditolak, tidak ada yang berubah."
               pemicu={<Button>Ubah Status</Button>}
               kirim={async (isian) => {
                 const { message } = await massal.mutateAsync({ ...isian, murid_ids: dipilih });

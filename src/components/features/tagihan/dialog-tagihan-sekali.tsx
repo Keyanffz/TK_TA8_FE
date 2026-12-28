@@ -65,7 +65,7 @@ export function DialogTagihanSekali() {
       },
       {
         onSuccess: ({ data }) => {
-          toast.success(`${data.dibuat} tagihan dibuat${data.dilewati > 0 ? `, ${data.dilewati} murid dilewati karena sudah punya tagihan ini` : ""}.`);
+          toast.success(`${data.dibuat} tagihan dibuat${data.dilewati > 0 ? `, ${data.dilewati} murid dilewati karena sudah memiliki tagihan ini` : ""}.`);
           setTerbuka(false);
         },
         onError: (error) => {
@@ -91,7 +91,7 @@ export function DialogTagihanSekali() {
       <DialogContent className="max-h-[95dvh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Buat tagihan sekali bayar</DialogTitle>
-          <DialogDescription>Murid yang sudah punya tagihan jenis ini (selain yang dibatalkan) dilewati.</DialogDescription>
+          <DialogDescription>Murid yang sudah memiliki tagihan jenis ini (selain yang dibatalkan) dilewati.</DialogDescription>
         </DialogHeader>
         <FieldGroup>
           <KolomPilih label="Jenis tagihan" value={jenisId} onChange={(e) => setJenisId(e.target.value)} error={galat.jenis_tagihan_id}>

@@ -52,8 +52,8 @@ export function PilihTanggal({ tanggal, hariIni, onUbah }: { tanggal: string; ha
 }
 
 function pesanTanpaAbsensi(data: AbsensiPerTanggal): string | null {
-  if (data.tanggal_libur) return "Tanggal ini libur sekolah, jadi tidak ada absensi.";
-  if (!data.hari_kerja) return "Tanggal ini bukan hari kerja, jadi tidak ada absensi.";
+  if (data.tanggal_libur) return "Tanggal ini libur sekolah sehingga tidak ada absensi.";
+  if (!data.hari_kerja) return "Tanggal ini bukan hari kerja sehingga tidak ada absensi.";
   if (data.tanggal_mulai !== null && data.tanggal < data.tanggal_mulai) return `Absensi baru berlaku mulai ${formatTanggal(data.tanggal_mulai)}.`;
   return null;
 }

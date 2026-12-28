@@ -120,7 +120,7 @@ export function RaporKelas({ kelasDiampu }: { kelasDiampu?: { id: number; nama: 
   if (!kelasDiampu && kelas.isLoadingError) return <GalatMuat error={kelas.error} onCobaLagi={() => void kelas.refetch()} />;
   const daftarKelas = kelasDiampu ?? kelas.data ?? [];
   if (daftarKelas.length === 0) {
-    return <EmptyState judul="Anda belum mengampu kelas di tahun ajaran aktif." deskripsi="Rapor hanya bisa dibuat untuk murid di kelas yang Anda ampu." />;
+    return <EmptyState judul="Anda belum mengampu kelas di tahun ajaran aktif." deskripsi="Rapor hanya dapat dibuat untuk murid di kelas yang Anda ampu." />;
   }
 
   const kelasId = kelasPilihan ?? daftarKelas[0].id;

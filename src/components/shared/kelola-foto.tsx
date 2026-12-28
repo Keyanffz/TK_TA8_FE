@@ -86,7 +86,7 @@ function BarisFoto({ foto, nomor, jumlah, privat, contoh, onGeser, ubahFoto, hap
             </Button>
           }
           judul={`Hapus foto ${nomor}?`}
-          deskripsi="Foto dihapus dan tidak bisa dikembalikan."
+          deskripsi="Foto dihapus dan tidak dapat dikembalikan."
           labelAksi="Hapus Foto"
           berbahaya
           onKonfirmasi={async () => {
@@ -164,7 +164,7 @@ export function KelolaFoto({ foto, deskripsi, privat = false, maksPerUnggahan, s
             <ZonaUnggah
               label="Tambah foto"
               deskripsi={
-                sisa === null ? `Paling banyak ${maksPerUnggahan} foto sekali unggah.` : `Masih bisa ditambah ${sisa} foto, paling banyak ${maksPerUnggahan} sekali unggah.`
+                sisa === null ? `Paling banyak ${maksPerUnggahan} foto sekali unggah.` : `Masih dapat ditambah ${sisa} foto, paling banyak ${maksPerUnggahan} sekali unggah.`
               }
               maks={maks}
               nilai={baru}

@@ -166,7 +166,7 @@ export function FormPendaftaran<T>({ kunciDraf, kirim, onBerhasil, akun }: FormP
         ) : null}
         {langkah === LANGKAH.konfirmasi ? (
           <div className="flex flex-col gap-4">
-            <p className="text-sm text-muted-foreground">Periksa lagi sebelum dikirim. Data yang sudah dikirim hanya bisa diubah oleh sekolah.</p>
+            <p className="text-sm text-muted-foreground">Periksa lagi sebelum dikirim. Data yang sudah dikirim hanya dapat diubah oleh sekolah.</p>
             {pesanGagal ? <KotakPesan nada="bahaya">{pesanGagal}</KotakPesan> : null}
             <RingkasanFormulir isian={form.getValues()} tampilkanNik keLangkah={setLangkah} />
             <BerkasDibawa />
