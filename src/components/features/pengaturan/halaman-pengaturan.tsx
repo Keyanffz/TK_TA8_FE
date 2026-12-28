@@ -7,6 +7,7 @@ import { ElemenPenilaianSekolah } from "@/components/features/pengaturan/elemen-
 import { FormAturanTagihan } from "@/components/features/pengaturan/form-aturan-tagihan";
 import { FormInfoWali } from "@/components/features/pengaturan/form-info-wali";
 import { FormPpdb } from "@/components/features/pengaturan/form-ppdb";
+import { DeretTab } from "@/components/shared/deret-tab";
 import { GalatMuat } from "@/components/shared/galat-muat";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -47,10 +48,23 @@ export function HalamanPengaturan({ kepalaSekolah, bisaKelolaKonten }: HalamanPe
     void setTab(tujuan === tabAwal ? null : tujuan);
   };
 
+  const bagianBeranda = (
+    <>
+      <p className="mb-5 max-w-prose text-sm text-muted-foreground">
+        Pesan singkat dari sekolah yang tampil paling atas di beranda wali murid, misalnya pengingat rapat atau libur.
+      </p>
+      <fieldset disabled={!bisaKelolaKonten} className="contents">
+        <FormInfoWali onUbahKotor={ubahKotor} />
+      </fieldset>
+    </>
+  );
+
+  if (!kepalaSekolah) return bagianBeranda;
+
   return (
     // activationMode manual: lihat HalamanWebsite (konfirmasi berulang saat fokus kembali ke tombol tab).
     <Tabs value={tab} onValueChange={pindahTab} activationMode="manual" className="gap-5">
-      <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+      <DeretTab aktif={tab}>
         <TabsList aria-label="Kelompok pengaturan">
           {tabTersedia.map((nilai) => (
             <TabsTrigger key={nilai} value={nilai} className="px-4">
@@ -58,7 +72,7 @@ export function HalamanPengaturan({ kepalaSekolah, bisaKelolaKonten }: HalamanPe
             </TabsTrigger>
           ))}
         </TabsList>
-      </div>
+      </DeretTab>
       <TabsContent value="tagihan">
         <Muat hasil={keuangan}>
           {(data) => (
@@ -70,12 +84,7 @@ export function HalamanPengaturan({ kepalaSekolah, bisaKelolaKonten }: HalamanPe
         <Muat hasil={ppdb}>{(data) => <FormPpdb data={data} onUbahKotor={ubahKotor} />}</Muat>
       </TabsContent>
       <TabsContent value="beranda">
-        <p className="mb-5 max-w-prose text-sm text-muted-foreground">
-          Pesan singkat dari sekolah yang tampil paling atas di beranda wali murid, misalnya pengingat rapat atau libur.
-        </p>
-        <fieldset disabled={!bisaKelolaKonten} className="contents">
-          <FormInfoWali onUbahKotor={ubahKotor} />
-        </fieldset>
+        {bagianBeranda}
       </TabsContent>
       <TabsContent value="elemen">
         <ElemenPenilaianSekolah />

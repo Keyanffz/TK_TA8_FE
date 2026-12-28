@@ -25,7 +25,7 @@ export default async function DetailGaleriPage({ params }: PageProps<"/galeri/[s
         <ChevronLeft aria-hidden="true" className="size-4" />
         Semua album
       </Link>
-      <h1 className="mt-6 text-xl font-semibold md:text-2xl">{album.judul}</h1>
+      <h1 className="mt-6 text-xl font-extrabold md:text-2xl">{album.judul}</h1>
       <p className="mt-2 text-sm text-muted-foreground">
         {formatTanggal(album.tanggal)} · {foto.length} foto
       </p>

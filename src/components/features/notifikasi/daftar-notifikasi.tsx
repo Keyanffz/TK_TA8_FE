@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { pesanError } from "@/lib/api/errors";
 import { useBacaSemuaNotifikasi, useDaftarNotifikasi, useJumlahBelumDibaca } from "@/lib/api/notifikasi";
+import { useSession } from "@/lib/auth/use-session";
 import { cn } from "@/lib/utils";
 
 export function DaftarNotifikasi() {
@@ -20,6 +21,7 @@ export function DaftarNotifikasi() {
   const { data, isPending, isLoadingError, error, refetch, isPlaceholderData } = useDaftarNotifikasi(halaman, hanyaBelum);
   const { data: jumlahBelum = 0 } = useJumlahBelumDibaca();
   const bacaSemua = useBacaSemuaNotifikasi();
+  const { isWali } = useSession();
 
   const pilihFilter = (nilai: boolean) => {
     void setHanyaBelum(nilai || null);
@@ -65,7 +67,11 @@ export function DaftarNotifikasi() {
       ) : data.data.length === 0 ? (
         <EmptyState
           judul={hanyaBelum ? "Semua notifikasi sudah dibaca." : "Belum ada notifikasi."}
-          deskripsi="Kabar tagihan, pembayaran, rapor, dan pengumuman akan muncul di sini."
+          deskripsi={
+            isWali
+              ? "Kabar tagihan, pembayaran, dan pengumuman akan muncul di sini."
+              : "Kabar pengumuman, rapor, dan absensi Anda akan muncul di sini."
+          }
         />
       ) : (
         <>

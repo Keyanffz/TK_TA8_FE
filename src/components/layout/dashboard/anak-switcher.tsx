@@ -16,21 +16,27 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { LABEL_STATUS_MURID } from "@/lib/constants/label";
 import { NADA_STATUS_MURID } from "@/lib/constants/status";
+import { cn } from "@/lib/utils";
 
-/** Pemilih anak aktif untuk wali (B3); pilihan disimpan di cookie tk_anak. */
-export function AnakSwitcher() {
+/** Pemilih anak aktif untuk wali (B3); pilihan disimpan di cookie tk_anak. `ringkas`: tanpa foto di HP sempit, supaya namanya terbaca. */
+export function AnakSwitcher({ ringkas }: { ringkas: boolean }) {
   const { anakAktif, daftarAnak, pilih } = useAnakAktif();
   if (!anakAktif) return null;
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="flex min-h-11 items-center gap-2 rounded-full bg-primary-strong py-1 pr-3 pl-1 font-heading text-sm font-bold transition-colors hover:bg-primary-deep lg:bg-primary-soft lg:text-primary-strong lg:hover:bg-primary-soft-strong">
-        <FotoProfil nama={anakAktif.nama_panggilan} url={anakAktif.foto_url} ukuran={32} className="size-8 text-xs" />
-        <span className="max-w-28 truncate">
+      <DropdownMenuTrigger
+        className={cn(
+          "flex min-h-11 min-w-0 items-center gap-2 rounded-full bg-primary-strong py-1 pr-3 pl-1 font-heading text-sm font-bold transition-colors hover:bg-primary-deep lg:bg-primary-soft lg:text-primary-strong lg:hover:bg-primary-soft-strong",
+          ringkas && "max-[411px]:gap-1 max-[411px]:pl-3",
+        )}
+      >
+        <FotoProfil nama={anakAktif.nama_panggilan} url={anakAktif.foto_url} ukuran={32} className={cn("size-8 text-xs", ringkas && "max-[411px]:hidden")} />
+        <span className="max-w-28 min-w-0 truncate">
           <span className="sr-only">Anak aktif: </span>
           {anakAktif.nama_panggilan}
         </span>
-        <ChevronDown aria-hidden="true" className="size-4" />
+        <ChevronDown aria-hidden="true" className="size-4 shrink-0" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64">
         <DropdownMenuLabel className="text-muted-foreground">Tampilkan data anak</DropdownMenuLabel>

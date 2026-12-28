@@ -25,8 +25,8 @@ export function DaftarTanggalLibur({ tanggal, onUbah, error }: DaftarTanggalLibu
   return (
     <Field data-invalid={error ? true : undefined}>
       <FieldLabel htmlFor={id}>Tanggal libur</FieldLabel>
-      <div className="flex gap-2">
-        <Input id={id} type="date" value={baru} onChange={(event) => setBaru(event.target.value)} className="max-w-52" />
+      <div className="flex flex-wrap gap-2">
+        <Input id={id} type="date" value={baru} onChange={(event) => setBaru(event.target.value)} className="w-52" />
         <Button type="button" variant="outline" disabled={baru === "" || sudahAda} onClick={tambah}>
           <Plus aria-hidden="true" />
           Tambah Tanggal

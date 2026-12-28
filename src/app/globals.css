@@ -405,6 +405,10 @@
   .gerak-pil {
     animation: pil 260ms cubic-bezier(0.22, 1, 0.36, 1);
   }
+  /* Tempat pita unduhan yang baru ditutup, supaya salam di bawahnya tidak melompat. */
+  .gerak-mengempis {
+    animation: mengempis 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
   .gerak-tumbuh {
     animation: tumbuh 700ms cubic-bezier(0.22, 1, 0.36, 1) calc(200ms + var(--i, 0) * 90ms) both;
   }
@@ -611,6 +615,11 @@
   from {
     opacity: 0;
     translate: -20px 0;
+  }
+}
+@keyframes mengempis {
+  from {
+    height: var(--tinggi);
   }
 }
 @keyframes tumbuh {

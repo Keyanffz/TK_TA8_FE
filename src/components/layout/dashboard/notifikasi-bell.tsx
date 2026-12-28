@@ -27,7 +27,7 @@ export function NotifikasiBell() {
     <Popover open={terbuka} onOpenChange={setTerbuka}>
       <PopoverTrigger
         aria-label={label}
-        className="group relative flex size-11 items-center justify-center rounded-full transition-colors hover:bg-primary-foreground/15 lg:hover:bg-muted"
+        className="group relative flex size-11 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-primary-foreground/15 lg:hover:bg-muted"
       >
         <Bell aria-hidden="true" className={cn("size-5 origin-top", jumlah > 0 && "group-hover:animate-[ayun_0.6s_ease-in-out_2]")} />
         {jumlah > 0 ? (

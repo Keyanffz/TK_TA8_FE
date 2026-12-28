@@ -42,7 +42,7 @@ export default async function MuridPage() {
           ) : null
         }
       />
-      <DaftarMurid bisaKelola={bisaKelola} />
+      <DaftarMurid bisaKelola={bisaKelola} semuaMurid={punyaIzin(sesi, "data_murid")} />
     </div>
   );
 }

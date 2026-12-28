@@ -9,9 +9,9 @@ const rupiah = new Intl.NumberFormat("id-ID", {
   maximumFractionDigits: 0,
 });
 
-/** 150000 → "Rp 150.000" */
+/** 150000 → "Rp 150.000". Spasinya tidak terputus, supaya "Rp" tidak tertinggal di baris sebelumnya. */
 export function formatRupiah(nilai: number): string {
-  return rupiah.format(nilai).replace(/ /g, " ");
+  return rupiah.format(nilai);
 }
 
 const POLA_TANGGAL_SAJA = /^\d{4}-\d{2}-\d{2}$/;
@@ -64,6 +64,11 @@ const jamMenit = new Intl.DateTimeFormat("id-ID", { hour: "2-digit", minute: "2-
 /** "2026-10-01T06:55:00+07:00" → "06.55" */
 export function formatJam(nilai: string): string {
   return jamMenit.format(new Date(nilai));
+}
+
+/** Jam `HH:MM` dari pengaturan: "06:30" → "06.30", sama dengan jam absensi. */
+export function formatJamPengaturan(nilai: string): string {
+  return nilai.replace(":", ".");
 }
 
 /** Untuk notifikasi: "3 jam yang lalu" */

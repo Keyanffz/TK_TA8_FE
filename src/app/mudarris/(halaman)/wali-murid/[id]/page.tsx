@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { DetailWaliMurid } from "@/components/features/wali-murid/detail-wali-murid";
+import { TautanKembali } from "@/components/shared/tautan-kembali";
 import { wajibAkses } from "@/lib/auth/akses";
 import { idDariParam } from "@/lib/halaman";
 
@@ -12,6 +13,7 @@ export default async function DetailWaliMuridPage({ params }: PageProps<"/mudarr
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+      <TautanKembali href="/mudarris/wali-murid">Kembali ke daftar wali murid</TautanKembali>
       <DetailWaliMurid id={id} />
     </div>
   );

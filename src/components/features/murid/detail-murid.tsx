@@ -131,6 +131,12 @@ export function DetailMurid({ id, bisaKelola, bisaKelolaWali, bisaIsiNis, tagiha
             ) : null}
           </dl>
         </section>
+        <section aria-labelledby="judul-wali">
+          <h2 id="judul-wali" className="mb-3 text-lg font-extrabold">
+            Wali murid
+          </h2>
+          <WaliTertaut murid={murid} bisaKelola={bisaKelolaWali} />
+        </section>
         <DataKurang
           field={murid.data_kurang}
           aksi={
@@ -153,12 +159,6 @@ export function DetailMurid({ id, bisaKelola, bisaKelolaWali, bisaIsiNis, tagiha
       <div className="flex flex-col gap-6">
         {bisaKelola && murid.nis !== null ? <KartuAkunMurid muridId={murid.id} nis={murid.nis} /> : null}
         <BerkasFisik berkas={murid.berkas} ubah={bisaKelola ? (body) => berkas.mutateAsync(body) : null} />
-        <section aria-labelledby="judul-wali">
-          <h2 id="judul-wali" className="mb-3 text-lg font-extrabold">
-            Wali murid
-          </h2>
-          <WaliTertaut murid={murid} bisaKelola={bisaKelolaWali} />
-        </section>
       </div>
     </div>
   );

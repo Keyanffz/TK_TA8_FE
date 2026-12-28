@@ -2,8 +2,9 @@
 
 import { UsersRound } from "lucide-react";
 import Link from "next/link";
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties } from "react";
 
+import { KartuAbsensiHariIni } from "@/components/features/absensi/kartu-absensi-hari-ini";
 import { AgendaRingkas, PengumumanRingkas } from "@/components/features/beranda/daftar-ringkas";
 import { ProgresRapor } from "@/components/features/beranda/guru/progres-rapor";
 import { KegiatanRingkas } from "@/components/features/beranda/kegiatan-ringkas";
@@ -18,14 +19,17 @@ import { BERANDA_STAFF } from "@/lib/auth/path";
 
 const KELAS_ISI = "mx-auto max-w-6xl px-4 sm:px-6 lg:px-8";
 
-export function BerandaGuru({ namaGuru, aksi }: { namaGuru: string; aksi?: ReactNode }) {
+export function BerandaGuru({ namaGuru }: { namaGuru: string }) {
   const { data, isPending, isLoadingError, error, refetch } = useDashboardGuru();
   const namaKelas = data?.kelas_saya.map((kelas) => kelas.nama).join(", ");
 
   return (
     <>
-      <SapaanBeranda nama={namaGuru} keterangan={namaKelas ? `Kelas yang Anda ampu: ${namaKelas}.` : undefined} aksi={aksi}>
-        {data ? <KelasSaya data={data} /> : <Skeleton className="h-24 bg-primary-foreground/15" />}
+      <SapaanBeranda nama={namaGuru} keterangan={namaKelas ? `Kelas yang Anda ampu: ${namaKelas}.` : undefined}>
+        <div className="flex flex-col gap-3">
+          <KartuAbsensiHariIni />
+          {data ? <KelasSaya data={data} /> : <Skeleton className="h-24 bg-primary-foreground/15" />}
+        </div>
       </SapaanBeranda>
       <div className={`${KELAS_ISI} mt-2`}>
         {isPending ? (

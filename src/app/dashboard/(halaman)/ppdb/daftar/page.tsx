@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 
 import { DaftarPpdbWali } from "@/components/features/ppdb/daftar-ppdb-wali";
 import { KepalaHalaman } from "@/components/shared/kepala-halaman";
+import { TautanKembali } from "@/components/shared/tautan-kembali";
 import { ambilPpdbPublik } from "@/lib/api/publik";
 import { wajibSesi } from "@/lib/auth/akses";
 
@@ -14,6 +15,7 @@ export default async function DaftarPpdbWaliPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+      <TautanKembali href="/dashboard/ppdb">Kembali ke PPDB</TautanKembali>
       <KepalaHalaman
         judul="Daftarkan Anak"
         deskripsi={ppdb.tahun_ajaran ? `Pendaftaran murid baru Tahun Ajaran ${ppdb.tahun_ajaran.nama}.` : undefined}

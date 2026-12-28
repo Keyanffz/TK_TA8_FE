@@ -34,7 +34,7 @@ export function RingkasanPpdb() {
           {data.sisa_kuota} dari {data.kuota}
         </p>
       </div>
-      <div className="min-w-0 flex-1">
+      <div className="min-w-60 flex-1">
         <p className={cn("text-sm", data.dibuka ? "text-primary-foreground" : "text-muted-foreground")}>Jadwal</p>
         <p className="font-bold">{jadwal}</p>
       </div>

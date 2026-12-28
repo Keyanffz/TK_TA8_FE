@@ -39,7 +39,7 @@ export function FormProfil({ user: userAwal }: { user: User }) {
     resolver: zodResolver(skemaProfil),
     defaultValues: { name: user.name, no_hp: user.no_hp ?? "" },
   });
-  const { errors } = form.formState;
+  const { errors, isDirty } = form.formState;
 
   // URL pratinjau dilepas saat foto diganti atau komponen ditutup.
   useEffect(() => {
@@ -148,7 +148,7 @@ export function FormProfil({ user: userAwal }: { user: User }) {
           error={errors.no_hp?.message}
           {...form.register("no_hp")}
         />
-        <Button type="submit" size="lg" disabled={mutation.isPending} className="self-start">
+        <Button type="submit" size="lg" disabled={mutation.isPending || (!isDirty && foto === null)} className="self-start">
           {mutation.isPending ? "Menyimpan..." : "Simpan Profil"}
         </Button>
       </FieldGroup>

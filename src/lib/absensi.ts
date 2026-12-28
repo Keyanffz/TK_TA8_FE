@@ -1,6 +1,6 @@
 import { LABEL_STATUS_ABSENSI } from "@/lib/constants/label";
-import { formatTanggal } from "@/lib/format";
-import type { Absensi, AbsensiHariIni, JenisAbsensi } from "@/types/domain";
+import { formatHariTanggal, formatJam, formatJamPengaturan, formatTanggal } from "@/lib/format";
+import type { Absensi, AbsensiHariIni, JenisAbsensi, StatusAbsensi } from "@/types/domain";
 
 const JARI_JARI_BUMI_METER = 6_371_000;
 
@@ -38,13 +38,11 @@ function jamServer(status: AbsensiHariIni): string {
   return status.waktu_server.slice(11, 16);
 }
 
-export type LangkahAbsen =
-  | { boleh: true; jenis: JenisAbsensi }
-  | { boleh: false; keterangan: string };
+export type LangkahAbsen = { keterangan: string } & ({ boleh: true; jenis: JenisAbsensi } | { boleh: false });
 
 /**
  * Apa yang bisa dilakukan sekarang menurut status dari backend. Tombol hanya muncul kalau backend bilang
- * jamnya terbuka; selain itu pengguna diberi tahu sebabnya.
+ * jamnya terbuka; keterangannya menyebut batas jamnya, atau sebabnya kalau belum bisa absen.
  */
 export function langkahAbsen(status: AbsensiHariIni, kepalaSekolah: boolean): LangkahAbsen {
   const { masuk, pulang } = status;
@@ -60,21 +58,73 @@ export function langkahAbsen(status: AbsensiHariIni, kepalaSekolah: boolean): La
     return { boleh: false, keterangan: `Absensi baru berlaku mulai ${formatTanggal(status.tanggal_mulai)}.` };
   }
   if (status.lokasi === null) {
-    return { boleh: false, keterangan: "Lokasi sekolah belum diatur, jadi absen belum bisa dilakukan. Minta Kepala Sekolah mengisi pengaturan absensi." };
+    const caraIsi = kepalaSekolah ? "Isi dulu di Pengaturan Absensi." : "Minta Kepala Sekolah mengisi pengaturan absensi.";
+    return { boleh: false, keterangan: `Lokasi sekolah belum diatur, jadi absen belum bisa dilakukan. ${caraIsi}` };
   }
-  if (masuk.terbuka && masuk.absensi === null) return { boleh: true, jenis: "masuk" };
-  if (pulang.terbuka && pulang.absensi === null && sudahMasuk) return { boleh: true, jenis: "pulang" };
+  if (masuk.terbuka && masuk.absensi === null) {
+    return {
+      boleh: true,
+      jenis: "masuk",
+      keterangan: `Absen masuk sampai pukul ${formatJamPengaturan(masuk.tutup)}. Lewat pukul ${formatJamPengaturan(masuk.batas_terlambat)} tercatat terlambat.`,
+    };
+  }
+  if (pulang.terbuka && pulang.absensi === null && sudahMasuk) {
+    return { boleh: true, jenis: "pulang", keterangan: `Absen pulang sampai pukul ${formatJamPengaturan(pulang.tutup)}.` };
+  }
 
   const jam = jamServer(status);
-  if (masuk.absensi === null && jam < masuk.buka) return { boleh: false, keterangan: `Absen masuk dibuka pukul ${masuk.buka}.` };
+  if (masuk.absensi === null && jam < masuk.buka) return { boleh: false, keterangan: `Absen masuk dibuka pukul ${formatJamPengaturan(masuk.buka)}.` };
   if (masuk.absensi === null) {
-    return { boleh: false, keterangan: `Jam absen masuk sudah tutup pukul ${masuk.tutup} dan Anda belum absen. ${caraKoreksi}` };
+    return { boleh: false, keterangan: `Jam absen masuk sudah tutup pukul ${formatJamPengaturan(masuk.tutup)} dan Anda belum absen. ${caraKoreksi}` };
   }
   if (statusMasuk === "izin" || statusMasuk === "sakit") {
     return { boleh: false, keterangan: `Hari ini Anda tercatat ${LABEL_STATUS_ABSENSI[statusMasuk].toLowerCase()}, jadi tidak perlu absen pulang.` };
   }
   if (!sudahMasuk) return { boleh: false, keterangan: `Hari ini Anda tercatat tidak hadir. ${caraKoreksi}` };
   if (pulang.absensi !== null) return { boleh: false, keterangan: "Absen masuk dan pulang hari ini sudah tercatat." };
-  if (jam < pulang.buka) return { boleh: false, keterangan: `Absen pulang dibuka pukul ${pulang.buka}.` };
-  return { boleh: false, keterangan: `Jam absen pulang sudah tutup pukul ${pulang.tutup}.` };
+  if (jam < pulang.buka) return { boleh: false, keterangan: `Absen pulang dibuka pukul ${formatJamPengaturan(pulang.buka)}.` };
+  return { boleh: false, keterangan: `Jam absen pulang sudah tutup pukul ${formatJamPengaturan(pulang.tutup)}.` };
+}
+
+export type RingkasanAbsenHariIni = {
+  status: StatusAbsensi | null;
+  /** Jam datang dan pulang yang sudah tercatat. Jam kirim izin dan sakit bukan jam datang, jadi tidak ikut. */
+  jam: { label: string; waktu: string }[];
+  keterangan: string;
+  /** Null kalau tidak ada yang bisa dilakukan sekarang. */
+  tombol: string | null;
+};
+
+function keteranganSusulan(susulan: AbsensiHariIni["susulan"]): string {
+  const [akses] = susulan;
+  const sampai = `sampai pukul ${formatJam(akses.berlaku_sampai)} hari ini`;
+  if (susulan.length > 1) return `Ada ${susulan.length} absen susulan yang bisa Anda kirim ${sampai}.`;
+  return `Anda bisa mengirim absen ${akses.jenis} susulan untuk ${formatHariTanggal(akses.tanggal)} ${sampai}.`;
+}
+
+/** Isi kartu absensi di beranda guru dan Kepala Sekolah. Aturan jamnya tetap dari `langkahAbsen()`. */
+export function ringkasanAbsenHariIni(hariIni: AbsensiHariIni, kepalaSekolah: boolean): RingkasanAbsenHariIni {
+  const { masuk, pulang, susulan } = hariIni;
+  const langkah = langkahAbsen(hariIni, kepalaSekolah);
+  const status = masuk.absensi?.status ?? null;
+  const datang = status === "hadir" || status === "terlambat";
+  const dasar = {
+    status,
+    jam: [
+      ...(datang && masuk.absensi?.waktu ? [{ label: "Masuk", waktu: formatJam(masuk.absensi.waktu) }] : []),
+      ...(pulang.absensi?.waktu ? [{ label: "Pulang", waktu: formatJam(pulang.absensi.waktu) }] : []),
+    ],
+  };
+
+  const tombolLangkah = langkah.boleh ? (langkah.jenis === "masuk" ? "Absen Masuk" : "Absen Pulang") : null;
+  if (susulan.length === 0) return { ...dasar, keterangan: langkah.keterangan, tombol: tombolLangkah };
+
+  // Akses untuk hari ini menggantikan "sudah tutup" atau "tidak hadir", karena justru itu yang sedang diperbaiki.
+  const gantikan = !langkah.boleh && susulan.some(({ tanggal }) => tanggal === hariIni.tanggal);
+  const tombolSusulan = susulan.length > 1 ? "Absen Susulan" : susulan[0].jenis === "masuk" ? "Absen Masuk Susulan" : "Absen Pulang Susulan";
+  return {
+    ...dasar,
+    keterangan: gantikan ? keteranganSusulan(susulan) : `${langkah.keterangan} ${keteranganSusulan(susulan)}`,
+    tombol: tombolLangkah ?? tombolSusulan,
+  };
 }

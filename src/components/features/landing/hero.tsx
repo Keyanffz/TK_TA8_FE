@@ -13,8 +13,8 @@ import type { ProfilSekolah } from "@/lib/api/pengaturan";
 import { NAUNGAN_SEKOLAH } from "@/lib/constants/sekolah";
 
 const BINTANG_HERO: readonly PosisiBintang[] = [
-  { x: 4, y: 14, ukuran: 14, gerak: "kelip", tunda: 0 },
-  { x: 38, y: 8, ukuran: 10, gerak: "kelip", tunda: 1.2 },
+  { x: 4, y: 14, ukuran: 14, gerak: "kelip", tunda: 0, sembunyiDiHp: true },
+  { x: 38, y: 8, ukuran: 10, gerak: "kelip", tunda: 1.2, sembunyiDiHp: true },
   { x: 46, y: 78, ukuran: 18, gerak: "melayang", tunda: 0.4 },
   { x: 8, y: 84, ukuran: 10, gerak: "kelip", tunda: 2.1 },
   { x: 92, y: 10, ukuran: 12, gerak: "kelip", tunda: 0.7 },

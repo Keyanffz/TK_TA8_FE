@@ -4,7 +4,7 @@ const RILIS_TERBARU = "https://github.com/Keyanffz/TK_TA8_Mobile/releases/latest
 const BERKAS: readonly string[] = ["tk-ta8.apk", "versi.json"];
 
 /**
- * Dipakai tombol unduh di beranda dan pemeriksa versi di app yang sudah terpasang di HP wali. Alamatnya tetap,
+ * Dipakai pita dan ikon unduh di dashboard, dan pemeriksa versi di app yang sudah terpasang. Alamatnya tetap,
  * supaya tempat file bisa dipindah tanpa memperbarui app.
  */
 export async function GET(_request: Request, { params }: RouteContext<"/aplikasi/[berkas]">) {

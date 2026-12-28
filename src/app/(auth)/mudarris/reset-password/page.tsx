@@ -19,7 +19,7 @@ export default async function ResetPasswordPage({ searchParams }: PageProps<"/mu
 
   return (
     <>
-      <h1 className="mb-8 text-xl font-semibold">Buat Password Baru</h1>
+      <h1 className="mb-8 text-xl font-extrabold">Buat Password Baru</h1>
       {token && email ? (
         <FormResetPassword token={token} email={email} />
       ) : (

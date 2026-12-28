@@ -116,7 +116,7 @@ export function DetailGuru({ id }: { id: number }) {
       </aside>
       <section aria-labelledby="judul-data-guru" className="rounded-xl border border-border bg-card p-5 shadow-sm">
         <h2 id="judul-data-guru" className="mb-5 text-lg font-extrabold">
-          Data guru
+          Ubah data
         </h2>
         <FormGuru
           key={guru.id}

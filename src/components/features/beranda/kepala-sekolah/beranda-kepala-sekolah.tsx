@@ -1,7 +1,8 @@
 "use client";
 
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties } from "react";
 
+import { KartuAbsensiHariIni } from "@/components/features/absensi/kartu-absensi-hari-ini";
 import { AgendaRingkas, PengumumanRingkas } from "@/components/features/beranda/daftar-ringkas";
 import { GrafikPemasukan } from "@/components/features/beranda/kepala-sekolah/grafik-pemasukan";
 import { PerluTindakan } from "@/components/features/beranda/kepala-sekolah/perlu-tindakan";
@@ -17,13 +18,16 @@ import { formatRupiah } from "@/lib/format";
 
 const KELAS_ISI = "mx-auto max-w-6xl px-4 sm:px-6 lg:px-8";
 
-export function BerandaKepalaSekolah({ nama, aksi }: { nama: string; aksi?: ReactNode }) {
+export function BerandaKepalaSekolah({ nama }: { nama: string }) {
   const { data, isPending, isLoadingError, error, refetch } = useDashboardKepalaSekolah();
 
   return (
     <>
-      <SapaanBeranda nama={nama} keterangan="Ringkasan sekolah dan hal yang menunggu keputusan Anda." aksi={aksi}>
-        {data ? <PerluTindakan tertunda={data.tertunda} /> : <Skeleton className="h-28 bg-primary-foreground/15" />}
+      <SapaanBeranda nama={nama} keterangan="Ringkasan sekolah dan hal yang menunggu keputusan Anda.">
+        <div className="flex flex-col gap-5">
+          <KartuAbsensiHariIni />
+          {data ? <PerluTindakan tertunda={data.tertunda} /> : <Skeleton className="h-28 bg-primary-foreground/15" />}
+        </div>
       </SapaanBeranda>
       <div className={`${KELAS_ISI} mt-2`}>
         {isPending ? (
@@ -42,10 +46,10 @@ export function BerandaKepalaSekolah({ nama, aksi }: { nama: string; aksi?: Reac
               </PanelBeranda>
             </div>
             <div className="grid gap-6 lg:grid-cols-2">
-              <PanelBeranda judul="Pengumuman Terbaru" tautan={{ href: "/mudarris/pengumuman", label: "Kelola" }}>
+              <PanelBeranda judul="Pengumuman" tautan={{ href: "/mudarris/pengumuman", label: "Kelola" }}>
                 <PengumumanRingkas pengumuman={data.pengumuman_terbaru} beranda={BERANDA_STAFF} />
               </PanelBeranda>
-              <PanelBeranda judul="Agenda Mendatang" tautan={{ href: "/mudarris/agenda", label: "Kelola" }}>
+              <PanelBeranda judul="Agenda Sekolah" tautan={{ href: "/mudarris/agenda", label: "Kelola" }}>
                 <AgendaRingkas agenda={data.agenda_mendatang} />
               </PanelBeranda>
             </div>

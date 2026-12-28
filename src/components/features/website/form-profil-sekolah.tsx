@@ -156,9 +156,9 @@ function FormIsi({ data, onUbahKotor }: { data: DataProfil; onUbahKotor: (kotor:
             <ol className="flex flex-col gap-2">
               {misi.fields.map((field, indeks) => (
                 <li key={field.id} className="flex flex-col gap-1">
-                  <div className="flex items-center gap-1">
+                  <div className="flex items-center gap-1 max-sm:flex-wrap max-sm:justify-end">
                     <span className="w-6 shrink-0 text-right font-heading font-bold text-muted-foreground tabular-nums">{indeks + 1}.</span>
-                    <Input aria-label={`Misi ${indeks + 1}`} aria-invalid={errors.misi?.[indeks]?.teks ? true : undefined} {...form.register(`misi.${indeks}.teks`)} />
+                    <Input aria-label={`Misi ${indeks + 1}`} className="max-sm:w-[calc(100%-1.75rem)]" aria-invalid={errors.misi?.[indeks]?.teks ? true : undefined} {...form.register(`misi.${indeks}.teks`)} />
                     <Button type="button" variant="ghost" size="icon" aria-label={`Naikkan misi ${indeks + 1}`} disabled={indeks === 0} onClick={() => misi.move(indeks, indeks - 1)}>
                       <ArrowUp aria-hidden="true" />
                     </Button>

@@ -152,7 +152,7 @@ export function TabelLogAktivitas() {
               {log.created_at ? formatTanggalWaktu(log.created_at) : "-"} · {log.pelaku?.nama ?? "Sistem"}
             </span>
             <span>{log.deskripsi}</span>
-            <Subjek log={log} />
+            {log.subjek ? <Subjek log={log} /> : null}
           </div>
         )}
       />

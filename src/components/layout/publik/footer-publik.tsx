@@ -40,7 +40,7 @@ export function FooterPublik({ profil }: { profil: ProfilSekolah }) {
         </nav>
       </div>
       <div className="border-t border-primary-foreground/20">
-        <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-x-6 gap-y-2 px-4 py-4 text-xs text-primary-foreground/85 sm:px-6">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-4 text-xs text-primary-foreground/85 sm:px-6">
           <p>
             © {tahun} {profil.namaSekolah}
           </p>

@@ -69,7 +69,14 @@ export function Providers({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
       <NuqsAdapter>{children}</NuqsAdapter>
-      <Toaster position="top-center" richColors closeButton />
+      <Toaster
+        position="top-center"
+        richColors
+        closeButton
+        containerAriaLabel="Pemberitahuan"
+        toastOptions={{ closeButtonAriaLabel: "Tutup" }}
+        style={{ fontFamily: "inherit" }}
+      />
       <PantauSambungan />
     </QueryClientProvider>
   );

@@ -16,10 +16,12 @@ import { TombolPdfRaporKelas } from "@/components/features/rapor/tombol-pdf-rapo
 import { useDetailKelas, useKelasAktif } from "@/lib/api/kelas";
 import { RAPOR_SATU_KELAS, useBuatRapor, useDaftarRapor } from "@/lib/api/rapor";
 import { useDaftarTahunAjaran } from "@/lib/api/tahun-ajaran";
+import { useSession } from "@/lib/auth/use-session";
 import { LABEL_STATUS_RAPOR } from "@/lib/constants/label";
 import { NADA_STATUS_RAPOR } from "@/lib/constants/status";
 import { cn } from "@/lib/utils";
 import { formatNis } from "@/lib/format";
+import { pembuatBisaIsi } from "@/lib/rapor";
 import type { KelasDetail, Rapor } from "@/types/domain";
 
 const SEMESTER = [1, 2] as const;
@@ -27,6 +29,8 @@ const SEMESTER = [1, 2] as const;
 function BarisMurid({ murid, rapor, semester }: { murid: KelasDetail["murid"][number]; rapor: Rapor | undefined; semester: 1 | 2 }) {
   const router = useRouter();
   const buat = useBuatRapor();
+  const guruId = useSession().user?.guru?.id;
+  const isi = rapor !== undefined && pembuatBisaIsi(rapor, guruId);
 
   return (
     <li className="flex min-h-16 flex-wrap items-center gap-3 px-4 py-3">
@@ -37,8 +41,8 @@ function BarisMurid({ murid, rapor, semester }: { murid: KelasDetail["murid"][nu
       {rapor ? (
         <>
           <StatusBadge nada={NADA_STATUS_RAPOR[rapor.status]}>{LABEL_STATUS_RAPOR[rapor.status]}</StatusBadge>
-          <Link href={`/mudarris/rapor/${rapor.id}`} className={buttonVariants({ size: "sm", variant: rapor.status === "draft" || rapor.status === "revisi" ? "default" : "outline" })}>
-            {rapor.status === "draft" || rapor.status === "revisi" ? "Isi Rapor" : "Buka"}
+          <Link href={`/mudarris/rapor/${rapor.id}`} className={buttonVariants({ size: "sm", variant: isi ? "default" : "outline" })}>
+            {isi ? "Isi Rapor" : "Buka"}
           </Link>
         </>
       ) : (

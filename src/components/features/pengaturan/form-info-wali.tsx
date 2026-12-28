@@ -16,6 +16,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { ApiError, pesanError } from "@/lib/api/errors";
 import { skemaInfoWali, usePengaturan, useSimpanPengaturan, type InfoWali } from "@/lib/api/pengaturan-dashboard";
+import { hariIniJakarta } from "@/lib/tanggal";
 
 const KUNCI = "beranda.info_wali";
 const MAKS_JUDUL = 100;
@@ -53,6 +54,7 @@ function FormIsi({ awal, onUbahKotor }: { awal: InfoWali; onUbahKotor: (kotor: b
   });
   const { errors, isDirty } = form.formState;
   const pratinjau = useWatch({ control: form.control });
+  const lewat = Boolean(pratinjau.aktif && pratinjau.berlaku_sampai && pratinjau.berlaku_sampai < hariIniJakarta());
 
   useEffect(() => onUbahKotor(isDirty), [isDirty, onUbahKotor]);
 
@@ -123,11 +125,15 @@ function FormIsi({ awal, onUbahKotor }: { awal: InfoWali; onUbahKotor: (kotor: b
       </form>
       <div className="flex flex-col gap-3 lg:sticky lg:top-24">
         <p className="font-heading text-sm font-bold text-muted-foreground">Pratinjau di beranda wali</p>
-        {pratinjau.aktif && pratinjau.judul && pratinjau.isi && pratinjau.nada ? (
+        {pratinjau.aktif && !lewat && pratinjau.judul && pratinjau.isi && pratinjau.nada ? (
           <InfoSekolah judul={pratinjau.judul} isi={pratinjau.isi} nada={pratinjau.nada} berlakuSampai={pratinjau.berlaku_sampai || null} />
         ) : (
           <p className="rounded-xl border-2 border-dashed border-border p-4 text-sm text-muted-foreground">
-            {pratinjau.aktif ? "Isi judul dan isi untuk melihat pratinjau." : "Banner tidak ditampilkan ke wali."}
+            {lewat
+              ? "Tanggal tampilnya sudah lewat, jadi banner tidak ditampilkan ke wali."
+              : pratinjau.aktif
+                ? "Isi judul dan isi untuk melihat pratinjau."
+                : "Banner tidak ditampilkan ke wali."}
           </p>
         )}
       </div>

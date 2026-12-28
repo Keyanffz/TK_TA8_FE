@@ -25,7 +25,7 @@ export default async function DetailPengumumanPage({ params }: PageProps<"/pengu
         <ChevronLeft aria-hidden="true" className="size-4" />
         Semua pengumuman
       </Link>
-      <h1 className="mt-6 max-w-3xl text-xl font-semibold md:text-2xl">{pengumuman.judul}</h1>
+      <h1 className="mt-6 max-w-3xl text-xl font-extrabold md:text-2xl">{pengumuman.judul}</h1>
       {pengumuman.published_at ? (
         <p className="mt-3 text-sm text-muted-foreground">
           Diterbitkan <time dateTime={pengumuman.published_at}>{formatTanggal(pengumuman.published_at)}</time>

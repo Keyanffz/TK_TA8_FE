@@ -12,9 +12,9 @@ type JudulHalamanProps = {
 };
 
 const BINTANG_JUDUL: readonly PosisiBintang[] = [
-  { x: 82, y: 22, ukuran: 14, gerak: "kelip", tunda: 0 },
+  { x: 82, y: 22, ukuran: 14, gerak: "kelip", tunda: 0, sembunyiDiHp: true },
   { x: 92, y: 60, ukuran: 10, gerak: "kelip", tunda: 1.3 },
-  { x: 70, y: 70, ukuran: 12, gerak: "melayang", tunda: 0.6 },
+  { x: 70, y: 70, ukuran: 12, gerak: "melayang", tunda: 0.6, sembunyiDiHp: true },
 ];
 
 /** Kepala halaman publik selain landing: pita hijau dengan tepi bergelombang. */

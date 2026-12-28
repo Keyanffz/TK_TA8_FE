@@ -14,7 +14,7 @@ import { useSession } from "@/lib/auth/use-session";
 import { LABEL_STATUS_RAPOR } from "@/lib/constants/label";
 import { NADA_STATUS_RAPOR } from "@/lib/constants/status";
 import { formatNis, formatTanggal, formatTanggalWaktu } from "@/lib/format";
-import { periodeRapor } from "@/lib/rapor";
+import { pembuatBisaIsi, periodeRapor } from "@/lib/rapor";
 
 export function DetailRapor({ id }: { id: number }) {
   const { user, isSuperAdmin } = useSession();
@@ -26,7 +26,7 @@ export function DetailRapor({ id }: { id: number }) {
   if (isLoadingError) return <GalatMuat error={error} onCobaLagi={() => void refetch()} judulUtama />;
 
   const pembuat = user?.guru?.id !== undefined && user.guru.id === rapor.pembuat.id;
-  const bolehIsi = (pembuat && (rapor.status === "draft" || rapor.status === "revisi")) || (isSuperAdmin && rapor.status === "diajukan");
+  const bolehIsi = pembuatBisaIsi(rapor, user?.guru?.id) || (isSuperAdmin && rapor.status === "diajukan");
   const panduan = new Map((elemen.data ?? []).map((item) => [item.id, item.deskripsi]));
 
   return (
