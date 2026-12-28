@@ -890,7 +890,12 @@ Semua halaman dibuka sebagai pengunjung, wali, guru, Bendahara, Admin Website, d
 - Tautan kembali ditambahkan di sebelas halaman detail dan formulir yang belum punya.
 - `formatRupiah` memakai spasi tidak terputus, dan jam pengaturan ditulis dengan titik (`formatJamPengaturan`) seperti jam absensi.
 - Backend, belum diubah: `GET /kelas` hanya berisi kelas yang diampu untuk semua guru, jadi Bendahara tidak bisa menyaring kelas lain dan Admin Website tidak bisa memilih kelas lain sebagai penerima pengumuman.
-- Test baru: tombol unduh di beranda tiap role, siapa yang bisa mengisi rapor, serta format rupiah dan jam. Belum diuji: HP sungguhan, Safari, Firefox, keyboard, TalkBack, dan isi dialog.
+- Kartu "Absensi hari ini" paling atas di beranda guru dan Kepala Sekolah (`KartuAbsensiHariIni`). Isinya dari `ringkasanAbsenHariIni()` di `src/lib/absensi.ts`, yang memakai aturan `langkahAbsen()`. Satu tombol, hanya kalau backend menyatakan jamnya terbuka atau ada akses susulan.
+- Absensi di beranda dimuat bersama halaman (`ambilAbsensiHariIni` dan `HydrationBoundary`), jadi tinggi kartu langsung pasti. Kalau gagal, kartunya mengambil sendiri di browser; memuat dan galatnya hanya di kartu itu.
+- Detail murid: Wali murid beserta nomornya di bawah identitas, sebelum formulir. Hak aksesnya tidak berubah.
+- `DaftarMenu`: efeknya sempat mengembalikan hasil `scrollIntoView()`. Di Chrome baru hasilnya Promise, sehingga setiap pindah menu berakhir di halaman galat. Dibetulkan, dan pola itu sekarang ditolak ESLint (`no-restricted-syntax`).
+- `npm test` memuat `scripts/muat-modul-test.mjs` supaya test bisa memakai alias `@/` dan file `.tsx`.
+- Test baru: 17 keadaan kartu absensi, tombol unduh di beranda tiap role, siapa yang bisa mengisi rapor, serta format rupiah dan jam. Belum diuji: HP sungguhan, Safari, Firefox, TalkBack, dan isi dialog; keyboard hanya diuji sampai tombol kartu absensi.
 
 ### Tombol unduh aplikasi Android (branch `fe/unduh-aplikasi`)
 

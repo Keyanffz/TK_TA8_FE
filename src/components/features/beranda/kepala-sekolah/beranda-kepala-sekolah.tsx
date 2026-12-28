@@ -2,6 +2,7 @@
 
 import type { CSSProperties, ReactNode } from "react";
 
+import { KartuAbsensiHariIni } from "@/components/features/absensi/kartu-absensi-hari-ini";
 import { AgendaRingkas, PengumumanRingkas } from "@/components/features/beranda/daftar-ringkas";
 import { GrafikPemasukan } from "@/components/features/beranda/kepala-sekolah/grafik-pemasukan";
 import { PerluTindakan } from "@/components/features/beranda/kepala-sekolah/perlu-tindakan";
@@ -23,7 +24,10 @@ export function BerandaKepalaSekolah({ nama, aksi }: { nama: string; aksi?: Reac
   return (
     <>
       <SapaanBeranda nama={nama} keterangan="Ringkasan sekolah dan hal yang menunggu keputusan Anda." aksi={aksi}>
-        {data ? <PerluTindakan tertunda={data.tertunda} /> : <Skeleton className="h-28 bg-primary-foreground/15" />}
+        <div className="flex flex-col gap-5">
+          <KartuAbsensiHariIni />
+          {data ? <PerluTindakan tertunda={data.tertunda} /> : <Skeleton className="h-28 bg-primary-foreground/15" />}
+        </div>
       </SapaanBeranda>
       <div className={`${KELAS_ISI} mt-2`}>
         {isPending ? (

@@ -1,11 +1,9 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 import { test } from "node:test";
 
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import ts from "typescript";
 
 const SRC = new URL("../../../", import.meta.url);
 const PERAMBAN = {
@@ -17,6 +15,7 @@ const PERAMBAN = {
 // Pengganti modul yang butuh server Next atau backend. Yang diuji hanya tombol yang dikirim tiap halaman beranda.
 const TIRUAN: Record<string, string> = {
   "next/headers": `export const headers = async () => new Headers({ "user-agent": process.env.UJI_PERAMBAN });`,
+  "@/lib/api/absensi-server": "export const ambilAbsensiHariIni = async () => null;",
   "@/lib/auth/akses": `export const wajibSesi = async () => ({ name: "Pengguna Uji", role: process.env.UJI_ROLE });`,
   "@/components/features/beranda/wali/beranda-wali": "export const BerandaWali = () => null;",
   "@/components/features/beranda/guru/beranda-guru": "export const BerandaGuru = () => null;",
@@ -24,31 +23,21 @@ const TIRUAN: Record<string, string> = {
 };
 
 registerHooks({
-  resolve(nama, konteks, lanjut) {
-    if (nama in TIRUAN) return { url: `tiruan:${nama}`, shortCircuit: true };
-    if (!nama.startsWith("@/")) return lanjut(nama, konteks);
-    const berkas = [".tsx", ".ts"].map((akhiran) => new URL(nama.slice(2) + akhiran, SRC)).find((url) => existsSync(url));
-    assert.ok(berkas, `${nama} tidak ditemukan`);
-    return { url: berkas.href, shortCircuit: true };
-  },
-  load(url, konteks, lanjut) {
-    if (url.startsWith("tiruan:")) return { format: "module", source: TIRUAN[url.slice("tiruan:".length)], shortCircuit: true };
-    if (!url.endsWith(".tsx")) return lanjut(url, konteks);
-    const { outputText } = ts.transpileModule(readFileSync(new URL(url), "utf8"), {
-      compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ESNext, jsx: ts.JsxEmit.ReactJSX },
-    });
-    return { format: "module", source: outputText, shortCircuit: true };
-  },
+  resolve: (nama, konteks, lanjut) => (nama in TIRUAN ? { url: `tiruan:${nama}`, shortCircuit: true } : lanjut(nama, konteks)),
+  load: (url, konteks, lanjut) =>
+    url.startsWith("tiruan:") ? { format: "module", source: TIRUAN[url.slice("tiruan:".length)], shortCircuit: true } : lanjut(url, konteks),
 });
 
 type Tombol = ReactElement<object, () => Promise<ReactElement | null>>;
-type Halaman = { default: () => Promise<ReactElement<{ aksi: Tombol }>> };
+type Beranda = ReactElement<{ aksi: Tombol }>;
+type Halaman = { default: () => Promise<Beranda | ReactElement<{ children: Beranda }>> };
 
 async function tombolDiBeranda(role: string, berkas: string, peramban: string): Promise<string> {
   process.env.UJI_ROLE = role;
   process.env.UJI_PERAMBAN = peramban;
   const halaman = (await import(new URL(berkas, SRC).href)) as Halaman;
-  const { aksi } = (await halaman.default()).props;
+  const { props } = await halaman.default();
+  const { aksi } = "aksi" in props ? props : props.children.props;
   return renderToStaticMarkup(await aksi.type());
 }
 
